@@ -223,24 +223,28 @@ const CitranaAspects = (() => {
     }
 
     /**
-     * Where a line leaves its Graha: beside the text, on the side facing the target, so it never
-     * crosses the Grahas above or below it. Lines that must pass other Grahas start further out.
+     * Where a line leaves its Graha: right beside the text and level with it, on the side facing
+     * the target. The distance is the same for every Graha, however many share the Bhava.
+     * `clear` is how far it then runs sideways, to pass any Grahas above or below it.
      * @param {{ x: number, y: number, width: number }} anchor
-     * @param {object[]} neighbours - anchors of the Grahas with lines in the same Bhava
+     * @param {object[]} neighbours - anchors of the Grahas with aspects in the same Bhava
      */
-    function getStart(anchor, neighbours, from, target, middle) {
+    function getStart(anchor, neighbours, target, middle) {
         const across = Math.abs(target.x - anchor.x) > 30 ? target.x - anchor.x : middle.x - anchor.x;
         const side = across < 0 ? -1 : 1;
         const isBelow = target.y > anchor.y;
-        const passes = neighbours.filter((other) => (isBelow ? other.y > anchor.y : other.y < anchor.y)).length;
-        const startAt = (extra) => ({ x: anchor.x + side * (anchor.width / 2 + TEXT_GAP + extra), y: anchor.y });
-        const start = startAt(passes * TEXT_GAP * 1.4);
-        return isInside(from, start) ? start : startAt(0);
+        const passed = neighbours.filter((other) => (isBelow ? other.y > anchor.y : other.y < anchor.y));
+        const widest = Math.max(0, ...passed.map((other) => other.width - anchor.width));
+        return {
+            x: anchor.x + side * (anchor.width / 2 + TEXT_GAP),
+            y: anchor.y,
+            clear: side * (passed.length * TEXT_GAP * 1.6 + widest / 2)
+        };
     }
 
     /**
      * Points of a curved line from beside a Graha's text to partway into a Bhava.
-     * @param {{ x: number, y: number }} start
+     * @param {{ x: number, y: number, clear: number }} start
      * @param {number[]} to - outline of the aspected Bhava
      * @param {{ x: number, y: number }} middle - of the chart
      * @param {number} shift - pixels to move the end sideways, to stay beside other lines
@@ -260,10 +264,16 @@ const CitranaAspects = (() => {
         const inwards = toMiddle < 0 ? -1 : 1;
         const bend = length * bow * (Math.abs(toMiddle) < MIDDLE_ZONE ? -inwards : inwards) + shift;
         const control = { x: half.x + sideways.x * bend, y: half.y + sideways.y * bend };
-        const at = (t) => ({
-            x: (1 - t) ** 2 * start.x + 2 * (1 - t) * t * control.x + t ** 2 * end.x,
-            y: (1 - t) ** 2 * start.y + 2 * (1 - t) * t * control.y + t ** 2 * end.y
-        });
+        const first = { x: start.x + (control.x - start.x) / 3 + start.clear, y: start.y + (control.y - start.y) / 3 };
+        if (start.clear !== 0) {
+            // Head straight out, level with the text, before turning
+            first.y = start.y;
+        }
+        const at = (t) => {
+            const point = (axis) => (1 - t) ** 3 * start[axis] + 3 * (1 - t) ** 2 * t * first[axis]
+                + 3 * (1 - t) * t ** 2 * control[axis] + t ** 3 * end[axis];
+            return { x: point('x'), y: point('y') };
+        };
 
         let enters = 1;
         while (enters > 0.4 && isInside(to, at(enters))) {
@@ -339,7 +349,7 @@ const CitranaAspects = (() => {
             const target = getCentre(outline);
             const neighbours = [...new Set(arrows.filter((arrow) => arrow.from === from).map((arrow) => arrow.anchor))];
             bundle.forEach((arrow) => {
-                arrow.start = getStart(arrow.anchor, neighbours, source, target, middle);
+                arrow.start = getStart(arrow.anchor, neighbours, target, middle);
             });
             // Side by side in the order they start, so they do not cross
             const centre = getCentre(source);

@@ -5,13 +5,15 @@
  * Heading tool — multi-line heading annotation and its inline editor
  */
 const CitranaHeading = (() => {
+    const DEFAULT_TEXT = 'Rashi Chart 1\nD1';
+
     /** Methods mixed into DrawingTools.prototype — `this` is the DrawingTools instance. */
     const toolMethods = {
         startHeading(pos) {
             const heading = new Konva.Text({
                 x: pos.x,
                 y: pos.y,
-                text: 'Rashi Chart 1\nD1',
+                text: DEFAULT_TEXT,
                 fontSize: 18,
                 fontFamily: 'Arial Black, Arial, sans-serif',
                 fontWeight: 'bold',
@@ -139,7 +141,8 @@ const CitranaHeading = (() => {
                 }
                 finished = true;
 
-                const committedText = save ? textarea.value.trim() : initialText;
+                // An empty heading could not be seen or selected again
+                const committedText = save ? (textarea.value.trim() || DEFAULT_TEXT) : initialText;
                 heading.text(committedText);
 
                 textarea.remove();

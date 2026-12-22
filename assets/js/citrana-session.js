@@ -242,30 +242,25 @@ const CitranaSession = (() => {
         const extension = typeof requiredExtension === 'string' ? requiredExtension : FILE_EXTENSION;
         let name = String(fileName ?? '').trim();
 
+        // Take off the ending first, so that a name of only ".citrana.json" counts as empty
+        if (name.toLowerCase().endsWith(extension.toLowerCase())) {
+            name = name.slice(0, -extension.length);
+        }
+        // Only known file types: "Ravi 12.05.1990" must keep its year
+        name = name.replace(/\.(citrana\.json|citrana|json|png|jpe?g|gif|webp|svg|pdf|txt)$/i, '');
+
+        name = name
+            .replace(/[\\/:|]/g, '-') // dates and times such as 12/05/1990 10:30
+            .replace(/[<>"?*\x00-\x1f]/g, '')
+            .replace(/^[.\s-]+|[.\s]+$/g, ''); // a leading dot would hide the file
+
         if (!name) {
             return { ok: false, error: 'Enter a file name.' };
         }
 
-        name = name.replace(/^.*[\\/]/, '');
-        name = name.replace(/[<>:"|?*\x00-\x1f]/g, '').trim();
-
-        if (!name) {
-            return { ok: false, error: 'Enter a valid file name.' };
-        }
-
-        const lowerExtension = extension.toLowerCase();
-        if (!name.toLowerCase().endsWith(lowerExtension)) {
-            name = name.replace(/\.[^./\\]+$/i, '');
-            name += extension;
-        }
-
-        if (name.length > 200) {
-            name = name.slice(0, 200);
-            if (!name.toLowerCase().endsWith(lowerExtension)) {
-                name = name.replace(/\.[^./\\]+$/i, '');
-                name += extension;
-            }
-        }
+        // Computers allow about 255 bytes, and Tamil and Hindi letters take three each. Counting
+        // whole characters never cuts one in half.
+        name = [...name].slice(0, 80).join('').trim() + extension;
 
         return { ok: true, fileName: name };
     }

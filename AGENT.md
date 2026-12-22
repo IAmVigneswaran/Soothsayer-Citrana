@@ -53,13 +53,13 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [Citrana Device](#citrana-device-citrana-devicejs---39-lines)
    - [Citrana Rashis](#citrana-rashis-citrana-rashisjs---49-lines)
    - [Citrana Selection](#citrana-selection-citrana-selectionjs---99-lines)
-   - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---635-lines)
+   - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---645-lines)
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---273-lines)
    - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1462-lines)
    - [Context Menu](#context-menu-citrana-context-menujs---758-lines)
    - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---887-lines)
-   - [Citrana Session](#citrana-session-citrana-sessionjs---341-lines)
+   - [Citrana Session](#citrana-session-citrana-sessionjs---336-lines)
    - [Edit UI](#edit-ui-citrana-edit-uijs---1037-lines)
 7. [Core Features](#core-features)
    - [Undo / Redo](#undo--redo)
@@ -258,20 +258,20 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-annotation-fonts.js` | ~158 | Normal and hand-written annotation fonts (Shantell Sans) |
 | `assets/js/citrana-app.js` | ~2630 | Main application coordinator |
 | `assets/js/citrana-arrow.js` | ~224 | Arrow tool and unified filled-arrow geometry |
-| `assets/js/citrana-aspects.js` | ~635 | Graha aspect rules and Aspect Lines |
+| `assets/js/citrana-aspects.js` | ~645 | Graha aspect rules and Aspect Lines |
 | `assets/js/citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding hint overlay |
 | `assets/js/citrana-chart-coordinator.js` | ~322 | Chart type management |
 | `assets/js/citrana-chart-templates-north.js` | ~1023 | North Indian chart logic |
 | `assets/js/citrana-chart-templates-south.js` | ~998 | South Indian chart logic |
 | `assets/js/citrana-colorpicker.js` | ~388 | JSColorPicker theme and helpers |
 | `assets/js/citrana-context-menu.js` | ~758 | Context menu system |
-| `assets/js/citrana-control-points.js` | ~404 | Draggable start/end handles for arrows and lines |
+| `assets/js/citrana-control-points.js` | ~417 | Draggable start/end handles for arrows and lines |
 | `assets/js/citrana-debug.js` | ~13 | Contributor debug logging (on by default) |
 | `assets/js/citrana-device.js` | ~39 | Touch, mobile UA, and viewport helpers |
 | `assets/js/citrana-drawing-tools.js` | ~1462 | Shared drawing core — tool dispatch, selection, pick rects, body drag, restore |
 | `assets/js/citrana-edit-ui.js` | ~1037 | Edit interface controls |
 | `assets/js/citrana-graha-editor.js` | ~332 | Graha edit bar (label, colour, retrograde, delete) |
-| `assets/js/citrana-heading.js` | ~203 | Heading tool and its inline editor |
+| `assets/js/citrana-heading.js` | ~206 | Heading tool and its inline editor |
 | `assets/js/citrana-history.js` | ~94 | Unified undo/redo timeline |
 | `assets/js/citrana-items-menu.js` | ~887 | Canvas Items panel — chart/Bhava/Graha/Annotation actions; Section Anchors; Context Menu and Graha Library toggles; **Reset Graha Library Position**; list-only scroll; mobile anchor fades |
 | `assets/js/citrana-laser.js` | ~273 | Laser tool — ephemeral Canvas overlay |
@@ -280,7 +280,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-planet-system.js` | ~1004 | Graha library and drag-drop; panel reposition and reset; `.graha-library-dragging`; visibility toggle; dots-bar swipe; chevron hints |
 | `assets/js/citrana-rashis.js` | ~49 | Rashi names, Lucide zodiac icons, grid numbers |
 | `assets/js/citrana-selection.js` | ~99 | Selection Pill |
-| `assets/js/citrana-session.js` | ~341 | Save/open `.citrana.json` session files; `normalizeDownloadFileName()`; optional `download(session, fileName)`; includes `zoomStep` in options |
+| `assets/js/citrana-session.js` | ~336 | Save/open `.citrana.json` session files; `normalizeDownloadFileName()`; optional `download(session, fileName)`; includes `zoomStep` in options |
 | `assets/js/citrana-text.js` | ~223 | Text tool and its inline editor |
 | `assets/js/citrana-zoom.js` | ~58 | Zoom step presets (`CitranaZoom`) for buttons, keyboard, and scroll wheel |
 | `assets/vendor/konva.min.js` | — | Konva 9.3.20 (self-hosted; loaded in `<head>`) |
@@ -764,7 +764,7 @@ Key Methods:
 
 Wired from South/North `selectPlanet()` / `clearSelectedPlanet()`, annotation `selectShape()` (text/heading/pen), and on Graha `dragmove`.
 
-### Citrana Aspects (citrana-aspects.js - ~635 lines)
+### Citrana Aspects (citrana-aspects.js - ~645 lines)
 Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the selected Graha when **Show Aspect Lines** is on.
 
 - `RULES`: Sun, Moon, Mercury, Venus 7 · Mars 4, 7, 8 · Jupiter 5, 7, 9 · Saturn 3, 7, 10. Counted from the Graha's own Bhava as 1; both charts number Bhavas along the Rashis, so one formula fits both (`countFrom()`)
@@ -774,7 +774,7 @@ Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the select
 - `sync()` rebuilds the lines from the current chart; nothing is stored. Called from `app.notifyCanvasSelectionChanged()` and `app.recordHistory()`, so new features that use either need no extra work
 - `previewDrag()` / `finishDrag()`: live lines while dragging, using the same `resolveDropHouse()` as the drop itself
 - **Pins** (`togglePin()`, `pinAll()`, `setPins()`, `getPins()`): Graha IDs whose lines stay up next to the selected Graha's. IDs survive moves, undo, and Lagna changes, so nothing else needs updating. Set by Shift-click (`toggleWithSelection()`, which also keeps the Graha selected before it), the Graha menu, or Canvas Items; pinning turns **Show Aspect Lines** on. Saved as `pinnedAspects` in sessions; not in undo or `localStorage`
-- `layOutArrows()` places the arrows of **every** Graha with aspects, shown or not, so an arrow's place depends only on the chart: selecting or pinning another Graha never moves it. Lines start beside their own Graha's text, go around the middle of the chart, avoid number boxes and each other, and always end inside the aspected Bhava
+- `layOutArrows()` places the arrows of **every** Graha with aspects, shown or not, so an arrow's place depends only on the chart: selecting or pinning another Graha never moves it. Lines start right beside their own Graha's text, always at the same distance, go around the middle of the chart, avoid number boxes and each other, and always end inside the aspected Bhava
 - `createTints()` / `sliceEqually()`: an aspected Bhava is tinted in the Graha's colour. Several Grahas share it in vertical bands of equal area, ordered like their arrowheads, so colours never mix. The outline itself is cut, so squares, diamonds, and triangles all work
 - Drawn in one non-listening `aspect-lines` group inside the chart group, below Grahas; not part of sessions or undo
 
@@ -889,13 +889,13 @@ Key Methods:
 - `isRowSelected()`, `renderUtilitySection()`, `getBhavaRowLabel()`
 - `getDrawingShapes()`, `getAnnotationDisplayName()`, `getAnnotationIcon()`
 
-### Citrana Session (citrana-session.js - ~341 lines)
+### Citrana Session (citrana-session.js - ~336 lines)
 Save and open `.citrana.json` session files.
 
 Key Responsibilities:
 - `capture(app)` — chart data, drawings, and Options preferences (`format: citrana-session`, `version: 1`)
 - `validate()` / `readFile()` — parse and validate imported JSON, including every Graha entry and drawing (invalid files are rejected with an in-app notice); `isValidFileName()` requires `.citrana.json` extension
-- `normalizeDownloadFileName()` — sanitise Save As names and enforce extension
+- `normalizeDownloadFileName()` — sanitise Save As names and enforce the extension; keeps dates such as 12/05/1990, refuses a name that is only the extension
 - `download(session, fileName?)` — optional user-chosen name; default `buildExportFileName()` (`citrana-session-YYYY-MM-DD-HHMMSS.citrana.json`)
 - `applyOptions()` — restore indicator and Save Chart Only preferences on import
 
@@ -973,7 +973,7 @@ See [ARCHITECTURE.md — Undo / redo](ARCHITECTURE.md#undo--redo) for data flow 
 - **Hide North Indian Chart Indicators**: Hides bhava numbers in black corner boxes (`tinyBoxGroupNorth`)
 - **Hide South Indian Chart Indicators**: Hides lagna diagonal line, yellow bhava boxes, and black rashi boxes
 - **Save Chart Only**: Same `#export-btn` exports only the chart area — saves/restores zoom/pan, calls `zoomToFit()`, crops via `getExportCropRect()`, includes Grahas and on-chart Annotations, leaves out anything outside the chart boundary, transparent background, no padding or watermark; locks `#toggle-transparency-btn` on; turning the option off restores white-background export. Falls back to full viewport export when no chart is loaded
-- **Show Aspect Lines** / **Rahu and Ketu Aspects** / **Maandi Aspects**: see [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---635-lines); `app.setShowAspectLines()` / `setAspectChoice(option, aspects)`; `localStorage.citrana_show_aspect_lines` (`'1'` when on) and `citrana_rahu_ketu_aspects`, `citrana_maandi_aspects` (e.g. `'3,11'`)
+- **Show Aspect Lines** / **Rahu and Ketu Aspects** / **Maandi Aspects**: see [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---645-lines); `app.setShowAspectLines()` / `setAspectChoice(option, aspects)`; `localStorage.citrana_show_aspect_lines` (`'1'` when on) and `citrana_rahu_ketu_aspects`, `citrana_maandi_aspects` (e.g. `'3,11'`)
 - **Persistence**: `localStorage.citrana_north_hide_indicators`, `citrana_south_hide_indicators`, `citrana_save_chart_only`, and `citrana_zoom_step` (`'1'` when indicators hidden or Save Chart Only on; zoom step key removed when `fine`); defaults are indicators visible, full viewport export, and **Fine** zoom step
 - **Application**: `app.setNorthHideIndicators()` / `setSouthHideIndicators()` / `setSaveChartOnly()` / `setZoomStep()`; indicator prefs reapply on chart create and Lagna changes via `apply*IndicatorsPreference()`
 - **Undo**: Options preferences are not tracked in the undo timeline; included in `.citrana.json` session files

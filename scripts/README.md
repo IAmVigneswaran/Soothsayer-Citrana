@@ -57,6 +57,10 @@ The tests use [Playwright](https://playwright.dev/python/) and live in `tests/`.
 | `test_aspects.py` | Aspect Lines for every Graha, from every Bhava, in both charts |
 | `test_library.py` | All 60 Grahas, pages, dragging by mouse and touch, hiding and moving the library |
 | `test_drawing.py` | Drawing, moving, styling, and deleting Annotations |
+| `test_details.py` | Everyday editing with a mouse: saving, cancelling, handles, colours |
+| `test_touch.py` | Gestures on the canvas, library, menus, and toolbars |
+| `test_windows.py` | Dialogs, file names, unreadable files, and recovering from errors |
+| `test_robustness.py` | Long runs of random actions, checking undo, saving, and leftovers after each |
 | `test_editing.py` | Edit bars, Canvas Items buttons, double-click and double-tap |
 | `test_canvas.py` | Panning, zooming, colours, text, and the contents of exported pictures |
 | `test_menus.py` | Every context menu action, and long-press |

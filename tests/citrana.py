@@ -187,6 +187,7 @@ class Citrana:
     def download(self, button):
         """Click a save button, accept the file name, and return the finished download."""
         self.page.locator(button).click()
+        self.settle()
         with self.page.expect_download() as download:
             self.page.locator("#confirmation-yes").click()
         self.page.wait_for_function("!app.isExporting && !app.isSessionBusy")

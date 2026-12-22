@@ -653,7 +653,8 @@ def test_random_charts(lines, kind):
             x, y, width = arrows["text"]
             for start_x, start_y in arrows["starts"]:
                 assert start_y == pytest.approx(y, abs=0.5), (abbr, chart)
-                assert width / 2 < abs(start_x - x) < width / 2 + 100, (abbr, chart)
+                # … and right next to it, however many Grahas share the Bhava
+                assert abs(start_x - x) == pytest.approx(width / 2 + 7, abs=0.5), (abbr, chart)
 
 
 @KINDS

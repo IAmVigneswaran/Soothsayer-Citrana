@@ -132,18 +132,31 @@ const CitranaControlPoints = (() => {
             circle.on('dragend', () => {
                 requestAnimationFrame(() => {
                     const stage = circle.getStage();
-                    const pointer = stage?.getPointerPosition();
+                    const isPointerOver = () => {
+                        const pointer = stage?.getPointerPosition();
+                        return Boolean(pointer) && stage.getIntersection(pointer) === circle;
+                    };
 
-                    if (supportsHover && pointer && stage.getIntersection(pointer) === circle) {
-                        this.applyControlPointStyle(circle, 'hover');
-                        if (container) {
-                            container.style.cursor = 'grab';
-                        }
-                        this.layer?.batchDraw();
+                    if (!supportsHover || !isPointerOver()) {
+                        resetToIdle();
                         return;
                     }
 
-                    resetToIdle();
+                    this.applyControlPointStyle(circle, 'hover');
+                    if (container) {
+                        container.style.cursor = 'grab';
+                    }
+                    this.layer?.batchDraw();
+
+                    // Konva forgets what the pointer is over during a drag, so it would not report
+                    // it leaving. Check the next move here; after that, mouseleave works again.
+                    stage.off('mousemove.handleLeave');
+                    stage.on('mousemove.handleLeave', () => {
+                        stage.off('mousemove.handleLeave');
+                        if (!isPointerOver()) {
+                            resetToIdle();
+                        }
+                    });
                 });
             });
         },

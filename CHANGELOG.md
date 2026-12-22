@@ -45,11 +45,14 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 - **Bold**, **Italic**, and **Normal** font buttons work again for text and headings
 - Pen strokes can be selected, deleted, and double-tapped to edit straight after drawing
 - Undo works after adding text or a heading, however long you press
+- A heading emptied by mistake can still be seen and edited
+- The end handles of arrows and lines no longer stay highlighted after dragging
 
 **Sessions**
 
 - Session files are checked more strictly before opening, with a clear message when a file is damaged
 - A specially crafted session file can no longer run code
+- File names keep dates such as **12/05/1990** or **12.05.1990** (saved as 12-05-1990 and 12.05.1990), and a name that is only the file ending is refused
 
 **Menus and keyboard**
 
