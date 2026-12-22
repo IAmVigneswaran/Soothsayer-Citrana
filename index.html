@@ -59,7 +59,7 @@
       <meta name="msapplication-config" content="/assets/favicon/browserconfig.xml">
       <!-- Scripts -->
       <!-- Vendor scripts (pinned; self-hosted — Konva 9.3.20, Lucide 0.576.0) -->
-      <script src="assets/vendor/konva.min.js"></script>
+      <script defer src="assets/vendor/konva.min.js"></script>
       <!-- Google tag (gtag.js) -->
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-HSXDGXST4D"></script>
       <script>
@@ -581,7 +581,8 @@
             <div class="welcome-modal-header">
                <h2 id="welcome-modal-title" class="welcome-modal-title">Welcome</h2>
                <button class="welcome-modal-close" id="welcome-modal-close" type="button" aria-label="Close welcome">
-               <i data-lucide="x"></i>
+               <!-- Built in, as this window opens before the icons have loaded -->
+                  <svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                </button>
             </div>
             <div class="welcome-modal-body">
@@ -608,7 +609,7 @@
                   </div>
                   <p class="welcome-copyright">© 2026 Soothsayer. All Rights Reserved</p>
                   <div class="welcome-loading-container">
-                     <div class="welcome-loading-bar">
+                     <div class="welcome-loading-bar" role="progressbar" aria-label="Loading Citrana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div class="welcome-loading-fill"></div>
                      </div>
                      <p class="welcome-loading-text">Loading Citrana...</p>
@@ -617,44 +618,52 @@
             </div>
          </div>
       </div>
+      <!-- Runs at once, before the files it counts. The others are deferred: they load side by side,
+           then run in this order once the page is complete. -->
+      <script src="assets/js/citrana-loading.js"></script>
       <!-- Scripts -->
-      <script src="assets/vendor/lucide.min.js"></script>
-      <script src="assets/vendor/colorpicker.iife.min.js"></script>
-      <script src="assets/js/citrana-debug.js"></script>
-      <script src="assets/js/citrana-device.js"></script>
-      <script src="assets/js/citrana-canvas-hints.js"></script>
-      <script src="assets/js/citrana-rashis.js"></script>
-      <script src="assets/js/citrana-selection.js"></script>
-      <script src="assets/js/citrana-annotation-fonts.js"></script>
-      <script src="assets/js/citrana-aspect-paths.js"></script>
-      <script src="assets/js/citrana-aspects.js"></script>
-      <script src="assets/js/citrana-chart-templates-south.js"></script>
-      <script src="assets/js/citrana-chart-templates-north.js"></script>
-      <script src="assets/js/citrana-zoom.js"></script>
-      <script src="assets/js/citrana-chart-coordinator.js"></script>
-      <script src="assets/js/citrana-planet-system.js"></script>
-      <script src="assets/js/citrana-arrow.js"></script>
-      <script src="assets/js/citrana-colorpicker.js"></script>
-      <script src="assets/js/citrana-line.js"></script>
-      <script src="assets/js/citrana-pen.js"></script>
-      <script src="assets/js/citrana-laser.js"></script>
-      <script src="assets/js/citrana-text.js"></script>
-      <script src="assets/js/citrana-heading.js"></script>
-      <script src="assets/js/citrana-control-points.js"></script>
-      <script src="assets/js/citrana-graha-editor.js"></script>
-      <script src="assets/js/citrana-drawing-tools.js"></script>
-      <script src="assets/js/citrana-edit-ui.js"></script>
-      <script src="assets/js/citrana-context-menu.js"></script>
-      <script src="assets/js/citrana-items-menu.js"></script>
-      <script src="assets/js/citrana-history.js"></script>
-      <script src="assets/js/citrana-session.js"></script>
-      <script src="assets/js/citrana-app.js"></script>
+      <script defer src="assets/vendor/lucide.min.js"></script>
+      <script defer src="assets/vendor/colorpicker.iife.min.js"></script>
+      <script defer src="assets/js/citrana-debug.js"></script>
+      <script defer src="assets/js/citrana-device.js"></script>
+      <script defer src="assets/js/citrana-canvas-hints.js"></script>
+      <script defer src="assets/js/citrana-rashis.js"></script>
+      <script defer src="assets/js/citrana-selection.js"></script>
+      <script defer src="assets/js/citrana-annotation-fonts.js"></script>
+      <script defer src="assets/js/citrana-aspect-paths.js"></script>
+      <script defer src="assets/js/citrana-aspects.js"></script>
+      <script defer src="assets/js/citrana-chart-templates-south.js"></script>
+      <script defer src="assets/js/citrana-chart-templates-north.js"></script>
+      <script defer src="assets/js/citrana-zoom.js"></script>
+      <script defer src="assets/js/citrana-chart-coordinator.js"></script>
+      <script defer src="assets/js/citrana-planet-system.js"></script>
+      <script defer src="assets/js/citrana-arrow.js"></script>
+      <script defer src="assets/js/citrana-colorpicker.js"></script>
+      <script defer src="assets/js/citrana-line.js"></script>
+      <script defer src="assets/js/citrana-pen.js"></script>
+      <script defer src="assets/js/citrana-laser.js"></script>
+      <script defer src="assets/js/citrana-text.js"></script>
+      <script defer src="assets/js/citrana-heading.js"></script>
+      <script defer src="assets/js/citrana-control-points.js"></script>
+      <script defer src="assets/js/citrana-graha-editor.js"></script>
+      <script defer src="assets/js/citrana-drawing-tools.js"></script>
+      <script defer src="assets/js/citrana-edit-ui.js"></script>
+      <script defer src="assets/js/citrana-context-menu.js"></script>
+      <script defer src="assets/js/citrana-items-menu.js"></script>
+      <script defer src="assets/js/citrana-history.js"></script>
+      <script defer src="assets/js/citrana-session.js"></script>
+      <script defer src="assets/js/citrana-app-dialogs.js"></script>
+      <script defer src="assets/js/citrana-app-export.js"></script>
+      <script defer src="assets/js/citrana-app-options.js"></script>
+      <script defer src="assets/js/citrana-app-shortcuts.js"></script>
+      <script defer src="assets/js/citrana-app-pointer.js"></script>
+      <script defer src="assets/js/citrana-app-history.js"></script>
+      <script defer src="assets/js/citrana-app-screen.js"></script>
+      <script defer src="assets/js/citrana-app.js"></script>
       <script>
-         // Initialize Lucide icons
-         lucide.createIcons();
-         
-         // Initialize the app
+         // After every deferred script above has run
          document.addEventListener('DOMContentLoaded', function() {
+             lucide.createIcons();
              citranaDebug('DOM loaded, initializing Citrana...');
              window.app = new CitranaApp();
          });

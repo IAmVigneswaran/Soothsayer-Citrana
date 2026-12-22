@@ -5,7 +5,7 @@
  * Graha edit bar — label, colour, retrograde, and delete for placed Grahas
  */
 const CitranaGrahaEditor = (() => {
-    /** Methods mixed into DrawingTools.prototype — `this` is the DrawingTools instance. */
+    /** Part of DrawingTools: these functions are added to it in citrana-drawing-tools.js. `this` is the DrawingTools. */
     const toolMethods = {
         /**
          * Make Graha text editable with live preview

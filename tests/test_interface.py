@@ -244,3 +244,27 @@ def test_about_shows_the_version_in_the_changelog(app, page, site_url):
         pytest.skip("not part of the minified build")
     released = next(line[3:].strip() for line in changelog.read_text().splitlines() if line.startswith("## ") and line[3].isdigit())
     assert released in app.page.locator(".about-version").text_content()
+
+
+def test_no_part_of_the_app_replaces_another(app):
+    """The app and the drawing tools are put together from several files. If two of them used the
+    same name, the later one would silently replace the earlier one."""
+    twice = app.js("""() => {
+        const parts = {
+            app: [CitranaAppDialogs, CitranaAppExport, CitranaAppOptions, CitranaAppShortcuts, CitranaAppPointer,
+                CitranaAppHistory, CitranaAppScreen],
+            tools: [CitranaArrow, CitranaLine, CitranaPen, CitranaLaser, CitranaText, CitranaHeading,
+                CitranaControlPoints, CitranaGrahaEditor].map((tool) => tool.toolMethods),
+        };
+        const twice = [];
+        for (const [name, prototype] of [['app', CitranaApp.prototype], ['tools', DrawingTools.prototype]]) {
+            const names = parts[name].flatMap(Object.keys);
+            twice.push(...names.filter((key, i) => names.indexOf(key) !== i));
+            // Methods of the class itself cannot be listed, unless a part has replaced them
+            const own = new Set((prototype.constructor.toString().match(/^    (?:async )?\\w+(?=\\(.*\\) \\{$)/gm) || [])
+                .map((key) => key.trim().replace('async ', '')));
+            twice.push(...names.filter((key) => own.has(key)));
+        }
+        return twice;
+    }""")
+    assert twice == []

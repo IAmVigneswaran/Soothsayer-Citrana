@@ -35,6 +35,10 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 - **Exit on touch devices** — tap the screen to show an exit button in the top-right corner
 - **Exit on desktop** — press **Escape**
 
+### Welcome
+
+- **A loading bar you can trust** — on a first visit, **Welcome** appears straight away and its bar follows the files as they really load. **Ready!** means everything has arrived, and if something could not be loaded it says so
+
 ### Bug fixes
 
 **Charts and Grahas**

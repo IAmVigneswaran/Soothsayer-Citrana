@@ -55,6 +55,13 @@ jobs:
       - name: Minify local JavaScript files
         run: |
           terser assets/js/citrana-annotation-fonts.js -o assets/js/citrana-annotation-fonts.min.js --compress --mangle
+          terser assets/js/citrana-app-dialogs.js -o assets/js/citrana-app-dialogs.min.js --compress --mangle
+          terser assets/js/citrana-app-export.js -o assets/js/citrana-app-export.min.js --compress --mangle
+          terser assets/js/citrana-app-history.js -o assets/js/citrana-app-history.min.js --compress --mangle
+          terser assets/js/citrana-app-options.js -o assets/js/citrana-app-options.min.js --compress --mangle
+          terser assets/js/citrana-app-pointer.js -o assets/js/citrana-app-pointer.min.js --compress --mangle
+          terser assets/js/citrana-app-screen.js -o assets/js/citrana-app-screen.min.js --compress --mangle
+          terser assets/js/citrana-app-shortcuts.js -o assets/js/citrana-app-shortcuts.min.js --compress --mangle
           terser assets/js/citrana-app.js -o assets/js/citrana-app.min.js --compress --mangle
           terser assets/js/citrana-arrow.js -o assets/js/citrana-arrow.min.js --compress --mangle
           terser assets/js/citrana-aspect-paths.js -o assets/js/citrana-aspect-paths.min.js --compress --mangle
@@ -76,6 +83,7 @@ jobs:
           terser assets/js/citrana-items-menu.js -o assets/js/citrana-items-menu.min.js --compress --mangle
           terser assets/js/citrana-laser.js -o assets/js/citrana-laser.min.js --compress --mangle
           terser assets/js/citrana-line.js -o assets/js/citrana-line.min.js --compress --mangle
+          terser assets/js/citrana-loading.js -o assets/js/citrana-loading.min.js --compress --mangle
           terser assets/js/citrana-pen.js -o assets/js/citrana-pen.min.js --compress --mangle
           terser assets/js/citrana-planet-system.js -o assets/js/citrana-planet-system.min.js --compress --mangle
           terser assets/js/citrana-rashis.js -o assets/js/citrana-rashis.min.js --compress --mangle
@@ -91,6 +99,13 @@ jobs:
           
           # Update only local JS files (not CDN or Vendor files)
           sed -i 's|src="assets/js/citrana-annotation-fonts.js"|src="assets/js/citrana-annotation-fonts.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-dialogs.js"|src="assets/js/citrana-app-dialogs.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-export.js"|src="assets/js/citrana-app-export.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-history.js"|src="assets/js/citrana-app-history.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-options.js"|src="assets/js/citrana-app-options.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-pointer.js"|src="assets/js/citrana-app-pointer.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-screen.js"|src="assets/js/citrana-app-screen.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-shortcuts.js"|src="assets/js/citrana-app-shortcuts.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-app.js"|src="assets/js/citrana-app.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-arrow.js"|src="assets/js/citrana-arrow.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-aspect-paths.js"|src="assets/js/citrana-aspect-paths.min.js"|g' index.html
@@ -112,6 +127,7 @@ jobs:
           sed -i 's|src="assets/js/citrana-items-menu.js"|src="assets/js/citrana-items-menu.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-laser.js"|src="assets/js/citrana-laser.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-line.js"|src="assets/js/citrana-line.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-loading.js"|src="assets/js/citrana-loading.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-pen.js"|src="assets/js/citrana-pen.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-planet-system.js"|src="assets/js/citrana-planet-system.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-rashis.js"|src="assets/js/citrana-rashis.min.js"|g' index.html

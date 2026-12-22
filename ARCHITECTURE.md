@@ -70,17 +70,26 @@ User-facing copy and docs use **Bhava**, **Graha**, and **Rashi** (with correct 
 | 29 | `assets/js/citrana-items-menu.js` | `CitranaItemsMenu` |
 | 30 | `assets/js/citrana-history.js` | `CitranaHistory` |
 | 31 | `assets/js/citrana-session.js` | `CitranaSession` |
-| 32 | `assets/js/citrana-app.js` | `CitranaApp` → `window.app` on `DOMContentLoaded` |
+| 32 | `assets/js/citrana-app-dialogs.js` | `CitranaAppDialogs` (mixed into `CitranaApp`) |
+| 33 | `assets/js/citrana-app-export.js` | `CitranaAppExport` (mixed into `CitranaApp`) |
+| 34 | `assets/js/citrana-app-options.js` | `CitranaAppOptions` (mixed into `CitranaApp`) |
+| 35 | `assets/js/citrana-app-shortcuts.js` | `CitranaAppShortcuts` (mixed into `CitranaApp`) |
+| 36 | `assets/js/citrana-app-pointer.js` | `CitranaAppPointer` (mixed into `CitranaApp`) |
+| 37 | `assets/js/citrana-app-history.js` | `CitranaAppHistory` (mixed into `CitranaApp`) |
+| 38 | `assets/js/citrana-app-screen.js` | `CitranaAppScreen` (mixed into `CitranaApp`) |
+| 39 | `assets/js/citrana-app.js` | `CitranaApp` → `window.app` on `DOMContentLoaded` |
 
-**Script order is dependency order, not alphabetical.** Classic `<script>` tags expose globals; each file must load after its dependencies. `citrana-app.js` is always last. Do not reorder `index.html` scripts A–Z — see [AGENT.md](AGENT.md) — Script load order for the full list and rules when adding modules.
+`citrana-loading.js` runs before all of these: it has no `defer` and sits right after the Welcome markup, because it counts the others as they load.
 
-Script order summary: vendor libs first; `citrana-debug.js`, then `citrana-device.js` and `citrana-canvas-hints.js` (before `citrana-app.js` init, after device helpers); `citrana-rashis.js` before `citrana-selection.js` and `citrana-annotation-fonts.js`; chart templates, then `citrana-zoom.js`, then coordinator before `citrana-planet-system.js`; `citrana-arrow.js` before `citrana-colorpicker.js`; every tool module (`citrana-arrow.js`, `-line`, `-pen`, `-laser`, `-text`, `-heading`, `-control-points`, `-graha-editor`) before `citrana-drawing-tools.js`; `citrana-context-menu.js` before `citrana-items-menu.js`; `citrana-history.js` and `citrana-session.js` immediately before `citrana-app.js`.
+**Script order is dependency order, not alphabetical.** Classic `<script defer>` tags expose globals; each file must load after its dependencies. `citrana-app.js` is always last. Do not reorder `index.html` scripts A–Z — see [AGENT.md](AGENT.md) — Script load order for the full list and rules when adding modules.
+
+Script order summary: vendor libs first; `citrana-debug.js`, then `citrana-device.js` and `citrana-canvas-hints.js` (before `citrana-app.js` init, after device helpers); `citrana-rashis.js` before `citrana-selection.js` and `citrana-annotation-fonts.js`; chart templates, then `citrana-zoom.js`, then coordinator before `citrana-planet-system.js`; `citrana-arrow.js` before `citrana-colorpicker.js`; every tool module (`citrana-arrow.js`, `-line`, `-pen`, `-laser`, `-text`, `-heading`, `-control-points`, `-graha-editor`) before `citrana-drawing-tools.js`; `citrana-context-menu.js` before `citrana-items-menu.js`; `citrana-history.js` and `citrana-session.js` next; the `citrana-app-*.js` parts immediately before `citrana-app.js`, which mixes them in.
 
 ## High-Level Component Diagram
 
 ```mermaid
 flowchart TB
-    App["CitranaApp<br/>citrana-app.js<br/>stage · tools · zoom/export · modals · session · undo/redo"]
+    App["CitranaApp<br/>citrana-app.js + citrana-app-*.js<br/>stage · tools · zoom/export · modals · session · undo/redo"]
 
     subgraph Persistence["Persistence"]
         History["CitranaHistory"]
@@ -153,7 +162,14 @@ flowchart TB
 
 | Module | Lines | Primary role |
 |--------|-------|----------------|
-| `citrana-app.js` | ~2665 | Application lifecycle, Konva stage, tool routing, keyboard shortcuts (**K** laser; **I** Canvas Items toggle; centralised **Delete**; **Escape** modal dismiss; **Tab** focus trap), zoom lock, **Zoom Step** preference (`setZoomStep()`), export (full viewport or chart-only crop) via `exportChart()` → `showSaveAsDialog()` → `runExportChart(fileName)`, shared progress modal (`showProgressModal`; `isExporting` / `isSessionBusy` guards), modals (`showConfirmationDialog`, `showAlertDialog`, `showOpenSessionDialog`, `showSaveAsDialog`, `_setConfirmationModalLayout`), chart display preferences, history, **Presentation View**, **Save/Open Session** (`saveSession()` → `runSaveSession(fileName)`), **Welcome modal** (`showWelcomeModal`, `clearWelcomeLoadingInterval`, `#welcome-modal-backdrop` + `body.welcome-modal-open`), **Canvas onboarding hints** (`CitranaCanvasHints.init`, `notifyCanvasContentCreated`, `refreshCanvasHints`), **Canvas Items** panel init, toolbar scroll; `clearCanvasSelection()`, `getCanvasSelection()`, `notifyCanvasSelectionChanged()`; `applySaveChartOnlyTransparency()` restores white background when Save Chart Only off; touch `preventDefault` gated via `drawingTools.shouldPreserveTouchDrag()`; `isModalBlockingShortcuts()` blocks shortcuts when modals open |
+| `citrana-app.js` | ~523 | With its parts below: application lifecycle, Konva stage, tool routing, keyboard shortcuts (**K** laser; **I** Canvas Items toggle; centralised **Delete**; **Escape** modal dismiss; **Tab** focus trap), zoom lock, **Zoom Step** preference (`setZoomStep()`), export (full viewport or chart-only crop) via `exportChart()` → `showSaveAsDialog()` → `runExportChart(fileName)`, shared progress modal (`showProgressModal`; `isExporting` / `isSessionBusy` guards), modals (`showConfirmationDialog`, `showAlertDialog`, `showOpenSessionDialog`, `showSaveAsDialog`, `_setConfirmationModalLayout`), chart display preferences, history, **Presentation View**, **Save/Open Session** (`saveSession()` → `runSaveSession(fileName)`), **Welcome modal** (`showWelcomeModal`, `#welcome-modal-backdrop` + `body.welcome-modal-open`), **Canvas onboarding hints** (`CitranaCanvasHints.init`, `notifyCanvasContentCreated`, `refreshCanvasHints`), **Canvas Items** panel init, toolbar scroll; `clearCanvasSelection()`, `getCanvasSelection()`, `notifyCanvasSelectionChanged()`; `applySaveChartOnlyTransparency()` restores white background when Save Chart Only off; touch `preventDefault` gated via `drawingTools.shouldPreserveTouchDrag()`; `isModalBlockingShortcuts()` blocks shortcuts when modals open |
+| `citrana-app-dialogs.js` | ~609 | Windows: opening, closing, keyboard focus, confirmations, Save As, progress, Welcome |
+| `citrana-app-export.js` | ~372 | PNG export: picture, watermark, progress, download |
+| `citrana-app-options.js` | ~263 | Options: every preference, its saved value, and its checkbox |
+| `citrana-app-shortcuts.js` | ~161 | Keyboard shortcuts |
+| `citrana-app-pointer.js` | ~229 | Mouse, touch, and scroll wheel on the canvas |
+| `citrana-app-history.js` | ~266 | Undo, redo, and session files: capturing and restoring the canvas |
+| `citrana-app-screen.js` | ~287 | Presentation View, toolbar scrolling, mobile browser fixes |
 | `citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding overlay (`CitranaCanvasHints`) — PNG hints (2084×501 artboard) with `arrowTip` anchor to live UI rects; centred start stack (logo + message); UI hints (library, toolbar, zoom, help) at 50% opacity with staggered fade-in; dismiss on first chart/Graha/annotation (not laser); session-only until reload; hidden in Presentation View; welcome layering via `#welcome-modal-backdrop` (8999) / hints (9000) / `#welcome-modal` (9100); chrome dimmed by `body.welcome-modal-open` |
 | `citrana-zoom.js` | ~58 | Zoom step presets — `CitranaZoom.computeNextScale()`, `resolveZoomStep()`, `VALID_STEPS` (`fine` 1%, `small` ~10%, `medium` ~20%, `large` ~25%); used by app wheel zoom, coordinator zoom buttons, and session import/export |
 | `citrana-annotation-fonts.js` | ~158 | Normal vs Hand-written annotation typography — Arial / Arial Black vs self-hosted Shantell Sans; `setBold` / `setItalic` / `setMode`; legacy Caveat detection; `ensureLoaded()` |
@@ -170,6 +186,7 @@ flowchart TB
 | `citrana-rashis.js` | ~49 | Shared `RASHIS` (`icon`: Lucide `zodiac-*`), `NAMES`, `NUMBERS`, `getName()`, `getNumberForHouseIndex()`, `iconHtml()` |
 | `citrana-selection.js` | ~99 | Selection Pill — dashed transparent `Konva.Rect` (`selection-pill`) behind selected Graha labels and every kind of annotation; `attach()` / `sync()` / `detach()`; pen uses bounds from `getTaperedPenBoundsInLayer()`; extra padding on mobile |
 | `citrana-laser.js` | ~273 | Ephemeral laser pointer — Canvas 2D overlay above stage; independent strokes per gesture; ~3s fade; `isAvailable()` → `CitranaDevice.isLaserViewport()`; not serialised or undoable |
+| `citrana-loading.js` | ~132 | First visit: shows Welcome at once, with a loading bar that counts files as they arrive |
 | `citrana-line.js` | ~56 | Line tool (`startLine()`, `updateLine()`) |
 | `citrana-pen.js` | ~645 | Pen tool — sampling, smoothing, tapered `Konva.Shape` (`penTaper` attrs), pen Selection Pill, double-click edit, `repairPenPickRects()` |
 | `citrana-text.js` | ~223 | Text tool and its inline textarea editor |
@@ -359,7 +376,7 @@ Rendering uses `label` and `color` for `Konva.Text`, and `retrograde` drives `te
 1. User activates **Select** tool → `syncBoundingBoxListening()` enables `bounding-box-*` pick rects (`listening: true`, `moveToTop()`)
 2. **Arrow/line:** click selects and opens Edit UI. **Pen:** click/tap pick rect → `selectShape()` → Selection Pill via `syncPenSelectionPill()`; **double-click/double-tap** → `editPenAnnotation()` → Edit UI (colour, stroke)
 3. **Drag:** `bindPickRectDrag()` waits for a move threshold (6px desktop, 10px mobile), then `beginManualDrag()` moves the shape for mouse and touch, firing `dragstart`/`dragmove`/`dragend` for handle and pill sync and undo; the click that ends a drag is ignored
-4. `citrana-app.js` `shouldPreserveTouchDrag()` skips `preventDefault` on pick rects, drawings, control points, and while `isBodyDragActive`
+4. `citrana-app-pointer.js` `shouldPreserveTouchDrag()` skips `preventDefault` on pick rects, drawings, control points, and while `isBodyDragActive`
 5. **Canvas Items → Edit** calls same `editPenAnnotation()` path; `EditUI.getEditTarget()` resolves pick rect → `drawing-pen` for colour/stroke session
 6. `repairPenPickRects()` removes orphan pick rects after delete/edit; `raiseDrawingsAboveChart()` keeps annotations above chart content
 
@@ -505,7 +522,7 @@ Markup: `#graha-library` > `.planet-library-header` + `#planet-library.planet-gr
 
 Modals: Welcome, Help, **Options**, About, **Canvas Items**, **Confirmation** (`#confirmation-modal` — confirm / alert / open / save-as modes; `#confirmation-filename-input` for Save As), **Operation Progress** (`#export-progress-modal` — export PNG, save session, open session).
 
-**Modal accessibility (`index.html` + `citrana-app.js`):**
+**Modal accessibility (`index.html` + `citrana-app-dialogs.js`):**
 - Overlays: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`; `aria-hidden` toggled on open/close
 - Canvas: `#canvas-container` has `role="application"` and descriptive `aria-label`
 - **Escape** → `dismissActiveModalOnEscape()` (operation progress not dismissible)
@@ -514,7 +531,7 @@ Modals: Welcome, Help, **Options**, About, **Canvas Items**, **Confirmation** (`
 - `closeModal()` / `hideProgressModal()` pop stack and restore focus
 - Operation progress: dynamic title (`Exporting Chart`, `Saving Session`, `Opening Session`); `aria-busy="true"` while running; status text id referenced by `aria-describedby`; `completeProgressModal()` / `failProgressModal()` for success/error
 - Help **Guide** (`#help-modal`): `.help-intro` workspace overview; `.help-subsection-title` sections (Charts, Options, Graha Library, Grahas on the Chart, Annotations, Canvas Items, Presentation View, Zoom and Pan, Undo and Redo, Sessions and Export, Privacy Note); portable `.citrana.json` session guidance; `#help-modal-description` with `.help-modal-description` (spacing before **Keyboard Shortcuts**)
-- **Welcome** (`#welcome-modal` + `#welcome-modal-backdrop`): first visit when `citrana_welcome_seen` unset; backdrop (8999) / hints (9000) / dialog (9100) split z-index; `openModal()` / `closeModal()` toggle `body.welcome-modal-open` so app chrome stays behind the grey backdrop on mobile Safari; `.welcome-steps` six-point **Creating Your First Chart** (aligned with README); mobile system note uses **Canvas Items** layers icon (not **I**); `.welcome-loading-bar` / `.welcome-loading-fill` / `.welcome-loading-text` — simulated progress in `showWelcomeModal()` with title-case messages at &lt;20% / &lt;40% / &lt;60% / &lt;80% / &lt;100% and **Ready!** only at 100%; `clearWelcomeLoadingInterval()` on early close; manual dismiss → `closeWelcomeModal()` sets `citrana_welcome_seen`; backdrop click closes welcome
+- **Welcome** (`#welcome-modal` + `#welcome-modal-backdrop`): first visit when `citrana_welcome_seen` unset; backdrop (8999) / hints (9000) / dialog (9100) split z-index; `openModal()` / `closeModal()` toggle `body.welcome-modal-open` so app chrome stays behind the grey backdrop on mobile Safari; `.welcome-steps` six-point **Creating Your First Chart** (aligned with README); mobile system note uses **Canvas Items** layers icon (not **I**); `.welcome-loading-bar` / `.welcome-loading-fill` / `.welcome-loading-text` — real progress from `citrana-loading.js`, **Ready!** once everything has loaded; manual dismiss → `closeWelcomeModal()` sets `citrana_welcome_seen`; backdrop click closes welcome
 - **Canvas Items** intro: `#items-modal-description`; Section Anchors in `#items-modal-nav` (`.items-section-nav-wrap`, `.items-section-nav-scroll-wrap`); scrollable list in `#items-modal-body` only (`--items-scrollbar-gutter`)
 - Mobile About/Welcome: compact typography, `overflow: hidden`; `@media` blocks after base modal CSS (cascade-safe)
 
@@ -598,10 +615,10 @@ Active tool, bhava selection highlight, Graha library page, modal/UI state, char
 | Zoom step presets | `citrana-zoom.js` (`computeNextScale`, `VALID_STEPS`); `app.setZoomStep()`; `#zoom-step-*` in `index.html` Options modal; `localStorage.citrana_zoom_step`; session `options.zoomStep` in `citrana-session.js` |
 | Help Guide content | `#help-modal` in `index.html` (`.help-intro`, `.help-subsection-title` sections); styles in `styles.css`; keep aligned with README Usage Guide |
 | Canvas onboarding hints | `citrana-canvas-hints.js` (`HINTS` array, `arrowTip` / `attachEdge` tuning); PNG assets in `assets/images/hint-*.png`; styles `.citrana-canvas-hints` in `styles.css`; dismiss via `app.notifyCanvasContentCreated()` from chart create, Graha drop, and drawing tools |
-| Welcome modal content | `#welcome-modal` + `#welcome-modal-backdrop` in `index.html` (`.welcome-steps`, `.welcome-loading-*`); `showWelcomeModal()` / `clearWelcomeLoadingInterval()` / `openModal()` toggles backdrop + `body.welcome-modal-open` in `citrana-app.js`; `body.welcome-modal-open` rules in `styles.css`; keep six-step quick start aligned with README; mobile Canvas Items via layers icon only |
+| Welcome modal content | `#welcome-modal` + `#welcome-modal-backdrop` in `index.html` (`.welcome-steps`, `.welcome-loading-*`); `showWelcomeModal()` / `openModal()` toggles backdrop + `body.welcome-modal-open` in `citrana-app-dialogs.js`; loading bar in `citrana-loading.js`; `body.welcome-modal-open` rules in `styles.css`; keep six-step quick start aligned with README; mobile Canvas Items via layers icon only |
 | Theme / layout / safe areas | `assets/css/styles.css` — keep post-base mobile `@media` blocks after component base rules when overrides must win |
 | Export behaviour | `app.exportChart()` → `showSaveAsDialog()` → `runExportChart(fileName)` / `finalizeExportImage({ fileName })`; crop bounds in `ChartCoordinator.getExportCropRect()`; `isExporting` guard; progress via `showProgressModal()` |
-| Confirmation / Save As modals | `#confirmation-modal` modes in `citrana-app.js` (`showConfirmationDialog`, `showAlertDialog`, `showOpenSessionDialog`, `showSaveAsDialog`); styles `.confirmation-modal--*` / `.confirmation-filename-*` in `styles.css` |
+| Confirmation / Save As modals | `#confirmation-modal` modes in `citrana-app-dialogs.js` (`showConfirmationDialog`, `showAlertDialog`, `showOpenSessionDialog`, `showSaveAsDialog`); styles `.confirmation-modal--*` / `.confirmation-filename-*` in `styles.css` |
 | Chart indicator toggles | `app.setNorthHideIndicators()` / `setSouthHideIndicators()`, template `apply*IndicatorsPreference()`, Options UI in `index.html` |
 | Graha aspect rules | `RULES`, `GRAHAS`, `CHOICES` in `citrana-aspects.js`; Options UI in `index.html`; `app.setShowAspectLines()` / `setAspectChoice()` |
 | Save Chart Only export | `app.setSaveChartOnly()`, `applySaveChartOnlyTransparency()`, `#save-chart-only-toggle` in `index.html` |

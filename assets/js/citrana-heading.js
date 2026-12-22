@@ -7,7 +7,7 @@
 const CitranaHeading = (() => {
     const DEFAULT_TEXT = 'Rashi Chart 1\nD1';
 
-    /** Methods mixed into DrawingTools.prototype — `this` is the DrawingTools instance. */
+    /** Part of DrawingTools: these functions are added to it in citrana-drawing-tools.js. `this` is the DrawingTools. */
     const toolMethods = {
         startHeading(pos) {
             const heading = new Konva.Text({

@@ -5,7 +5,7 @@
  * Draggable start/end handles for arrow and line annotations
  */
 const CitranaControlPoints = (() => {
-    /** Methods mixed into DrawingTools.prototype — `this` is the DrawingTools instance. */
+    /** Part of DrawingTools: these functions are added to it in citrana-drawing-tools.js. `this` is the DrawingTools. */
     const toolMethods = {
         /**
          * Check if a shape supports control points

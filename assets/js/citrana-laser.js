@@ -235,7 +235,7 @@ const CitranaLaser = (() => {
         }
     }
 
-    /** Methods mixed into DrawingTools.prototype — `this` is the DrawingTools instance. */
+    /** Part of DrawingTools: these functions are added to it in citrana-drawing-tools.js. `this` is the DrawingTools. */
     const toolMethods = {
         /** Laser pointer — ephemeral overlay; available on desktop and mobile. */
         isLaserToolAvailable() {
