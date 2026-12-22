@@ -1838,29 +1838,17 @@ class CitranaApp {
             return true;
         }
 
-        if (focusable.length === 1) {
-            e.preventDefault();
-            focusable[0].focus();
-            return true;
-        }
-
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        const active = document.activeElement;
-
+        // Choose the next item here — Safari's own Tab order skips buttons and links
+        const index = focusable.indexOf(document.activeElement);
+        const last = focusable.length - 1;
+        let next = index === last ? 0 : index + 1;
         if (e.shiftKey) {
-            if (active === first || !modal.contains(active)) {
-                e.preventDefault();
-                last.focus();
-                return true;
-            }
-        } else if (active === last || !modal.contains(active)) {
-            e.preventDefault();
-            first.focus();
-            return true;
+            next = index <= 0 ? last : index - 1;
         }
 
-        return false;
+        e.preventDefault();
+        focusable[next].focus();
+        return true;
     }
 
     openModal(modal) {

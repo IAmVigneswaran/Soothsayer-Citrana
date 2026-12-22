@@ -17,7 +17,7 @@ Both scripts keep what they download in `.build/`, which is gitignored. The firs
 | Used by | Downloads | Size on disk |
 |---------|-----------|--------------|
 | Both | Standalone Python, checked against its official checksum | about 70 MB |
-| `local-tests.sh` | Playwright, Chromium, and WebKit | about 1 GB |
+| `local-tests.sh` | Playwright, Chromium, Firefox, and WebKit | about 1.4 GB |
 
 Remove everything at any time with `--clean` on either script.
 
@@ -41,8 +41,8 @@ Edit any file, then reload the page. Press **Ctrl+C** to stop.
 ## Browser tests
 
 ```bash
-./scripts/local-tests.sh                 # Chrome, Safari engine, and iPhone size
-./scripts/local-tests.sh --quick         # Chrome only
+./scripts/local-tests.sh                 # Chrome, Firefox, Safari engine, and iPhone size (about 3 minutes)
+./scripts/local-tests.sh --quick         # Chrome only (about 30 seconds)
 ./scripts/local-tests.sh --headed        # show the browser windows
 ./scripts/local-tests.sh -- -k session   # only tests with "session" in their name
 ./scripts/local-tests.sh --clean         # remove .build/
@@ -53,12 +53,20 @@ The tests use [Playwright](https://playwright.dev/python/) and live in `tests/`.
 | File | Covers |
 |------|--------|
 | `test_charts.py` | Charts, Lagna, placing, moving, and editing Grahas |
+| `test_lagna.py` | All 12 Lagna positions, and the layout of both charts |
+| `test_library.py` | All 60 Grahas, pages, dragging by mouse and touch, hiding and moving the library |
 | `test_drawing.py` | Drawing, moving, styling, and deleting Annotations |
+| `test_canvas.py` | Panning, zooming, colours, text, and the contents of exported pictures |
+| `test_menus.py` | Every context menu action, and long-press |
+| `test_options.py` | Options, and settings being remembered |
 | `test_sessions.py` | Saving and opening sessions, damaged files, PNG export |
-| `test_interface.py` | Menus, shortcuts, Presentation View, zoom, mobile sizes, page files |
+| `test_old_sessions.py` | Files saved by earlier versions (kept in `files/`) |
+| `test_interface.py` | Shortcuts, windows, Presentation View, hints, mobile sizes, page files |
 | `citrana.py` | Helpers the tests share |
 | `build_minified.py` | Builds the minified site for GitHub, using the steps in `static.yml` |
 
-When you fix a bug, add a test that fails without the fix.
+When you fix a bug, add a test that fails without the fix. When a release changes what session files contain, save one from each chart type and add it to `tests/files/`.
+
+Not covered: how things look, the eyedropper, two-finger zoom, and real phones. Check those by hand before a release.
 
 GitHub runs the same tests on every push to `dev` and every pull request into `main`, and also against the minified build. See `.github/workflows/tests.yml`. When a test fails there, download the recording from the run's **Artifacts** and open it at <https://trace.playwright.dev>.

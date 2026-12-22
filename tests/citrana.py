@@ -104,6 +104,10 @@ class Citrana:
         # The canvas refreshes what can be clicked on its next frame
         self.settle()
 
+    def reload(self):
+        self.page.reload()
+        self.page.wait_for_function("window.app?.chartTemplates")
+
     def undo(self):
         self.page.locator("#undo-btn").click()
         self.settle()
@@ -125,9 +129,10 @@ class Citrana:
         self.page.mouse.click(x, y, **options)
         self.settle()
 
-    def touch(self, kind, x, y):
-        self.js("""([kind, x, y]) => {
-            const target = app.stage.content;
+    def touch(self, kind, x, y, selector=None):
+        """Send a touch to the canvas, or to another part of the page."""
+        self.js("""([kind, x, y, selector]) => {
+            const target = selector ? document.querySelector(selector) : app.stage.content;
             const point = { identifier: 1, target, clientX: x, clientY: y, pageX: x, pageY: y };
             const event = new Event(kind, { bubbles: true, cancelable: true });
             const active = kind === 'touchend' ? [] : [point];
@@ -135,13 +140,13 @@ class Citrana:
                 touches: { value: active }, targetTouches: { value: active }, changedTouches: { value: [point] },
             });
             target.dispatchEvent(event);
-        }""", [kind, x, y])
+        }""", [kind, x, y, selector])
 
-    def touch_drag(self, start, end, steps=6):
-        self.touch("touchstart", *start)
+    def touch_drag(self, start, end, selector=None, steps=6):
+        self.touch("touchstart", *start, selector)
         for i in range(1, steps + 1):
-            self.touch("touchmove", *(a + (b - a) * i / steps for a, b in zip(start, end)))
-        self.touch("touchend", *end)
+            self.touch("touchmove", *(a + (b - a) * i / steps for a, b in zip(start, end)), selector)
+        self.touch("touchend", *end, selector)
         self.settle()
 
     def swipe(self, start, end):

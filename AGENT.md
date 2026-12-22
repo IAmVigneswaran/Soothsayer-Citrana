@@ -40,7 +40,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
 4. [Complete Project Structure](#complete-project-structure)
 5. [Script load order](#script-load-order-indexhtml)
 6. [Core Components Architecture](#core-components-architecture)
-   - [Main Application (citrana-app.js)](#main-application-citrana-appjs---2579-lines)
+   - [Main Application (citrana-app.js)](#main-application-citrana-appjs---2568-lines)
    - [Canvas Hints (citrana-canvas-hints.js)](#canvas-hints-citrana-canvas-hintsjs---396-lines)
    - [History Engine (citrana-history.js)](#history-engine-citrana-historyjs---94-lines)
    - [Chart Coordinator](#chart-coordinator-citrana-chart-coordinatorjs---322-lines)
@@ -255,7 +255,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/css/styles.css` | ~3316 | Complete styling; `@font-face` Shantell Sans (`assets/fonts/`); primary mobile block + post-base overrides; JSColorPicker `--cp-*` theme; `.items-*` panel; `#graha-library.graha-library-hidden`; `.graha-library-dragging`; `.page-dots-chevron`; `.confirmation-modal--*` / `.confirmation-filename-*`; `#items-modal` pinned layout; `.help-intro` / `.help-subsection-title`; `.citrana-laser-canvas`; `.citrana-canvas-hints` / `.citrana-canvas-hint--*`; `.welcome-modal-backdrop`; `body.welcome-modal-open`; `body.presentation-view`; `.toolbar-scroll-*` |
 | `assets/fonts/` | 5 files | Self-hosted Shantell Sans (Regular, Bold, Italic, BoldItalic) + `OFL.txt` |
 | `assets/js/citrana-annotation-fonts.js` | ~158 | Normal and hand-written annotation fonts (Shantell Sans) |
-| `assets/js/citrana-app.js` | ~2579 | Main application coordinator |
+| `assets/js/citrana-app.js` | ~2568 | Main application coordinator |
 | `assets/js/citrana-arrow.js` | ~224 | Arrow tool and unified filled-arrow geometry |
 | `assets/js/citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding hint overlay |
 | `assets/js/citrana-chart-coordinator.js` | ~322 | Chart type management |
@@ -290,7 +290,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/svgs/south-indian.svg` | — | South Indian chart template |
 | `assets/favicon/` | 29 files | `favicon.ico`, `apple-icon-*`, `android-icon-*`, `favicon-*`, `ms-icon-*`, `manifest.json` (PWA standalone), `browserconfig.xml` |
 | `scripts/` | 4 files | `local-server.sh` (local server), `local-tests.sh` (browser tests), `lib/common.sh` (shared Python setup), `README.md` |
-| `tests/` | 8 files | Playwright browser tests (pytest); `citrana.py` helpers; `build_minified.py` for CI |
+| `tests/` | — | Playwright browser tests (pytest); `citrana.py` helpers; `files/` sessions saved by earlier versions; `build_minified.py` for CI |
 | `.github/workflows/tests.yml` | — | Browser tests on pushes to `dev` and pull requests into `main` |
 | `.github/workflows/static.yml` | — | GitHub Pages deploy with minification (push to `main`) |
 | `.github/workflows/codeql.yml` | — | CodeQL security analysis |
@@ -348,7 +348,7 @@ See also [ARCHITECTURE.md](ARCHITECTURE.md) — Runtime Composition table.
 
 For system design, module boundaries, data flows, and extension points, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-### Main Application (citrana-app.js - ~2579 lines)
+### Main Application (citrana-app.js - ~2568 lines)
 The central coordinator that manages all application components and lifecycle.
 
 Key Responsibilities:
@@ -1109,6 +1109,7 @@ All JavaScript and CSS files use a standardised comment header format:
 - Run `./scripts/local-tests.sh` before pushing (`--quick` for Chrome only)
 - Every bug fix needs a test that fails without the fix
 - When behaviour changes on purpose, update its test in the same commit
+- Sessions from every released version must keep opening: add files to `tests/files/` when the format changes
 - Drive the app through its interface where practical; put shared steps in `tests/citrana.py`
 
 ### Browser Compatibility
@@ -1508,7 +1509,7 @@ Edit the Graha data objects in assets/js/citrana-planet-system.js:
 ### Tests
 
 - **Source of truth:** `.github/workflows/tests.yml` — runs on pushes to `dev` and pull requests into `main`
-- **Jobs:** Chrome, Safari engine (WebKit), iPhone size, and Minified build (built with the minify steps read from `static.yml`; step names must match `STEPS` in `tests/build_minified.py`)
+- **Jobs:** Chrome, Firefox, Safari engine (WebKit), iPhone size, and Minified build (built with the minify steps read from `static.yml`; step names must match `STEPS` in `tests/build_minified.py`)
 - **Required check:** **All tests passed** is the one to require in the branch rule for `main`
 - **Release:** push to `dev` → pull request into `main` → tests pass → merge → `static.yml` deploys
 

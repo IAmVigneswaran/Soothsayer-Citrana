@@ -173,3 +173,74 @@ def test_sitemap_and_tile_icons_are_valid(page, site_url):
     assert icons
     for icon in icons:
         assert page.request.get(site_url.rstrip("/") + icon).ok, icon
+
+
+@pytest.mark.desktop
+def test_keyboard_stays_inside_an_open_window(app):
+    # Opened by keyboard, because Safari does not focus a button that is clicked
+    app.page.locator("#help-btn").focus()
+    app.page.keyboard.press("Enter")
+    app.page.wait_for_function("document.activeElement.id === 'help-modal-close'")
+    for _ in range(6):
+        app.page.keyboard.press("Tab")
+        assert app.js("!!document.activeElement.closest('#help-modal')")
+
+    # Tool keys do nothing, Escape closes, and focus returns to where it was
+    app.page.keyboard.press("a")
+    assert app.tool == "select"
+    app.page.keyboard.press("Escape")
+    assert not app.page.locator("#help-modal").is_visible()
+    assert app.js("document.activeElement.id") == "help-btn"
+
+
+@pytest.mark.desktop
+def test_help_and_canvas_items_keys(app):
+    app.page.keyboard.press("?")
+    assert app.page.locator("#help-modal").is_visible()
+    app.page.keyboard.press("Escape")
+    for visible in (True, False):
+        app.page.keyboard.press("i")
+        assert app.page.locator("#items-modal").is_visible() is visible
+
+
+def test_hints_disappear_after_the_first_chart(app):
+    hints = app.page.locator(".citrana-canvas-hints")
+    app.page.wait_for_function("!document.querySelector('.citrana-canvas-hints').classList.contains('is-hidden')")
+    app.create_chart("south")
+    assert "is-hidden" in hints.get_attribute("class")
+
+
+def test_canvas_items_lists_everything(app):
+    app.create_chart("south")
+    app.place("Su", 1)
+    app.draw("line", *app.canvas_spot())
+    app.page.locator("#items-menu-btn").click()
+    panel = app.page.locator("#items-modal-body")
+    assert panel.locator('[data-action="edit-graha"]').count() == 1
+    assert panel.locator('[data-action="edit-annotation"]').count() == 1
+    assert panel.locator('[data-action="select-bhava"]').count() == 12
+    panel.locator('[data-action="delete-annotation"]').click()
+    assert app.drawings() == []
+
+
+def test_undo_goes_back_fifty_steps(app):
+    app.create_chart("south")
+    for _ in range(60):
+        app.js("app.planetSystem.placePlanetInHouse('Su', 1)")
+    steps = app.js("() => { let n = 0; while (app.history.canUndo()) { app.undo(); n += 1; } return n; }")
+    assert steps in (49, 50)
+
+
+def test_canvas_follows_the_window_size(app):
+    app.create_chart("south")
+    app.page.set_viewport_size({"width": 700, "height": 600})
+    app.page.wait_for_function("app.stage.width() === 700 && app.stage.height() === 600")
+
+
+def test_about_shows_the_version_in_the_changelog(app, page, site_url):
+    from conftest import ROOT
+    changelog = ROOT / "CHANGELOG.md"
+    if not changelog.exists():
+        pytest.skip("not part of the minified build")
+    released = next(line[3:].strip() for line in changelog.read_text().splitlines() if line.startswith("## ") and line[3].isdigit())
+    assert released in app.page.locator(".about-version").text_content()

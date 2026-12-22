@@ -5,7 +5,7 @@
 # Host tools only: curl, tar, shasum (all ship with macOS).
 #
 # Usage (from repo root):
-#   ./scripts/local-tests.sh                   # all three: Chrome, Safari engine, iPhone size
+#   ./scripts/local-tests.sh                   # Chrome, Firefox, Safari engine, and iPhone size
 #   ./scripts/local-tests.sh --quick           # Chrome only
 #   ./scripts/local-tests.sh -- -k session     # pass options to pytest
 #   ./scripts/local-tests.sh --clean           # remove .build/
@@ -17,13 +17,14 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 WORKERS=4
+BROWSERS=(chromium firefox webkit)
 
 usage() {
   cat <<'EOF2'
 Browser tests for Citrana.
 
 Usage:
-  ./scripts/local-tests.sh                 Run on Chrome, Safari engine, and iPhone size
+  ./scripts/local-tests.sh                 Run on Chrome, Firefox, Safari engine, and iPhone size
   ./scripts/local-tests.sh --quick         Run on Chrome only
   ./scripts/local-tests.sh --headed        Show the browser windows
   ./scripts/local-tests.sh -- <options>    Pass options to pytest (e.g. -- -k session)
@@ -39,7 +40,7 @@ ensure_test_tools() {
   local build="$root/$BUILD_DIR"
   local marker="$build/.tests-installed"
   local pin
-  pin="$(shasum -a 256 "$root/tests/requirements.txt" | awk '{print $1}')"
+  pin="$(shasum -a 256 "$root/tests/requirements.txt" | awk '{print $1}') ${BROWSERS[*]}"
 
   if [ -x "$build/venv/bin/pytest" ] && [ "$(cat "$marker" 2>/dev/null)" = "$pin" ]; then
     return 0
@@ -52,7 +53,7 @@ ensure_test_tools() {
     -r "$root/tests/requirements.txt"
 
   print_status "Downloading test browsers..."
-  "$build/venv/bin/python" -m playwright install chromium webkit
+  "$build/venv/bin/python" -m playwright install "${BROWSERS[@]}"
   echo "$pin" >"$marker"
   print_success "Test tools ready in $BUILD_DIR/"
 }
@@ -93,6 +94,7 @@ main() {
   options=(-n "$WORKERS" ${options[@]+"${options[@]}"})
   run_tests "Chrome" --browser chromium "${options[@]}" || failed=1
   if [ "$quick" -eq 0 ]; then
+    run_tests "Firefox" --browser firefox "${options[@]}" || failed=1
     run_tests "Safari engine" --browser webkit "${options[@]}" || failed=1
     run_tests "iPhone size" --browser webkit --device "iPhone 13" "${options[@]}" || failed=1
   fi

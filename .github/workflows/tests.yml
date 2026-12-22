@@ -30,6 +30,8 @@ jobs:
         include:
           - name: Chrome
             browser: chromium
+          - name: Firefox
+            browser: firefox
           - name: Safari engine
             browser: webkit
           - name: iPhone size

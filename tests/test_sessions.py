@@ -41,8 +41,7 @@ def test_save_and_open_restores_everything(app, tmp_path, kind):
     path = tmp_path / "saved.citrana.json"
     download.save_as(path)
 
-    app.page.reload()
-    app.page.wait_for_function("window.app?.chartTemplates")
+    app.reload()
     assert app.chart is None
     app.open_session(path)
     app.page.wait_for_function("app.chartTemplates.currentChartType && !app.isSessionBusy")
