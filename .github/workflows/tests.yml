@@ -51,10 +51,28 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements.txt
 
+      # Downloads sometimes stall. Stop each one after a few minutes and try again, up to three times.
       - name: Install test tools
+        timeout-minutes: 20
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: |
-          pip install -r tests/requirements.txt
-          playwright install --with-deps ${{ matrix.browser }}
+          retry() {
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              echo "::warning::Attempt $attempt failed or took too long: $*"
+              sleep 5
+            done
+            return 1
+          }
+          # As administrator from the start, so that a stalled system download can be stopped too
+          install_system_libraries() {
+            sudo env "PATH=$PATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" \
+              timeout --kill-after=10s 3m playwright install-deps "$BROWSER"
+          }
+          retry timeout --kill-after=10s 2m pip install -r tests/requirements.txt
+          retry install_system_libraries
+          retry timeout --kill-after=10s 3m playwright install "$BROWSER"
 
       - name: Setup Node.js
         if: matrix.minified
