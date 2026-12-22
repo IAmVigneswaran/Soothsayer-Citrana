@@ -10,6 +10,8 @@ const CitranaSession = (() => {
     const FILE_EXTENSION = '.citrana.json';
 
     const CHART_TYPES = new Set([null, 'south-indian', 'north-indian']);
+    const DRAWING_CLASSES = new Set(['Arrow', 'Line', 'Shape', 'Text']);
+    const SAFE_ID = /^[\w-]+$/;
 
     function isValidFileName(fileName) {
         return typeof fileName === 'string'
@@ -18,6 +20,42 @@ const CitranaSession = (() => {
 
     function isBoolean(value) {
         return value === true || value === false;
+    }
+
+    function isPlainObject(value) {
+        return !!value && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    function isOptional(value, check) {
+        return value == null || check(value);
+    }
+
+    const isString = (value) => typeof value === 'string';
+
+    function isValidGraha(planet) {
+        return isPlainObject(planet)
+            && isString(planet.abbr) && planet.abbr !== ''
+            && isOptional(planet.label, isString)
+            && isOptional(planet.color, isString)
+            && isOptional(planet.id, (id) => isString(id) && SAFE_ID.test(id))
+            && isOptional(planet.rashiNumber, (rashi) => Number.isInteger(rashi) && rashi >= 1 && rashi <= 12);
+    }
+
+    function validateGrahas(planetsByHouse) {
+        for (const [houseNumber, planets] of Object.entries(planetsByHouse)) {
+            const isHouse = /^([1-9]|1[0-2])$/.test(houseNumber);
+            if (!isHouse || !Array.isArray(planets) || !planets.every(isValidGraha)) {
+                throw new Error('Session file contains invalid Graha data.');
+            }
+        }
+    }
+
+    function isValidDrawing(drawing) {
+        return isPlainObject(drawing)
+            && DRAWING_CLASSES.has(drawing.className)
+            && isPlainObject(drawing.attrs)
+            && isString(drawing.attrs.name)
+            && drawing.attrs.name.startsWith('drawing-');
     }
 
     function validateChartData(chartData) {
@@ -36,6 +74,12 @@ const CitranaSession = (() => {
 
         if (chartData.planetsByHouse != null && (typeof chartData.planetsByHouse !== 'object' || Array.isArray(chartData.planetsByHouse))) {
             throw new Error('Session file contains invalid Graha data.');
+        }
+
+        validateGrahas(chartData.planetsByHouse || {});
+
+        if (!isOptional(chartData.centerLabel, isString)) {
+            throw new Error('Session file contains an invalid centre label.');
         }
 
         return true;
@@ -80,7 +124,8 @@ const CitranaSession = (() => {
         validateChartData(data.chartData);
         validateOptions(data.options);
 
-        if (data.drawingData != null && !Array.isArray(data.drawingData)) {
+        if (data.drawingData != null
+            && !(Array.isArray(data.drawingData) && data.drawingData.every(isValidDrawing))) {
             throw new Error('Session file contains invalid annotation data.');
         }
 

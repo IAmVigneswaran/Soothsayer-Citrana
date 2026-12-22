@@ -465,11 +465,13 @@ class ContextMenu {
     }
 
     showPlanetMenu(x, y, houseNumber, planetAbbr, planetId) {
+        const escape = (value) => window.app.itemsMenu.escapeHtml(value);
+        const planetAttrs = `data-house="${houseNumber}" data-abbr="${escape(planetAbbr)}" data-planetid="${escape(planetId)}"`;
         const menuHtml = `
             <div class="context-menu-header">Graha Options</div>
             <div class="context-menu-separator"></div>
-            <div class="context-menu-item" data-action="rename-planet" data-house="${houseNumber}" data-abbr="${planetAbbr}" data-planetid="${planetId}"><i data-lucide="edit"></i> Edit Graha</div>
-            <div class="context-menu-item danger last-item" data-action="delete-planet" data-house="${houseNumber}" data-abbr="${planetAbbr}" data-planetid="${planetId}"><i data-lucide="trash-2"></i> Delete Graha</div>
+            <div class="context-menu-item" data-action="rename-planet" ${planetAttrs}><i data-lucide="edit"></i> Edit Graha</div>
+            <div class="context-menu-item danger last-item" data-action="delete-planet" ${planetAttrs}><i data-lucide="trash-2"></i> Delete Graha</div>
         `;
         this.menu.innerHTML = menuHtml;
         lucide.createIcons();
@@ -575,7 +577,7 @@ class ContextMenu {
         const chartGroup = template.getChartGroup();
         if (!chartGroup) return null;
 
-        const byId = chartGroup.findOne((node) => node.getAttr?.('_planetId') === planetId);
+        const byId = chartGroup.findOne((node) => node.name()?.startsWith('planet-') && node._planetId === planetId);
         if (byId) {
             return byId;
         }
@@ -651,20 +653,20 @@ class ContextMenu {
 
             case 'clear-chart':
                 window.app.showConfirmationDialog(
-                    'This will completely clear the entire canvas, removing all charts, Grahas, drawings, and any other content. The canvas will be returned to its initial blank state. This action cannot be undone.',
+                    'This will completely clear the entire canvas, removing all charts, Grahas, drawings, and any other content. The canvas will be returned to its initial blank state. You can bring it back with Undo.',
                     () => window.app.clearChart()
                 );
                 break;
             case 'reset-chart':
                 window.app.showConfirmationDialog(
-                    'This will reset the current chart by removing all Grahas and Annotations (arrows, lines, pen strokes, text, and headings), but will preserve the chart structure and layout. The chart type (South Indian or North Indian) will remain the same. This action cannot be undone.',
+                    'This will reset the current chart by removing all Grahas and Annotations (arrows, lines, pen strokes, text, and headings), but will preserve the chart structure and layout. The chart type (South Indian or North Indian) will remain the same. You can bring it back with Undo.',
                     () => window.app.resetChart()
                 );
                 break;
 
             case 'reset-drawings':
                 window.app.showConfirmationDialog(
-                    'This will remove all Annotations (arrows, lines, pen strokes, text, and headings) from the chart. The chart structure and all placed Grahas will remain unchanged. This action cannot be undone.',
+                    'This will remove all Annotations (arrows, lines, pen strokes, text, and headings) from the chart. The chart structure and all placed Grahas will remain unchanged. You can bring it back with Undo.',
                     () => window.app.resetDrawings()
                 );
                 break;
@@ -721,20 +723,21 @@ class ContextMenu {
         this.menu.style.top = y + 'px';
         this.menu.style.zIndex = '2000';
 
+        // Show before measuring — a hidden menu has no size
+        this.menu.classList.remove('hidden');
+
         // Ensure menu doesn't go off-screen
         const rect = this.menu.getBoundingClientRect();
         const viewportWidth = window.innerWidth;
         const viewportHeight = window.innerHeight;
 
         if (rect.right > viewportWidth) {
-            this.menu.style.left = (x - rect.width) + 'px';
+            this.menu.style.left = Math.max(0, x - rect.width) + 'px';
         }
 
         if (rect.bottom > viewportHeight) {
-            this.menu.style.top = (y - rect.height) + 'px';
+            this.menu.style.top = Math.max(0, y - rect.height) + 'px';
         }
-
-        this.menu.classList.remove('hidden');
     }
 
     hide() {

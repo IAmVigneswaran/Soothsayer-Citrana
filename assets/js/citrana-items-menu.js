@@ -556,9 +556,9 @@ class CitranaItemsMenu {
             planets.forEach((planet) => {
                 const label = this.escapeHtml(planet.label || planet.abbr || 'Graha');
                 const actions = [
-                    this.actionButton('select-graha', 'Select Graha', 'mouse-pointer', `data-house="${houseNumber}" data-planet-id="${planet.id}"`),
-                    this.actionButton('edit-graha', 'Edit Graha', 'pencil', `data-house="${houseNumber}" data-planet-id="${planet.id}"`),
-                    this.actionButton('delete-graha', 'Delete Graha', 'trash-2', `data-house="${houseNumber}" data-planet-id="${planet.id}"`)
+                    this.actionButton('select-graha', 'Select Graha', 'mouse-pointer', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`),
+                    this.actionButton('edit-graha', 'Edit Graha', 'pencil', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`),
+                    this.actionButton('delete-graha', 'Delete Graha', 'trash-2', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`)
                 ].join('');
 
                 rows.push(this.renderRow(

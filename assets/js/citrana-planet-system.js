@@ -442,7 +442,7 @@ class PlanetSystem {
             document.body.style.cursor = '';
         }
 
-        ['left', 'top', 'right', 'bottom', 'transform', 'transition', 'height', 'minHeight', 'maxHeight']
+        ['left', 'top', 'right', 'bottom', 'transform', 'transition', 'height', 'min-height', 'max-height']
             .forEach((prop) => this.grahaLibrary.style.removeProperty(prop));
 
         this.grahaLibrary.querySelectorAll('.planet-item').forEach((item) => {
@@ -451,7 +451,7 @@ class PlanetSystem {
 
         const planetGrid = this.grahaLibrary.querySelector('.planet-grid');
         if (planetGrid) {
-            planetGrid.style.removeProperty('maxHeight');
+            planetGrid.style.removeProperty('max-height');
             planetGrid.style.removeProperty('overflow');
         }
 

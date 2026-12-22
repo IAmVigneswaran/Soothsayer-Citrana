@@ -170,6 +170,44 @@ const CitranaArrow = (() => {
         return getAnchors(shape);
     }
 
+    /** Methods mixed into DrawingTools.prototype — `this` is the DrawingTools instance. */
+    const toolMethods = {
+        startArrow(pos) {
+            const arrow = CitranaArrow.create({
+                x1: pos.x,
+                y1: pos.y,
+                x2: pos.x,
+                y2: pos.y
+            });
+
+            // Create invisible bounding box for easier selection
+            const boundingBox = this.createBoundingBox(arrow, 'arrow');
+
+            // Desktop click opens Edit UI; touch double-tap is bound in makeShapeSelectable when drawing completes
+            arrow.on('click', () => {
+                this.showEditUI(arrow, 'arrow');
+            });
+
+            this.currentShape = arrow;
+            this.layer.add(arrow);
+            this.layer.add(boundingBox);
+            this.layer.batchDraw();
+        },
+
+        updateArrow(pos) {
+            if (!this.currentShape) return;
+
+            CitranaArrow.setAnchor(this.currentShape, 'end', pos.x, pos.y);
+
+            // Update bounding box if it exists
+            if (this.currentShape.boundingBox) {
+                this.updateBoundingBox(this.currentShape.boundingBox, this.currentShape);
+            }
+
+            this.layer.batchDraw();
+        }
+    };
+
     return {
         DEFAULTS,
         isArrow,
@@ -180,6 +218,7 @@ const CitranaArrow = (() => {
         setAnchor,
         setStrokeWidth,
         create,
-        fromLegacyNode
+        fromLegacyNode,
+        toolMethods
     };
 })();

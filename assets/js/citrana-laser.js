@@ -235,6 +235,30 @@ const CitranaLaser = (() => {
         }
     }
 
+    /** Methods mixed into DrawingTools.prototype — `this` is the DrawingTools instance. */
+    const toolMethods = {
+        /** Laser pointer — ephemeral overlay; available on desktop and mobile. */
+        isLaserToolAvailable() {
+            return typeof CitranaLaser !== 'undefined' && CitranaLaser.isAvailable();
+        },
+
+        startLaser(pos) {
+            if (typeof CitranaLaser === 'undefined') return;
+            CitranaLaser.startStroke(pos);
+        },
+
+        updateLaser(pos) {
+            if (typeof CitranaLaser === 'undefined') return;
+            CitranaLaser.extendStroke(pos);
+        },
+
+        clearLaser() {
+            if (typeof CitranaLaser !== 'undefined') {
+                CitranaLaser.clear();
+            }
+        }
+    };
+
     return {
         MIN_POINT_DISTANCE,
         init,
@@ -243,6 +267,7 @@ const CitranaLaser = (() => {
         extendStroke,
         endStroke,
         clear,
-        resize: syncCanvasSize
+        resize: syncCanvasSize,
+        toolMethods
     };
 })();

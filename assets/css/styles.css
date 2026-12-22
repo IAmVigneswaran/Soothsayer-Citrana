@@ -969,18 +969,6 @@ body.presentation-view .about-btn {
     -webkit-transform: translate3d(0, 0, 0);
     transform: translate3d(0, 0, 0);
   }
-  .floating-edit-ui {
-    top: calc(72px + var(--sat));
-    bottom: auto;
-    flex-wrap: nowrap;
-    width: var(--mobile-toolbar-width);
-    max-width: var(--mobile-toolbar-width);
-    box-sizing: border-box;
-    overflow: hidden;
-    gap: 2px;
-    padding: 4px;
-    height: 40px;
-  }
 
   .floating-edit-ui .toolbar-scroll-btn {
     display: flex;
@@ -1000,20 +988,6 @@ body.presentation-view .about-btn {
   .floating-edit-ui .edit-ui-content.toolbar-scroll-track {
     gap: 4px;
     width: max-content;
-  }
-
-  .edit-btn {
-    width: 28px;
-    height: 28px;
-    /* Touch-friendly improvements */
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    -webkit-touch-action: manipulation;
-    /* Prevent text selection */
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
   }
 
   .edit-ui-content,
@@ -1075,47 +1049,7 @@ body.presentation-view .about-btn {
     -webkit-transform: scale(1) !important;
     transform: scale(1) !important;
   }
-  .help-modal-content,
-  .options-modal-content {
-    width: 90%;
-    max-width: 90%;
-    max-height: 70vh;
-    padding: 20px;
-    padding-right: 30px;
-    margin-right: 6px;
-  }
-
-  #items-modal .options-modal-content {
-    --items-scrollbar-gutter: 10px;
-  }
-  .options-toggle-row {
-    align-items: center;
-    padding: 14px 0;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-
-  .options-toggle-input {
-    width: 22px;
-    height: 22px;
-    margin-top: 0;
-    flex-shrink: 0;
-  }
-
-  .options-select-row {
-    align-items: center;
-    padding: 14px 0;
-  }
-
-  .options-select-input {
-    min-width: 118px;
-    max-width: 46%;
-    min-height: 36px;
-    font-size: 14px;
-  }
 }
-
-
 
 /* Safari-specific zoom controls fix */
 @supports (-webkit-touch-callout: none) {
@@ -1637,8 +1571,6 @@ body.presentation-view .about-btn {
   padding-right: 40px;
   margin-right: 8px;
 }
-
-/* Mobile: Smaller help/options modal */
 
 /* Custom scrollbar styling for help/options modal */
 .help-modal-content::-webkit-scrollbar,
@@ -2271,6 +2203,76 @@ body.presentation-view .about-btn {
 
 .help-instructions ul.help-sublist li:last-child {
   margin-bottom: 0;
+}
+
+/* Mobile overrides for the Edit UI, Help, Options, and Canvas Items — must stay after their base rules */
+@media (max-width: 768px) {
+  .floating-edit-ui {
+    top: calc(72px + var(--sat));
+    bottom: auto;
+    flex-wrap: nowrap;
+    width: var(--mobile-toolbar-width);
+    max-width: var(--mobile-toolbar-width);
+    box-sizing: border-box;
+    overflow: hidden;
+    gap: 2px;
+    padding: 4px;
+    height: 40px;
+  }
+
+  .edit-btn {
+    width: 28px;
+    height: 28px;
+    /* Touch-friendly improvements */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-touch-action: manipulation;
+    /* Prevent text selection */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  .help-modal-content,
+  .options-modal-content {
+    width: 90%;
+    max-width: 90%;
+    max-height: 70vh;
+    padding: 20px;
+    padding-right: 30px;
+    margin-right: 6px;
+  }
+
+  #items-modal .options-modal-content {
+    --items-scrollbar-gutter: 10px;
+  }
+
+  .options-toggle-row {
+    align-items: center;
+    padding: 14px 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .options-toggle-input {
+    width: 22px;
+    height: 22px;
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .options-select-row {
+    align-items: center;
+    padding: 14px 0;
+  }
+
+  .options-select-input {
+    min-width: 118px;
+    max-width: 46%;
+    min-height: 36px;
+    font-size: 14px;
+  }
 }
 
 /* About Modal */

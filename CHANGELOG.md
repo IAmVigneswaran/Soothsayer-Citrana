@@ -4,6 +4,20 @@ All notable user-facing changes to Citrana are documented here.
 
 ---
 
+## Unreleased
+
+- **Move arrows and lines** — drag them by their body with the Select tool, like pen strokes, text, and headings; the end handles still adjust each end
+- **Bold, italic, and Normal font** buttons work again for text and headings
+- **Graha colours** you choose are kept after undo, redo, and opening a session
+- **North Indian charts** — a Graha dragged to another Bhava stays there after undo, redo, opening a session, or changing Lagna
+- **Pen strokes** can be selected and deleted straight after drawing
+- **Right-clicking** where a Graha used to be opens the correct menu, and menus no longer open partly off-screen
+- **Browser shortcuts** such as Ctrl/Cmd+P and Ctrl/Cmd+A no longer switch tools
+- **Session files** are checked more strictly before opening, with a clear message when a file is damaged
+- **Mobile** — Edit UI, Help, and Options use their intended compact sizes
+
+---
+
 ## 2.0.0
 
 **🎉 Released:** 29th June 2026

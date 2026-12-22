@@ -237,7 +237,13 @@ class SouthIndianChartTemplate {
                 }
             });
             // Save on blur or Enter
+            let finished = false;
             const finishEditing = () => {
+                // Removing the textarea fires blur, which would run this again
+                if (finished) {
+                    return;
+                }
+                finished = true;
                 const newText = textarea.value;
                 centerText.text(newText);
                 textarea.remove();
@@ -438,14 +444,14 @@ class SouthIndianChartTemplate {
     }
 
     // --- Robust Graha Management ---
-    addPlanetToHouse(planetAbbr, houseNumber, label = null, id = null, retrograde = false, skipSnapshot = false) {
+    addPlanetToHouse(planetAbbr, houseNumber, label = null, id = null, retrograde = false, skipSnapshot = false, color = null) {
         const house = this.houseDataSouth[houseNumber];
         if (!house) return;
         if (!house.planets) house.planets = [];
         // Use unique ID for each Graha instance
         const planetId = id || (Date.now().toString(36) + Math.random().toString(36).substr(2, 5));
         const planet = window.app.planetSystem.getPlanetInfo(planetAbbr);
-        const planetColor = planet ? planet.color : '#000000';
+        const planetColor = color || (planet ? planet.color : '#000000');
         let resolvedLabel = label || planetAbbr;
         let resolvedRetrograde = retrograde;
         if (resolvedLabel.includes('ᵣ')) {
@@ -477,8 +483,8 @@ class SouthIndianChartTemplate {
     updatePlanetsInHouse(houseNumber) {
         const house = this.houseDataSouth[houseNumber];
         if (!house) return;
-        // Remove all existing Graha texts for this Bhava
-        this.chartGroupSouth.getChildren(node => node.name() && node.name().startsWith(`planet-`) && node.name().includes(`-${houseNumber}-`)).forEach(node => node.destroy());
+        // Remove all existing Graha texts and hit areas for this Bhava
+        this.chartGroupSouth.getChildren(node => node._planetHouseNumber === houseNumber).forEach(node => node.destroy());
         // Calculate font size based on number of Grahas
         const n = house.planets.length;
         const BASE_FONT = 24;
@@ -503,6 +509,7 @@ class SouthIndianChartTemplate {
                 listening: true,
                 draggable: false
             });
+            hitRect._planetHouseNumber = houseNumber;
 
             // Safari-specific: Add touch event handling to hit rect
             hitRect.on('touchstart', () => {
@@ -529,13 +536,17 @@ class SouthIndianChartTemplate {
             });
 
             // Calculate exact center position
-            setTimeout(() => {
+            const centrePlanetText = () => {
                 const textWidth = planetText.width();
                 const textHeight = planetText.height();
                 planetText.x(house.x + house.width / 2 - textWidth / 2);
                 planetText.y(planetY - textHeight / 2);
+                if (this.selectedPlanet?.planetText === planetText) {
+                    CitranaSelection?.sync?.(planetText);
+                }
                 this.layer.batchDraw();
-            }, 10);
+            };
+            setTimeout(centrePlanetText, 10);
 
             planetText._planetHouseNumber = houseNumber;
             planetText._planetId = planetObj.id;
@@ -565,13 +576,7 @@ class SouthIndianChartTemplate {
                         planetText.textDecoration(newRetrograde ? 'underline' : '');
 
                         // Re-center the text after editing
-                        setTimeout(() => {
-                            const textWidth = planetText.width();
-                            const textHeight = planetText.height();
-                            planetText.x(house.x + house.width / 2 - textWidth / 2);
-                            planetText.y(planetY - textHeight / 2);
-                            this.layer.batchDraw();
-                        }, 10);
+                        setTimeout(centrePlanetText, 10);
 
                         this.layer.batchDraw();
                         citranaDebug(`Planet ${planetObj.abbr} updated - Label: ${newLabel}, Color: ${newColor}`);
@@ -633,16 +638,7 @@ class SouthIndianChartTemplate {
                 if (targetHouse && targetHouse !== houseNumber) {
                     // Move Graha to new Bhava by ID
                     this.removePlanetFromHouseById(houseNumber, planetObj.id, true);
-                    this.addPlanetToHouse(planetObj.abbr, targetHouse, planetObj.label, planetObj.id, planetObj.retrograde, true);
-                    // Update the color of the moved Graha
-                    const targetHouseData = this.houseDataSouth[targetHouse];
-                    if (targetHouseData && targetHouseData.planets) {
-                        const movedPlanet = targetHouseData.planets.find(p => p.id === planetObj.id);
-                        if (movedPlanet) {
-                            movedPlanet.color = planetObj.color;
-                        }
-                    }
-                    this.updatePlanetsInHouse(targetHouse);
+                    this.addPlanetToHouse(planetObj.abbr, targetHouse, planetObj.label, planetObj.id, planetObj.retrograde, true, planetObj.color);
                     if (window.app?.recordHistory) window.app.recordHistory('Move Graha');
                     citranaDebug(`[DROP] Planet ${planetObj.abbr} (id=${planetObj.id}) moved to Bhava ${targetHouse}`);
                 } else {
@@ -676,7 +672,7 @@ class SouthIndianChartTemplate {
 
         const house = this.houseDataSouth[houseNumber];
         const planet = house?.planets?.find((p) => p.id === selectedId);
-        const planetText = this.chartGroupSouth.findOne((node) => node.getAttr?.('_planetId') === selectedId);
+        const planetText = this.chartGroupSouth.findOne((node) => node.name()?.startsWith('planet-') && node._planetId === selectedId);
         if (!planet || !planetText) {
             this.clearSelectedPlanet();
             return;
@@ -931,7 +927,8 @@ class SouthIndianChartTemplate {
                     planet.label,
                     planet.id,
                     !!planet.retrograde,
-                    skipSnapshot
+                    skipSnapshot,
+                    planet.color
                 );
             }
         }
@@ -965,7 +962,7 @@ class SouthIndianChartTemplate {
             this.restoreSavedPlanets(planetsByHouse, true);
             this.setLagnaHouse(lagnaHouse, { skipSnapshot: true });
 
-            if (data.centerLabel && this.chartGroupSouth) {
+            if (typeof data.centerLabel === 'string' && this.chartGroupSouth) {
                 const centerText = this.chartGroupSouth.findOne((node) => node.name() === 'center-label-text');
                 if (centerText) {
                     centerText.text(data.centerLabel);
@@ -982,7 +979,7 @@ class SouthIndianChartTemplate {
     clearAllPlanets() {
         for (const houseNum in this.houseDataSouth) {
             this.houseDataSouth[houseNum].planets = [];
-            this.updatePlanetsInHouse(houseNum);
+            this.updatePlanetsInHouse(parseInt(houseNum, 10));
         }
         this.layer.batchDraw();
         citranaDebug('All Grahas cleared from South Indian chart');

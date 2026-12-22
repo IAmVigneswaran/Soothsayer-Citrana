@@ -79,14 +79,13 @@ const CitranaAnnotationFonts = (() => {
         // 'bold', 'italic', or 'italic bold' to match @font-face Shantell faces.
         element.fontFamily(FAMILY_SHANTELL);
         element.fontStyle(buildHandwrittenFontStyle(bold, italic));
-        if (element.fontWeight) {
-            element.fontWeight('normal');
-        }
+        element.setAttr('fontWeight', undefined);
     }
 
     function applyNormalStyle(element, bold, italic) {
+        // Konva.Text has no fontWeight accessor — normal-mode bold is the Arial Black family.
         element.fontFamily(bold ? FAMILY_ARIAL_BLACK : FAMILY_ARIAL);
-        element.fontWeight(bold ? 'bold' : 'normal');
+        element.setAttr('fontWeight', undefined);
         element.fontStyle(italic ? 'italic' : 'normal');
     }
 

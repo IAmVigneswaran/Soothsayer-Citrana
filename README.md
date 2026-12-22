@@ -29,7 +29,7 @@ This codebase is developed using AI agents.
 - **Options:** Choose **Zoom Step** (**Fine (1%)** default, Small, Medium, or Large), hide North or South chart indicators, or enable **Save Chart Only** for a fitted transparent chart export — from the gear icon in the toolbar; preferences persist in this browser and in session files
 - **Graha Library:** 60 Grahas across five pages — traditional Grahas, Jaimini Karakas, Tamil, Hindi, and Upagrahas with outer Grahas; switch pages with dots, keys **1**–**5**, or on mobile by swiping the dots bar
 - **Grahas on the Chart:** Drag onto the Bhava under your pointer; click a Bhava first to target the **next** drop only; **Selection Pill** on select; edit text, colour, retrograde (underlined), and degrees; **Clear Bhava** removes every Graha from a Bhava
-- **Annotations:** Select, arrow, line, pen, text, heading, and **Laser Pointer** (**K**) on the canvas; multi-line text, hand-written **Shantell Sans** style, and rich colour controls; pen strokes can be selected and moved; laser strokes fade and are not saved
+- **Annotations:** Select, arrow, line, pen, text, heading, and **Laser Pointer** (**K**) on the canvas; multi-line text, hand-written **Shantell Sans** style, and rich colour controls; every Annotation can be selected and moved; laser strokes fade and are not saved
 - **Canvas Items:** Layers icon in the zoom bar or **I** — chart actions, Bhavas, Grahas, Annotations, and canvas controls on desktop and touch; **Section Anchors** jump between sections; **Context Menu** on/off (off by default on touch) and **Graha Library** on/off in the **Canvas** section (green/red row tint); Text and Heading rows offer separate **Edit text** and **Style** actions
 - **Canvas hints:** On a blank canvas, illustrated tips highlight the Graha Library, toolbar, zoom bar, and Help; they disappear after you create a chart, place a Graha, or add an Annotation
 - **Presentation View:** Hide toolbar, zoom bar, Graha library, Help, and About for a clean on-screen chart; separate from the Graha Library visibility toggle
@@ -195,7 +195,7 @@ Under **Canvas Items**, in the **Canvas** section, you can show or hide the libr
 
 Use the toolbar to add arrows, lines, pen strokes, text, and headings on the canvas. After you create an arrow, line, text box, or heading, the Select tool activates automatically; the Pen tool and Laser Pointer stay active for continuous use.
 
-- **Select** — click or tap an Annotation to select it (Selection Pill). Drag to move pen strokes. Double-click text or headings to edit wording; use the Edit UI for colour, stroke, font size, bold, italic, alignment, and **Normal** or **Hand-written** style. Text and headings support multiple lines (**Shift+Enter** for a new line, **Enter** to finish)
+- **Select** — click or tap an Annotation to select it (Selection Pill). Drag any Annotation to move it; arrows and lines also have handles at each end to adjust them. Double-click text or headings to edit wording; use the Edit UI for colour, stroke, font size, bold, italic, alignment, and **Normal** or **Hand-written** style. Text and headings support multiple lines (**Shift+Enter** for a new line, **Enter** to finish)
 - **Hand** — pan around the chart
 - **Laser Pointer** (**K**) — temporary highlight that fades away; not saved, exported, or undoable
 
@@ -266,6 +266,8 @@ Licensed under the MIT license. See [LICENSE](https://github.com/IAmVigneswaran/
 For bug reports and feature requests you can create a new [issue](https://github.com/IAmVigneswaran/Soothsayer-Citrana/issues) to discuss.
 
 ## Contribution
+
+To run Citrana locally, use `./scripts/local-server.sh --open` — see [scripts/README.md](scripts/README.md).
 
 Community contributions are welcome and appreciated. Developers are encouraged to fork the repository and submit pull requests to enhance functionality or introduce thoughtful improvements. However, a key requirement is that nothing should break—all existing features and behaviours and logic must remain fully functional and unchanged. Please submit pull requests to the development branch rather than main, as the main branch is currently read-only. Once reviewed and approved, updates will be merged into the main branch.
 

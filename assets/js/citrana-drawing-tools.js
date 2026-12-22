@@ -1,197 +1,9 @@
 /**
  * citrana-drawing-tools.js
- * Citrana • https://github.com/IAmVigneswaran/Soothsayer-Citrana 
+ * Citrana • https://github.com/IAmVigneswaran/Soothsayer-Citrana
  * © 2026 Vigneswaran Rajkumar • Licensed under MIT License
- * Handles all drawing functionality with precise mouse positioning and control points
+ * Shared drawing core: tool dispatch, selection, pick rects, and restore (each tool lives in its own module)
  */
-
-/** Minimum px between sampled pen points when drawing slowly (more detail) */
-const PEN_MIN_POINT_DISTANCE = 2;
-/** Wider spacing on fast strokes — avoids dense jitter and keeps curves natural */
-const PEN_MIN_POINT_DISTANCE_FAST = 5;
-/** px/ms above which pen sampling uses the fast spacing */
-const PEN_SPEED_FAST_THRESHOLD = 0.85;
-/** Konva spline tension — 0 is straight segments; ~0.5–0.6 gives smooth marker curves */
-const PEN_TENSION = 0.55;
-const PEN_DEFAULT_STROKE_WIDTH = 4;
-/** Shared double-click window for pen edit gesture detectors (bbox click, stage click). */
-const PEN_EDIT_ACTIVATION_MS = 450;
-
-function getPenHitMinWidth() {
-    return typeof CitranaDevice !== 'undefined' && CitranaDevice.isMobileUA() ? 28 : 18;
-}
-
-function isTaperedPen(shape) {
-    return shape?.getAttr?.('penTaper') === true;
-}
-
-function getPenStrokeWidth(shape) {
-    if (isTaperedPen(shape)) {
-        return shape.getAttr('penBaseWidth') || PEN_DEFAULT_STROKE_WIDTH;
-    }
-
-    return shape?.strokeWidth?.() || PEN_DEFAULT_STROKE_WIDTH;
-}
-
-function getPenStrokeColor(shape) {
-    if (isTaperedPen(shape)) {
-        return shape.getAttr('penStrokeColor') || '#FF0000';
-    }
-
-    return shape?.stroke?.() || '#FF0000';
-}
-
-function smoothPenWidths(widths) {
-    if (!widths || widths.length < 3) {
-        return widths;
-    }
-
-    const smoothed = [widths[0]];
-    for (let i = 1; i < widths.length - 1; i++) {
-        smoothed.push(0.25 * widths[i - 1] + 0.5 * widths[i] + 0.25 * widths[i + 1]);
-    }
-    smoothed.push(widths[widths.length - 1]);
-    return smoothed;
-}
-
-/**
- * Per-vertex width from stroke tips and drawing speed.
- * @param {number[]} flatPoints
- * @param {number[]} sampleTimes
- * @param {number} baseWidth
- * @returns {number[]}
- */
-function computePenTaperWidths(flatPoints, sampleTimes, baseWidth) {
-    const count = flatPoints.length / 2;
-    if (count < 2) {
-        return [baseWidth];
-    }
-
-    if (count === 2) {
-        const tip = Math.max(0.6, baseWidth * 0.45);
-        return [tip, tip];
-    }
-
-    const minWidth = Math.max(0.45, baseWidth * 0.12);
-    const widths = new Array(count);
-
-    for (let i = 0; i < count; i++) {
-        const t = i / (count - 1);
-        const endFactor = Math.pow(Math.sin(Math.PI * t), 0.82);
-
-        let velocityFactor = 1;
-        if (i > 0) {
-            const dx = flatPoints[i * 2] - flatPoints[i * 2 - 2];
-            const dy = flatPoints[i * 2 + 1] - flatPoints[i * 2 - 1];
-            const dist = Math.hypot(dx, dy);
-            const dt = Math.max(8, (sampleTimes[i] ?? sampleTimes[sampleTimes.length - 1] ?? 0)
-                - (sampleTimes[i - 1] ?? 0));
-            const speed = dist / dt;
-            velocityFactor = Math.max(0.42, Math.min(1.12, 1.1 - speed * 0.42));
-        }
-
-        widths[i] = Math.max(minWidth, baseWidth * endFactor * velocityFactor);
-    }
-
-    return smoothPenWidths(widths);
-}
-
-function drawTaperedPenPath(context, points, widths, color) {
-    if (!points || points.length < 4 || !widths?.length) {
-        return;
-    }
-
-    context.save();
-    context.strokeStyle = color;
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
-    context.globalAlpha = 1;
-
-    for (let i = 0; i < points.length - 2; i += 2) {
-        const index = i / 2;
-        const width = Math.max(0.35, (widths[index] + widths[index + 1]) / 2);
-        context.lineWidth = width;
-        context.beginPath();
-        context.moveTo(points[i], points[i + 1]);
-        context.lineTo(points[i + 2], points[i + 3]);
-        context.stroke();
-    }
-
-    context.restore();
-}
-
-function configureTaperedPenShape(shape) {
-    shape.sceneFunc((context, node) => {
-        drawTaperedPenPath(
-            context,
-            node.getAttr('penTaperPoints'),
-            node.getAttr('penTaperWidths'),
-            node.getAttr('penStrokeColor') || '#FF0000'
-        );
-    });
-
-    shape.hitFunc((context, node) => {
-        const points = node.getAttr('penTaperPoints');
-        const widths = node.getAttr('penTaperWidths');
-        if (!points || points.length < 4 || !widths?.length) {
-            return;
-        }
-
-        const hitPad = 4;
-        const minHit = getPenHitMinWidth();
-        context.lineCap = 'round';
-        context.lineJoin = 'round';
-
-        for (let i = 0; i < points.length - 2; i += 2) {
-            const index = i / 2;
-            const segmentWidth = Math.max(0.35, (widths[index] + widths[index + 1]) / 2);
-            const width = Math.max(minHit, segmentWidth + hitPad);
-            context.beginPath();
-            context.lineWidth = width;
-            context.moveTo(points[i], points[i + 1]);
-            context.lineTo(points[i + 2], points[i + 3]);
-            context.strokeShape(node);
-        }
-    });
-}
-
-function toLocalPenPoints(flatPoints, offsetX, offsetY) {
-    const local = [];
-    for (let i = 0; i < flatPoints.length; i += 2) {
-        local.push(flatPoints[i] - offsetX, flatPoints[i + 1] - offsetY);
-    }
-    return local;
-}
-
-/**
- * Chaikin corner-cutting — one pass yields smoother, more natural curves.
- * @param {number[]} flatPoints
- * @returns {number[]}
- */
-function chaikinPenPoints(flatPoints) {
-    if (!flatPoints || flatPoints.length < 8) {
-        return flatPoints;
-    }
-
-    const next = [flatPoints[0], flatPoints[1]];
-
-    for (let i = 0; i < flatPoints.length - 4; i += 2) {
-        const x0 = flatPoints[i];
-        const y0 = flatPoints[i + 1];
-        const x1 = flatPoints[i + 2];
-        const y1 = flatPoints[i + 3];
-        next.push(
-            0.75 * x0 + 0.25 * x1,
-            0.75 * y0 + 0.25 * y1,
-            0.25 * x0 + 0.75 * x1,
-            0.25 * y0 + 0.75 * y1
-        );
-    }
-
-    next.push(flatPoints[flatPoints.length - 2], flatPoints[flatPoints.length - 1]);
-    return next;
-}
-
 class DrawingTools {
     constructor(stage, layer) {
         this.stage = stage;
@@ -213,7 +25,7 @@ class DrawingTools {
             endPoint: null
         };
         this.isDraggingControlPoint = false;
-        this.isPenDragActive = false;
+        this.isBodyDragActive = false;
         this.draggedControlPoint = null;
 
         // Animation frame for bulletproof control point sync
@@ -227,34 +39,6 @@ class DrawingTools {
         this.editUI = new EditUI();
 
         // Do NOT call setupTouchEvents(); let citrana-app.js handle all mobile touch events
-    }
-
-    // Start per-frame sync for control points
-    startControlPointSyncLoop(shape) {
-        if (!shape || !this.supportsControlPoints(shape)) return;
-        this.stopControlPointSyncLoop();
-        const sync = () => {
-            if (this.selectedShape === shape && this.controlPoints.startPoint && this.controlPoints.endPoint) {
-                if (!this.isDraggingControlPoint) {
-                    this.updateControlPointsPosition(shape);
-                }
-                this.controlPointAnimationFrame = requestAnimationFrame(sync);
-            }
-        };
-        this.controlPointAnimationFrame = requestAnimationFrame(sync);
-    }
-
-    // Stop per-frame sync
-    stopControlPointSyncLoop() {
-        if (this.controlPointAnimationFrame) {
-            cancelAnimationFrame(this.controlPointAnimationFrame);
-            this.controlPointAnimationFrame = null;
-        }
-    }
-
-    /** Laser pointer — ephemeral overlay; available on desktop and mobile. */
-    isLaserToolAvailable() {
-        return typeof CitranaLaser !== 'undefined' && CitranaLaser.isAvailable();
     }
 
     /**
@@ -337,19 +121,9 @@ class DrawingTools {
         const minDistance = tool === 'laser' ? CitranaLaser.MIN_POINT_DISTANCE : 1;
 
         if (tool === 'pen' && this.lastPoint) {
-            const dist = this.getDistance(pos, this.lastPoint);
-            const now = performance.now();
-            const dt = Math.max(8, now - (this.penLastSampleTime || now));
-            const speed = dist / dt;
-            const penMinDistance = speed > PEN_SPEED_FAST_THRESHOLD
-                ? PEN_MIN_POINT_DISTANCE_FAST
-                : PEN_MIN_POINT_DISTANCE;
-
-            if (dist < penMinDistance) {
+            if (this.shouldSkipPenSample(pos)) {
                 return;
             }
-
-            this.penLastSampleTime = now;
         } else if (this.lastPoint && this.getDistance(pos, this.lastPoint) < minDistance) {
             return;
         }
@@ -531,36 +305,12 @@ class DrawingTools {
             return;
         }
 
-        if (isTaperedPen(shape)) {
+        if (CitranaPen.isTaperedPen(shape)) {
             this.syncPenSelectionPill(shape);
             return;
         }
 
         CitranaSelection?.sync?.(shape, this.getAnnotationSelectionExtraPadding(shape));
-    }
-
-    syncPenSelectionPill(shape) {
-        const pill = shape?._selectionPill;
-        const parent = shape?.getParent();
-        if (!pill || !parent || !isTaperedPen(shape)) {
-            return;
-        }
-
-        pill.fillEnabled(false);
-
-        const bounds = this.getTaperedPenBoundsInLayer(shape);
-        const pad = (CitranaSelection?.getPadding?.() || 4) + this.getAnnotationSelectionExtraPadding(shape);
-
-        pill.setAttrs({
-            x: bounds.x - pad,
-            y: bounds.y - pad,
-            width: Math.max(8, bounds.width + pad * 2),
-            height: Math.max(8, bounds.height + pad * 2),
-            cornerRadius: 3
-        });
-        pill.moveToTop();
-        shape.moveToTop();
-        this.layer?.batchDraw();
     }
 
     attachAnnotationSelectionPill(shape) {
@@ -573,7 +323,7 @@ class DrawingTools {
             return;
         }
 
-        if (isTaperedPen(shape)) {
+        if (CitranaPen.isTaperedPen(shape)) {
             if (!shape._selectionPill) {
                 const pill = new Konva.Rect({
                     name: CitranaSelection.PILL_NAME,
@@ -610,7 +360,7 @@ class DrawingTools {
         shape._annotationPillSyncBound = true;
         shape.on('dragmove', () => {
             if (this.selectedShape === shape) {
-                if (isTaperedPen(shape)) {
+                if (CitranaPen.isTaperedPen(shape)) {
                     this.syncPenSelectionPill(shape);
                 } else {
                     CitranaSelection?.sync?.(shape, this.getAnnotationSelectionExtraPadding(shape));
@@ -679,7 +429,7 @@ class DrawingTools {
             return true;
         }
 
-        if (this.isDraggingControlPoint || this.isPenDragActive) {
+        if (this.isDraggingControlPoint || this.isBodyDragActive) {
             return true;
         }
 
@@ -688,531 +438,6 @@ class DrawingTools {
         }
 
         return false;
-    }
-
-    /**
-     * Move a pen stroke by pointer delta on touch (Konva startDrag is unreliable after touchmove).
-     * @param {Konva.Node} penShape
-     * @param {Konva.Rect} boundingBox
-     * @param {Konva.KonvaEventObject} startEvt
-     */
-    beginManualPenDrag(penShape, boundingBox, startEvt) {
-        const stage = penShape.getStage();
-        if (!stage || !startEvt?.evt) {
-            return;
-        }
-
-        let last = this.getDomEventClientXY(startEvt.evt);
-        this.isPenDragActive = true;
-        penShape.fire('dragstart', { evt: startEvt.evt });
-
-        const onDragMove = (moveEvt) => {
-            const cur = this.getDomEventClientXY(moveEvt.evt);
-            const scale = stage.scaleX() || 1;
-            penShape.position({
-                x: penShape.x() + (cur.x - last.x) / scale,
-                y: penShape.y() + (cur.y - last.y) / scale
-            });
-            last = cur;
-            this.updateBoundingBox(boundingBox, penShape);
-            penShape.fire('dragmove', { evt: moveEvt.evt });
-            this.layer.batchDraw();
-        };
-
-        const onDragEnd = (upEvt) => {
-            stage.off('mousemove.penManual touchmove.penManual', onDragMove);
-            stage.off('mouseup.penManual touchend.penManual touchcancel.penManual', onDragEnd);
-            this.isPenDragActive = false;
-            penShape.fire('dragend', { evt: upEvt?.evt });
-        };
-
-        stage.on('mousemove.penManual touchmove.penManual', onDragMove);
-        stage.on('mouseup.penManual touchend.penManual touchcancel.penManual', onDragEnd);
-    }
-
-    startArrow(pos) {
-        const arrow = CitranaArrow.create({
-            x1: pos.x,
-            y1: pos.y,
-            x2: pos.x,
-            y2: pos.y
-        });
-
-        // Create invisible bounding box for easier selection
-        const boundingBox = this.createBoundingBox(arrow, 'arrow');
-
-        // Desktop click opens Edit UI; touch double-tap is bound in makeShapeSelectable when drawing completes
-        arrow.on('click', () => {
-            this.showEditUI(arrow, 'arrow');
-        });
-
-        this.currentShape = arrow;
-        this.layer.add(arrow);
-        this.layer.add(boundingBox);
-        this.layer.batchDraw();
-    }
-
-    updateArrow(pos) {
-        if (!this.currentShape) return;
-
-        CitranaArrow.setAnchor(this.currentShape, 'end', pos.x, pos.y);
-
-        // Update bounding box if it exists
-        if (this.currentShape.boundingBox) {
-            this.updateBoundingBox(this.currentShape.boundingBox, this.currentShape);
-        }
-
-        this.layer.batchDraw();
-    }
-
-    startLine(pos) {
-        const line = new Konva.Line({
-            points: [pos.x, pos.y, pos.x, pos.y],
-            stroke: '#FF0000',
-            strokeWidth: 4,
-            name: 'drawing-line',
-            perfectDrawEnabled: true,
-            listening: true,
-            draggable: false // Will be enabled when select tool is active
-        });
-
-        // Create invisible bounding box for easier selection
-        const boundingBox = this.createBoundingBox(line, 'line');
-        line.boundingBox = boundingBox;
-
-        line.on('click', () => {
-            this.showEditUI(line, 'line');
-        });
-
-        this.currentShape = line;
-        this.applyDrawingHitTarget(line, 'line');
-        this.layer.add(line);
-        this.layer.add(boundingBox);
-        this.layer.batchDraw();
-    }
-
-    updateLine(pos) {
-        if (!this.currentShape) return;
-
-        const points = this.currentShape.points();
-        points[2] = pos.x;
-        points[3] = pos.y;
-        this.currentShape.points(points);
-
-        // Update bounding box if it exists
-        if (this.currentShape.boundingBox) {
-            this.updateBoundingBox(this.currentShape.boundingBox, this.currentShape);
-        }
-
-        this.layer.batchDraw();
-    }
-
-    startPen(pos) {
-        this.penLastSampleTime = performance.now();
-
-        const line = new Konva.Line({
-            points: [pos.x, pos.y],
-            stroke: '#FF0000',
-            strokeWidth: PEN_DEFAULT_STROKE_WIDTH,
-            lineCap: 'round',
-            lineJoin: 'round',
-            name: 'drawing-pen',
-            opacity: 1,
-            perfectDrawEnabled: false,
-            listening: true,
-            draggable: false, // Will be enabled when select tool is active
-            tension: PEN_TENSION
-        });
-        line.setAttr('penSampleTimes', [this.penLastSampleTime]);
-
-        // Create invisible bounding box for easier selection
-        const boundingBox = this.createBoundingBox(line, 'pen');
-        line.boundingBox = boundingBox;
-
-        this.currentShape = line;
-        this.applyDrawingHitTarget(line, 'pen');
-        this.layer.add(line);
-        this.layer.add(boundingBox);
-        this.raiseDrawingsAboveChart();
-        this.layer.batchDraw();
-    }
-
-    updatePen(pos) {
-        if (!this.currentShape) return;
-
-        const points = this.currentShape.points();
-        points.push(pos.x, pos.y);
-        this.currentShape.points(points);
-
-        const sampleTimes = this.currentShape.getAttr('penSampleTimes') || [];
-        sampleTimes.push(performance.now());
-        this.currentShape.setAttr('penSampleTimes', sampleTimes);
-
-        // Update bounding box if it exists
-        if (this.currentShape.boundingBox) {
-            this.updateBoundingBox(this.currentShape.boundingBox, this.currentShape);
-        }
-
-        this.layer.batchDraw();
-    }
-
-    startLaser(pos) {
-        if (typeof CitranaLaser === 'undefined') return;
-        CitranaLaser.startStroke(pos);
-    }
-
-    updateLaser(pos) {
-        if (typeof CitranaLaser === 'undefined') return;
-        CitranaLaser.extendStroke(pos);
-    }
-
-    clearLaser() {
-        if (typeof CitranaLaser !== 'undefined') {
-            CitranaLaser.clear();
-        }
-    }
-
-    /**
-     * Light 3-point moving average on pen points (endpoints unchanged).
-     * @param {number[]} flatPoints
-     * @returns {number[]}
-     */
-    smoothPenPoints(flatPoints) {
-        if (!flatPoints || flatPoints.length < 8) {
-            return flatPoints;
-        }
-
-        const smoothed = [flatPoints[0], flatPoints[1]];
-        for (let i = 2; i < flatPoints.length - 2; i += 2) {
-            const x0 = flatPoints[i - 2];
-            const y0 = flatPoints[i - 1];
-            const x1 = flatPoints[i];
-            const y1 = flatPoints[i + 1];
-            const x2 = flatPoints[i + 2];
-            const y2 = flatPoints[i + 3];
-            smoothed.push(
-                0.25 * x0 + 0.5 * x1 + 0.25 * x2,
-                0.25 * y0 + 0.5 * y1 + 0.25 * y2
-            );
-        }
-        smoothed.push(flatPoints[flatPoints.length - 2], flatPoints[flatPoints.length - 1]);
-        return smoothed;
-    }
-
-    /**
-     * Finalise a pen stroke: smooth, taper width, and render as a custom shape.
-     * @param {Konva.Line|Konva.Shape} line
-     * @returns {Konva.Shape|Konva.Line}
-     */
-    finishPenStroke(line) {
-        if (!line || typeof line.points !== 'function') {
-            return line;
-        }
-
-        let points = this.smoothPenPoints(line.points());
-        points = chaikinPenPoints(points);
-
-        if (points.length < 4) {
-            line.opacity(1);
-            line.tension(PEN_TENSION);
-            if (line.boundingBox) {
-                this.updateBoundingBox(line.boundingBox, line);
-            }
-            return line;
-        }
-
-        const sampleTimes = line.getAttr('penSampleTimes') || [];
-        const baseWidth = line.strokeWidth() || PEN_DEFAULT_STROKE_WIDTH;
-        const color = line.stroke();
-        const widths = computePenTaperWidths(points, sampleTimes, baseWidth);
-
-        return this.replaceWithTaperedPen(line, points, widths, color, baseWidth);
-    }
-
-    /**
-     * @param {Konva.Line} line
-     * @param {number[]} points
-     * @param {number[]} widths
-     * @param {string} color
-     * @param {number} baseWidth
-     * @returns {Konva.Shape}
-     */
-    replaceWithTaperedPen(line, points, widths, color, baseWidth) {
-        const layer = this.layer;
-        const zIndex = line.zIndex();
-        const boundingBox = line.boundingBox;
-        const offsetX = line.x();
-        const offsetY = line.y();
-
-        const shape = new Konva.Shape({
-            name: 'drawing-pen',
-            x: offsetX,
-            y: offsetY,
-            rotation: line.rotation(),
-            scaleX: line.scaleX(),
-            scaleY: line.scaleY(),
-            draggable: line.draggable(),
-            listening: line.listening(),
-            opacity: 1,
-            perfectDrawEnabled: false
-        });
-
-        shape.setAttr('penTaper', true);
-        shape.setAttr('penTaperPoints', toLocalPenPoints(points, offsetX, offsetY));
-        shape.setAttr('penTaperWidths', widths);
-        shape.setAttr('penStrokeColor', color);
-        shape.setAttr('penBaseWidth', baseWidth);
-        configureTaperedPenShape(shape);
-
-        layer.add(shape);
-        shape.zIndex(zIndex);
-
-        if (boundingBox) {
-            boundingBox.actualShape = shape;
-            shape.boundingBox = boundingBox;
-            this.updateBoundingBox(boundingBox, shape);
-            boundingBox.moveToTop();
-        }
-
-        line.destroy();
-        return shape;
-    }
-
-    syncPenTaperWidth(shape, newBaseWidth) {
-        if (!isTaperedPen(shape)) {
-            return;
-        }
-
-        const oldBase = shape.getAttr('penBaseWidth') || PEN_DEFAULT_STROKE_WIDTH;
-        if (!oldBase) {
-            return;
-        }
-
-        const ratio = newBaseWidth / oldBase;
-        const widths = shape.getAttr('penTaperWidths') || [];
-        shape.setAttr('penBaseWidth', newBaseWidth);
-        shape.setAttr('penTaperWidths', widths.map((width) => width * ratio));
-        shape.getLayer()?.batchDraw();
-
-        if (shape.boundingBox) {
-            this.updateBoundingBox(shape.boundingBox, shape);
-        }
-    }
-
-    startText(pos) {
-        const text = new Konva.Text({
-            x: pos.x,
-            y: pos.y,
-            text: 'Double-click to edit',
-            fontSize: 16,
-            fontFamily: 'Arial, sans-serif',
-            fontWeight: 400,
-            fontStyle: 'normal',
-            fill: '#000000',
-            draggable: true,
-            name: 'drawing-text',
-            listening: true,
-            padding: 4
-        });
-
-        this.currentShape = text;
-        this.layer.add(text);
-        this.layer.batchDraw();
-
-        // Make text editable immediately and on double-click
-        this.makeTextEditable(text);
-        this.makeShapeSelectable(text);
-
-        // Add click handler for Edit UI
-        text.on('click', (e) => {
-            // Prevent event bubbling
-            e.cancelBubble = true;
-
-            // Show Edit UI (always show Edit UI on click)
-            this.showEditUI(text, 'text');
-        });
-
-        // Add double-tap support for mobile Edit UI
-        this.addDoubleTapSupport(text, 'text');
-
-        // Auto-switch to select tool after creating text
-        setTimeout(() => {
-            if (window.app) {
-                window.app.setTool('select');
-            }
-        }, 100);
-    }
-
-    makeTextEditable(text) {
-        // Double-click to edit (desktop)
-        text.on('dblclick', () => {
-            this.editText(text);
-        });
-
-        // Double-tap to edit (mobile)
-        let lastTap = 0;
-        let tapCount = 0;
-        let tapTimer = null;
-
-        text.on('tap', (e) => {
-            const currentTime = new Date().getTime();
-            const tapLength = currentTime - lastTap;
-
-            if (tapLength < 500 && tapLength > 0) {
-                // Double tap detected
-                tapCount++;
-                if (tapCount === 2) {
-                    clearTimeout(tapTimer);
-                    tapCount = 0;
-                    this.editText(text);
-                }
-            } else {
-                tapCount = 1;
-            }
-
-            lastTap = currentTime;
-
-            // Reset tap count after a delay
-            if (tapTimer) clearTimeout(tapTimer);
-            tapTimer = setTimeout(() => {
-                tapCount = 0;
-            }, 500);
-        });
-    }
-
-    editText(text) {
-        // Prevent multiple textareas
-        const existingTextarea = document.querySelector('.konva-textarea');
-        if (existingTextarea) {
-            existingTextarea.remove();
-        }
-
-        this.editUI?.hide();
-
-        // Get the absolute position of the text
-        const textPosition = text.absolutePosition();
-        const stageBox = this.stage.container().getBoundingClientRect();
-
-        // Calculate position relative to viewport
-        const areaPosition = {
-            x: stageBox.left + textPosition.x,
-            y: stageBox.top + textPosition.y
-        };
-
-        // Create textarea
-        const textarea = document.createElement('textarea');
-        textarea.className = 'konva-textarea';
-        document.body.appendChild(textarea);
-
-        // Set initial value
-        const initialText = text.text();
-        textarea.value = initialText === 'Double-click to edit' ? '' : initialText;
-
-        // Style the textarea
-        textarea.style.position = 'absolute';
-        textarea.style.top = areaPosition.y + 'px';
-        textarea.style.left = areaPosition.x + 'px';
-        textarea.style.width = Math.max(100, text.width()) + 'px';
-        // Apply canvas scale to font size and height for editing precision
-        const scale = this.stage.scaleX();
-        const scaledFontSize = text.fontSize() * scale;
-        textarea.style.fontSize = '16px'; // Prevent mobile zoom
-        textarea.style.lineHeight = scaledFontSize + 'px';
-        textarea.style.minHeight = (scaledFontSize + 4) + 'px';
-        textarea.style.fontFamily = text.fontFamily();
-        textarea.style.color = text.fill();
-        textarea.style.border = 'none';
-        textarea.style.borderRadius = '0px';
-        textarea.style.padding = '0px';
-        textarea.style.margin = '0px';
-        textarea.style.background = 'transparent';
-        textarea.style.outline = 'none';
-        textarea.style.resize = 'none';
-        textarea.style.zIndex = '10000';
-        textarea.style.boxShadow = 'none';
-        // Remove transform scaling for caret precision
-        textarea.style.transform = '';
-        textarea.style.transformOrigin = '';
-        textarea.style.touchAction = 'manipulation';
-        textarea.style.WebkitTouchAction = 'manipulation';
-
-        this.syncInlineTextareaHeight(textarea, scaledFontSize + 4);
-        this.focusInlineTextarea(textarea);
-
-        this.detachAnnotationSelectionPill(text);
-
-        // Disable dragging while editing and hide the original text
-        text.setAttrs({
-            draggable: false,
-            visible: false // Hide the original text while editing
-        });
-
-        let finished = false;
-
-        const finishEditing = (save = true) => {
-            if (finished) {
-                return;
-            }
-            finished = true;
-
-            const committedText = save ?
-                (textarea.value.trim() || 'Double-click to edit') :
-                initialText;
-            text.text(committedText);
-
-            textarea.remove();
-            text.setAttrs({
-                draggable: true,
-                visible: true
-            });
-            this.layer.batchDraw();
-
-            if (this.selectedShape === text) {
-                this.attachAnnotationSelectionPill(text);
-            }
-
-            if (save && committedText !== initialText) {
-                window.app?.recordHistory('Edit text');
-            }
-
-            textarea.removeEventListener('blur', handleBlur);
-            textarea.removeEventListener('input', handleLivePreview);
-            document.removeEventListener('click', handleOutsideClick);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-
-        const handleKeyDown = (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                finishEditing(true);
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                finishEditing(false);
-            }
-        };
-
-        const handleOutsideClick = (e) => {
-            if (e.target !== textarea) {
-                finishEditing(true);
-            }
-        };
-
-        const handleBlur = () => finishEditing(true);
-
-        const handleLivePreview = () => {
-            text.text(textarea.value || 'Double-click to edit');
-            textarea.style.width = Math.max(100, text.width()) + 'px';
-            this.syncInlineTextareaHeight(textarea, scaledFontSize + 4);
-            this.layer.batchDraw();
-        };
-
-        textarea.addEventListener('blur', handleBlur);
-        textarea.addEventListener('input', handleLivePreview);
-        document.addEventListener('keydown', handleKeyDown);
-
-        setTimeout(() => {
-            document.addEventListener('click', handleOutsideClick);
-        }, 100);
     }
 
     clearAll() {
@@ -1338,8 +563,8 @@ class DrawingTools {
             });
         } else if (shapeName.includes('drawing-pen')) {
             toolType = 'pen';
-            if (isTaperedPen(shape)) {
-                configureTaperedPenShape(shape);
+            if (CitranaPen.isTaperedPen(shape)) {
+                CitranaPen.configureTaperedPenShape(shape);
             }
             if (shape.boundingBox) {
                 this.updateBoundingBox(shape.boundingBox, shape);
@@ -1362,96 +587,12 @@ class DrawingTools {
         return CitranaDevice.isMobileUA() ? 28 : 18;
     }
 
-    /**
-     * Track double-click / double-tap activation for pen edit (click-based detectors).
-     * @param {number|string} shapeId
-     * @param {number} [windowMs]
-     * @returns {boolean} True when this event completes a double-activation.
-     */
-    trackPenEditActivation(shapeId, windowMs = PEN_EDIT_ACTIVATION_MS) {
-        const now = Date.now();
-
-        if (this._penEditActivation?.id === shapeId && now - this._penEditActivation.time < windowMs) {
-            this._penEditActivation = null;
-            return true;
-        }
-
-        this._penEditActivation = { id: shapeId, time: now };
-        return false;
-    }
-
-    /**
-     * True while waiting for a second click/tap to open pen edit (suppresses drag start).
-     * @param {number|string} shapeId
-     * @param {number} [windowMs]
-     * @returns {boolean}
-     */
-    isPenEditActivationPending(shapeId, windowMs = PEN_EDIT_ACTIVATION_MS) {
-        const activation = this._penEditActivation;
-        if (!activation || activation.id !== shapeId) {
-            return false;
-        }
-
-        return Date.now() - activation.time < windowMs;
-    }
-
-    /**
-     * Single gesture entry for pen edit — all double-click/tap detectors funnel here.
-     * @param {Konva.Node} shape
-     * @param {Konva.KonvaEventObject} [evt]
-     * @param {{ cancelPendingDrag?: () => void }} [options]
-     */
-    requestPenEdit(shape, evt, options = {}) {
-        if (evt) {
-            evt.cancelBubble = true;
-        }
-
-        options.cancelPendingDrag?.();
-
-        const penShape = this.normalizeDrawingShape(shape);
-        penShape?.stopDrag?.();
-        this.editPenAnnotation(penShape, evt);
-    }
-
-    /**
-     * Open pen style controls — same path as Canvas Items → Edit.
-     * @param {Konva.Node} shape
-     * @param {Konva.KonvaEventObject} [e]
-     */
-    editPenAnnotation(shape, e) {
-        shape = this.normalizeDrawingShape(shape);
-        if (!shape?.name?.()?.includes('drawing-pen')) {
-            return;
-        }
-
-        const now = Date.now();
-        if (this._penEditLast?.id === shape._id && now - this._penEditLast.time < 120) {
-            return;
-        }
-        this._penEditLast = { id: shape._id, time: now };
-
-        if (e) {
-            e.cancelBubble = true;
-        }
-
-        this.clearControlPoints();
-        shape.stopDrag?.();
-
-        if (window.app?.currentTool !== 'select') {
-            window.app?.setTool?.('select');
-        }
-
-        this.selectShape(shape);
-        this.showEditUI(shape, 'pen');
-        this.raiseDrawingsAboveChart();
-    }
-
     applyDrawingHitTarget(shape, toolType) {
         if (!shape) {
             return;
         }
 
-        if (toolType === 'line' || (toolType === 'pen' && !isTaperedPen(shape))) {
+        if (toolType === 'line' || (toolType === 'pen' && !CitranaPen.isTaperedPen(shape))) {
             shape.hitStrokeWidth(this.getDrawingHitStrokeWidth());
         }
     }
@@ -1504,57 +645,6 @@ class DrawingTools {
     }
 
     /**
-     * Keep arrow/line endpoint handles above invisible pick rects so they stay draggable.
-     */
-    raiseControlPointsAbovePickRects() {
-        this.controlPoints.startPoint?.moveToTop();
-        this.controlPoints.endPoint?.moveToTop();
-    }
-
-    /**
-     * Resolve a drawing node under the pointer when the event target is the stage/chart.
-     * @param {Konva.KonvaEventObject} e
-     * @returns {Konva.Node|null}
-     */
-    /**
-     * Layer-space bounds for tapered pen shapes (getClientRect is empty on custom Konva.Shape).
-     * @param {Konva.Shape} shape
-     * @returns {{ x: number, y: number, width: number, height: number }}
-     */
-    getTaperedPenBoundsInLayer(shape) {
-        const points = shape.getAttr('penTaperPoints') || [];
-        if (points.length < 4) {
-            return shape.getClientRect({ relativeTo: this.layer });
-        }
-
-        const widths = shape.getAttr('penTaperWidths') || [];
-        const ox = shape.x();
-        const oy = shape.y();
-        let minX = Infinity;
-        let minY = Infinity;
-        let maxX = -Infinity;
-        let maxY = -Infinity;
-
-        for (let i = 0; i < points.length; i += 2) {
-            const index = i / 2;
-            const half = Math.max(2, ((widths[index] || 0) + (widths[index + 1] || widths[index] || 0)) / 2);
-            const px = points[i] + ox;
-            const py = points[i + 1] + oy;
-            minX = Math.min(minX, px - half);
-            minY = Math.min(minY, py - half);
-            maxX = Math.max(maxX, px + half);
-            maxY = Math.max(maxY, py + half);
-        }
-
-        return {
-            x: minX,
-            y: minY,
-            width: Math.max(8, maxX - minX),
-            height: Math.max(8, maxY - minY)
-        };
-    }
-
-    /**
      * Find the topmost drawing pick-rect or stroke under a layer-space point.
      * @param {{ x: number, y: number }} pos
      * @returns {Konva.Node|null}
@@ -1591,38 +681,10 @@ class DrawingTools {
     }
 
     /**
-     * Remove orphan pen pick rects and refresh links/sizes for tapered strokes.
+     * Resolve a drawing node under the pointer when the event target is the stage/chart.
+     * @param {Konva.KonvaEventObject} e
+     * @returns {Konva.Node|null}
      */
-    repairPenPickRects() {
-        if (!this.layer) {
-            return;
-        }
-
-        this.layer.find((node) => {
-            const name = node.name() || '';
-            return name.startsWith('bounding-box-pen');
-        }).forEach((box) => {
-            const shape = box.actualShape;
-            if (!shape?.getParent?.()) {
-                box.destroy();
-            }
-        });
-
-        this.layer.find((node) => {
-            const name = node.name() || '';
-            return name.includes('drawing-pen');
-        }).forEach((shape) => {
-            if (shape.boundingBox && !shape.boundingBox.getParent()) {
-                shape.boundingBox = null;
-            }
-
-            if (shape.boundingBox) {
-                shape.boundingBox.actualShape = shape;
-                this.updateBoundingBox(shape.boundingBox, shape);
-            }
-        });
-    }
-
     resolveDrawingHitTarget(e) {
         const direct = e?.target;
         const directName = direct?.name?.() || '';
@@ -1648,41 +710,6 @@ class DrawingTools {
 
         const hit = this.stage.getIntersection(pointer);
         return this.normalizeDrawingShape(hit);
-    }
-
-    /**
-     * Select tool: double-click a pen stroke to open Edit UI (stage-level fallback).
-     * @param {Konva.KonvaEventObject} e
-     */
-    handleSelectDoubleClick(e) {
-        if (window.app?.currentTool !== 'select') {
-            return;
-        }
-
-        const shape = this.resolveDrawingHitTarget(e);
-        if (shape?.name?.()?.includes('drawing-pen')) {
-            this.requestPenEdit(shape, e);
-        }
-    }
-
-    /**
-     * Manual double-click detection for pen strokes (Konva dblclick is unreliable).
-     * @param {Konva.KonvaEventObject} e
-     */
-    handleSelectPenClick(e) {
-        if (window.app?.currentTool !== 'select' || !e) {
-            return;
-        }
-
-        const shape = this.resolveDrawingHitTarget(e) || this.selectedShape;
-        if (!shape?.name?.()?.includes('drawing-pen')) {
-            this._penEditActivation = null;
-            return;
-        }
-
-        if (this.trackPenEditActivation(shape._id)) {
-            this.requestPenEdit(shape, e);
-        }
     }
 
     /**
@@ -1717,10 +744,6 @@ class DrawingTools {
         this.raiseControlPointsAbovePickRects();
     }
 
-    getControlPointBaseRadius() {
-        return CitranaDevice.isMobileUA() ? 12 : 6;
-    }
-
     restoreCanvasCursor() {
         const tool = window.app?.currentTool;
         if (window.app?.setCanvasCursor) {
@@ -1745,361 +768,6 @@ class DrawingTools {
             container.style.cursor = 'default';
         } else {
             container.style.cursor = 'crosshair';
-        }
-    }
-
-    /**
-     * @param {Konva.Circle} circle
-     * @param {'idle'|'hover'|'active'} state
-     * @param {number} [baseRadius]
-     */
-    applyControlPointStyle(circle, state, baseRadius) {
-        if (!circle) {
-            return;
-        }
-
-        const radius = baseRadius ?? circle._cpBaseRadius ?? this.getControlPointBaseRadius();
-
-        if (state === 'hover') {
-            circle.fill('#000000');
-            circle.stroke('#ffffff');
-            circle.strokeWidth(2);
-            circle.radius(radius * 1.2);
-        } else if (state === 'active') {
-            circle.fill('#000000');
-            circle.stroke('#ffffff');
-            circle.strokeWidth(2);
-            circle.radius(radius * 1.15);
-        } else {
-            circle.fill('#ffffff');
-            circle.stroke('#000000');
-            circle.strokeWidth(2);
-            circle.radius(radius);
-        }
-    }
-
-    /**
-     * @param {number} x
-     * @param {number} y
-     * @param {string} name
-     * @param {number} baseRadius
-     * @returns {Konva.Circle}
-     */
-    createControlPointCircle(x, y, name, baseRadius) {
-        const circle = new Konva.Circle({
-            x,
-            y,
-            radius: baseRadius,
-            fill: '#ffffff',
-            stroke: '#000000',
-            strokeWidth: 2,
-            name,
-            listening: true,
-            draggable: true,
-            hitStrokeWidth: CitranaDevice.isMobileUA() ? 0 : 10
-        });
-
-        circle._cpBaseRadius = baseRadius;
-        this.bindControlPointHover(circle);
-        return circle;
-    }
-
-    /**
-     * Desktop hover and drag feedback for arrow/line control points.
-     * @param {Konva.Circle} circle
-     */
-    bindControlPointHover(circle) {
-        const container = document.getElementById('canvas-container');
-        const supportsHover = typeof window !== 'undefined' &&
-            window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-        const resetToIdle = () => {
-            this.applyControlPointStyle(circle, 'idle');
-            this.restoreCanvasCursor();
-            this.layer?.batchDraw();
-        };
-
-        const setActive = () => {
-            this.applyControlPointStyle(circle, 'active');
-            if (container) {
-                container.style.cursor = 'grabbing';
-            }
-            this.layer?.batchDraw();
-        };
-
-        if (supportsHover) {
-            circle.on('mouseenter', () => {
-                if (this.isDraggingControlPoint) {
-                    return;
-                }
-
-                this.applyControlPointStyle(circle, 'hover');
-                if (container) {
-                    container.style.cursor = 'grab';
-                }
-                this.layer?.batchDraw();
-            });
-
-            circle.on('mouseleave', () => {
-                if (!this.isDraggingControlPoint) {
-                    resetToIdle();
-                }
-            });
-        }
-
-        circle.on('dragstart', setActive);
-        circle.on('dragend', () => {
-            requestAnimationFrame(() => {
-                const stage = circle.getStage();
-                const pointer = stage?.getPointerPosition();
-
-                if (supportsHover && pointer && stage.getIntersection(pointer) === circle) {
-                    this.applyControlPointStyle(circle, 'hover');
-                    if (container) {
-                        container.style.cursor = 'grab';
-                    }
-                    this.layer?.batchDraw();
-                    return;
-                }
-
-                resetToIdle();
-            });
-        });
-    }
-
-    /**
-     * Create control points for arrow or line shapes
-     * @param {KonvaObject} shape - The shape to add control points to
-     */
-    createControlPoints(shape) {
-        if (!shape || !shape.points) return;
-
-        const points = CitranaArrow.isArrow(shape)
-            ? CitranaArrow.getControlPoints(shape)
-            : shape.points();
-        if (points.length < 4) return;
-
-        const cpRadius = this.getControlPointBaseRadius();
-
-        // Clear existing control points
-        this.clearControlPoints();
-
-        // Create start control point
-        this.controlPoints.startPoint = this.createControlPointCircle(
-            points[0],
-            points[1],
-            'control-point-start',
-            cpRadius
-        );
-
-        // Create end control point
-        this.controlPoints.endPoint = this.createControlPointCircle(
-            points[2],
-            points[3],
-            'control-point-end',
-            cpRadius
-        );
-
-        // Add drag event handlers for start point
-        this.controlPoints.startPoint.on('dragstart', () => {
-            this.isDraggingControlPoint = true;
-            this.draggedControlPoint = 'start';
-            shape._cpDragStartPoints = CitranaArrow.isArrow(shape)
-                ? CitranaArrow.getAnchors(shape).slice()
-                : shape.points().slice();
-        });
-
-        this.controlPoints.startPoint.on('dragmove', () => {
-            if (this.isDraggingControlPoint && this.selectedShape) {
-                // Get the control point position in stage coordinates
-                const controlX = this.controlPoints.startPoint.x();
-                const controlY = this.controlPoints.startPoint.y();
-
-                // Convert to shape's local coordinates
-                const shapeX = this.selectedShape.x();
-                const shapeY = this.selectedShape.y();
-                const scaleX = this.selectedShape.scaleX();
-                const scaleY = this.selectedShape.scaleY();
-
-                // Remove shape's position offset
-                let localX = controlX - shapeX;
-                let localY = controlY - shapeY;
-
-                // Apply inverse scale
-                localX = localX / scaleX;
-                localY = localY / scaleY;
-
-                // Update shape points
-                if (CitranaArrow.isArrow(this.selectedShape)) {
-                    CitranaArrow.setAnchor(this.selectedShape, 'start', localX, localY);
-                } else {
-                    const newPoints = this.selectedShape.points();
-                    newPoints[0] = localX;
-                    newPoints[1] = localY;
-                    this.selectedShape.points(newPoints);
-                }
-
-                // Update bounding box if it exists
-                if (this.selectedShape.boundingBox) {
-                    this.updateBoundingBox(this.selectedShape.boundingBox, this.selectedShape);
-                }
-
-                this.layer.batchDraw();
-            }
-        });
-
-        this.controlPoints.startPoint.on('dragend', () => {
-            this.commitControlPointAdjust(shape);
-        });
-
-        // Add drag event handlers for end point
-        this.controlPoints.endPoint.on('dragstart', () => {
-            this.isDraggingControlPoint = true;
-            this.draggedControlPoint = 'end';
-            shape._cpDragStartPoints = CitranaArrow.isArrow(shape)
-                ? CitranaArrow.getAnchors(shape).slice()
-                : shape.points().slice();
-        });
-
-        this.controlPoints.endPoint.on('dragmove', () => {
-            if (this.isDraggingControlPoint && this.selectedShape) {
-                // Get the control point position in stage coordinates
-                const controlX = this.controlPoints.endPoint.x();
-                const controlY = this.controlPoints.endPoint.y();
-
-                // Convert to shape's local coordinates
-                const shapeX = this.selectedShape.x();
-                const shapeY = this.selectedShape.y();
-                const scaleX = this.selectedShape.scaleX();
-                const scaleY = this.selectedShape.scaleY();
-
-                // Remove shape's position offset
-                let localX = controlX - shapeX;
-                let localY = controlY - shapeY;
-
-                // Apply inverse scale
-                localX = localX / scaleX;
-                localY = localY / scaleY;
-
-                // Update shape points
-                if (CitranaArrow.isArrow(this.selectedShape)) {
-                    CitranaArrow.setAnchor(this.selectedShape, 'end', localX, localY);
-                } else {
-                    const newPoints = this.selectedShape.points();
-                    newPoints[2] = localX;
-                    newPoints[3] = localY;
-                    this.selectedShape.points(newPoints);
-                }
-
-                // Update bounding box if it exists
-                if (this.selectedShape.boundingBox) {
-                    this.updateBoundingBox(this.selectedShape.boundingBox, this.selectedShape);
-                }
-
-                this.layer.batchDraw();
-            }
-        });
-
-        this.controlPoints.endPoint.on('dragend', () => {
-            this.commitControlPointAdjust(shape);
-        });
-
-        // Add control points to layer
-        this.updateControlPointsPosition(shape);
-        this.layer.add(this.controlPoints.startPoint);
-        this.layer.add(this.controlPoints.endPoint);
-        this.syncBoundingBoxListening();
-        this.layer.batchDraw();
-    }
-
-    /**
-     * Clear control points
-     */
-    clearControlPoints() {
-        if (this.controlPoints.startPoint) {
-            this.controlPoints.startPoint.destroy();
-            this.controlPoints.startPoint = null;
-        }
-        if (this.controlPoints.endPoint) {
-            this.controlPoints.endPoint.destroy();
-            this.controlPoints.endPoint = null;
-        }
-        this.isDraggingControlPoint = false;
-        this.draggedControlPoint = null;
-    }
-
-    /**
-     * Update control points position when shape is moved
-     * @param {KonvaObject} shape - The shape to update control points for
-     */
-    updateControlPointsPosition(shape) {
-        if (!shape || !shape.points || !this.controlPoints.startPoint || !this.controlPoints.endPoint) return;
-
-        const points = CitranaArrow.isArrow(shape)
-            ? CitranaArrow.getControlPoints(shape)
-            : shape.points();
-        if (points.length < 4) return;
-
-        const shapeX = shape.x();
-        const shapeY = shape.y();
-        const scaleX = shape.scaleX();
-        const scaleY = shape.scaleY();
-
-        const startPoint = {
-            x: points[0] * scaleX,
-            y: points[1] * scaleY
-        };
-
-        const endPoint = {
-            x: points[2] * scaleX,
-            y: points[3] * scaleY
-        };
-
-        this.controlPoints.startPoint.x(shapeX + startPoint.x);
-        this.controlPoints.startPoint.y(shapeY + startPoint.y);
-        this.controlPoints.endPoint.x(shapeX + endPoint.x);
-        this.controlPoints.endPoint.y(shapeY + endPoint.y);
-
-        this.layer.batchDraw();
-    }
-
-    /**
-     * Check if a shape supports control points
-     * @param {KonvaObject} shape - The shape to check
-     * @returns {boolean} True if shape supports control points
-     */
-    supportsControlPoints(shape) {
-        if (!shape || !shape.name()) {
-            return false;
-        }
-
-        const name = shape.name();
-        if (name.includes('drawing-pen')) {
-            return false;
-        }
-
-        return name.includes('drawing-arrow') || name.includes('drawing-line');
-    }
-
-    pointsChanged(before, after) {
-        if (!before || !after || before.length !== after.length) {
-            return true;
-        }
-        return before.some((value, index) => value !== after[index]);
-    }
-
-    commitControlPointAdjust(shape) {
-        this.isDraggingControlPoint = false;
-        this.draggedControlPoint = null;
-
-        const startPoints = shape?._cpDragStartPoints;
-        const endPoints = CitranaArrow.isArrow(shape)
-            ? CitranaArrow.getAnchors(shape).slice()
-            : (shape?.points?.() ? shape.points().slice() : null);
-        shape._cpDragStartPoints = null;
-
-        if (startPoints && endPoints && this.pointsChanged(startPoints, endPoints)) {
-            window.app?.recordHistory('Adjust drawing');
         }
     }
 
@@ -2393,324 +1061,6 @@ class DrawingTools {
     }
 
     /**
-     * Make Graha text editable with live preview
-     * @param {KonvaText} planetText - The Graha text object
-     * @param {Function} onUpdate - Callback function to update the Graha label
-     */
-    makePlanetTextEditable(planetText, onUpdate) {
-        // Double-click to edit Graha text (desktop)
-        planetText.on('dblclick', () => {
-            // Prevent multiple editing sessions
-            if (this.isEditingPlanet) {
-                citranaDebug('Already editing a Graha, ignoring double-click');
-                return;
-            }
-            this.editPlanetText(planetText, onUpdate);
-        });
-
-        // Double-tap to edit Graha text (mobile)
-        let lastTap = 0;
-        let tapCount = 0;
-        let tapTimer = null;
-
-        planetText.on('tap', (e) => {
-            const currentTime = new Date().getTime();
-            const tapLength = currentTime - lastTap;
-
-            if (tapLength < 500 && tapLength > 0) {
-                // Double tap detected
-                tapCount++;
-                if (tapCount === 2) {
-                    clearTimeout(tapTimer);
-                    tapCount = 0;
-
-                    // Prevent multiple editing sessions
-                    if (this.isEditingPlanet) {
-                        citranaDebug('Already editing a Graha, ignoring double-tap');
-                        return;
-                    }
-
-                    this.editPlanetText(planetText, onUpdate);
-                }
-            } else {
-                tapCount = 1;
-            }
-
-            lastTap = currentTime;
-
-            // Reset tap count after a delay
-            if (tapTimer) clearTimeout(tapTimer);
-            tapTimer = setTimeout(() => {
-                tapCount = 0;
-            }, 500);
-        });
-    }
-
-    /**
-     * Edit Graha text using the floating UI
-     * @param {KonvaText} planetText - The Graha text object
-     * @param {Function} onUpdate - Callback function to update the Graha label
-     */
-    editPlanetText(planetText, onUpdate) {
-        const textEditControls = document.getElementById('text-edit-controls');
-        if (textEditControls && textEditControls.style.display === 'flex') {
-            citranaDebug('Text edit controls already visible, ignoring edit request');
-            return;
-        }
-
-        const textEditInput = document.getElementById('text-edit-input');
-        const textEditColor = document.getElementById('text-edit-color');
-        const saveButton = document.getElementById('text-edit-save');
-        const cancelButton = document.getElementById('text-edit-cancel');
-        const deleteButton = document.getElementById('text-edit-delete');
-        const retrogradeButton = document.getElementById('text-edit-retrograde');
-
-        if (!textEditControls || !textEditInput || !textEditColor || !saveButton || !cancelButton) {
-            console.error('Text edit UI elements not found');
-            return;
-        }
-
-        const initialText = planetText.text().replace(/ᵣ/g, '');
-        const initialColor = planetText.fill() || '#000000';
-        const initialRetrograde = planetText.textDecoration() === 'underline' || planetText.text().includes('ᵣ');
-        let retrogradeState = initialRetrograde;
-        let sessionDirty = false;
-
-        const editingPlanetText = planetText;
-
-        const markSessionDirty = () => {
-            sessionDirty = true;
-        };
-
-        const restoreInitialAppearance = () => {
-            editingPlanetText.text(initialText);
-            editingPlanetText.fill(initialColor);
-            editingPlanetText.textDecoration(initialRetrograde ? 'underline' : '');
-            this.layer.batchDraw();
-        };
-
-        const removeSessionListeners = () => {
-            saveButton.removeEventListener('click', handleSave);
-            cancelButton.removeEventListener('click', handleCancel);
-            textEditInput.removeEventListener('keydown', handleKeyDown);
-            textEditInput.removeEventListener('input', handleInput);
-            CitranaColorPicker.setGrahaPickCallback(null);
-            if (deleteButton) {
-                deleteButton.removeEventListener('click', handleDelete);
-            }
-            if (retrogradeButton && handleRetrograde) {
-                retrogradeButton.removeEventListener('click', handleRetrograde);
-            }
-        };
-
-        const teardownSession = () => {
-            removeSessionListeners();
-            textEditControls.style.display = 'none';
-            if (textEditInput) {
-                textEditInput.style.textDecoration = 'none';
-            }
-            editingPlanetText.draggable(true);
-            this.isEditingPlanet = false;
-            this.planetEditSession = null;
-        };
-
-        const finishEditing = (save = false) => {
-            if (!this.planetEditSession) {
-                return;
-            }
-
-            const wasDirty = sessionDirty;
-            removeSessionListeners();
-            this.planetEditSession = null;
-            textEditControls.style.display = 'none';
-
-            if (save && wasDirty) {
-                const newText = textEditInput.value.trim();
-                const newColor = CitranaColorPicker.getValue(textEditColor);
-                if (newText && newText.length <= 8) {
-                    if (onUpdate) {
-                        onUpdate(newText, newColor, retrogradeState);
-                    }
-                    window.app?.recordHistory('Edit Graha');
-                } else {
-                    restoreInitialAppearance();
-                }
-            } else if (!save) {
-                restoreInitialAppearance();
-            }
-
-            if (textEditInput) {
-                textEditInput.style.textDecoration = 'none';
-            }
-
-            editingPlanetText.draggable(true);
-            this.isEditingPlanet = false;
-        };
-
-        const handleSave = () => this.dismissPlanetEditing();
-        const handleCancel = () => this.cancelPlanetEditing();
-
-        const handleDelete = () => {
-            teardownSession();
-
-            if (editingPlanetText._planetHouseNumber !== undefined && editingPlanetText._planetId !== undefined && window.app?.chartTemplates) {
-                const chartType = window.app.chartTemplates.currentChartType;
-                if (chartType === 'south-indian' && window.app.chartTemplates.southIndianTemplate) {
-                    window.app.chartTemplates.southIndianTemplate.removePlanetFromHouseById(
-                        editingPlanetText._planetHouseNumber,
-                        editingPlanetText._planetId
-                    );
-                } else if (chartType === 'north-indian' && window.app.chartTemplates.northIndianTemplate) {
-                    window.app.chartTemplates.northIndianTemplate.removePlanetFromHouseById(
-                        editingPlanetText._planetHouseNumber,
-                        editingPlanetText._planetId
-                    );
-                }
-            }
-        };
-
-        const handleKeyDown = (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                this.dismissPlanetEditing();
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                this.cancelPlanetEditing();
-            }
-        };
-
-        const handleInput = () => {
-            let newText = textEditInput.value;
-            if (newText.length > 8) {
-                newText = newText.substring(0, 8);
-                textEditInput.value = newText;
-            }
-
-            editingPlanetText.text(newText);
-            editingPlanetText.textDecoration(retrogradeState ? 'underline' : '');
-            this.layer.batchDraw();
-            markSessionDirty();
-        };
-
-        const handleColorChange = (hex) => {
-            editingPlanetText.fill(hex);
-            this.layer.batchDraw();
-            markSessionDirty();
-        };
-
-        let handleRetrograde = null;
-        const applyRetrogradePreview = (isRetrograde) => {
-            editingPlanetText.textDecoration(isRetrograde ? 'underline' : '');
-            textEditInput.style.textDecoration = isRetrograde ? 'underline' : 'none';
-            if (retrogradeButton) {
-                retrogradeButton.classList.toggle('active', isRetrograde);
-            }
-            this.layer.batchDraw();
-        };
-
-        this.isEditingPlanet = true;
-        this.planetEditSession = {
-            finish: finishEditing
-        };
-
-        if (retrogradeButton) {
-            applyRetrogradePreview(retrogradeState);
-            handleRetrograde = () => {
-                retrogradeState = !retrogradeState;
-                applyRetrogradePreview(retrogradeState);
-                markSessionDirty();
-            };
-            retrogradeButton.addEventListener('click', handleRetrograde);
-        }
-
-        if (deleteButton) {
-            deleteButton.style.display = 'inline-flex';
-        }
-
-        textEditInput.value = initialText;
-        CitranaColorPicker.initGrahaBar();
-        CitranaColorPicker.setValue(textEditColor, initialColor, false);
-        CitranaColorPicker.setGrahaPickCallback(handleColorChange);
-        if (planetText.text().includes('ᵣ')) {
-            editingPlanetText.text(initialText);
-        }
-
-        textEditControls.style.display = 'flex';
-
-        setTimeout(() => {
-            textEditInput.focus();
-            if (textEditInput.value !== initialText) {
-                textEditInput.value = initialText;
-            }
-            const length = textEditInput.value.length;
-            textEditInput.setSelectionRange(length, length);
-        }, 100);
-
-        editingPlanetText.draggable(false);
-
-        saveButton.addEventListener('click', handleSave);
-        cancelButton.addEventListener('click', handleCancel);
-        textEditInput.addEventListener('keydown', handleKeyDown);
-        textEditInput.addEventListener('input', handleInput);
-        if (deleteButton) {
-            deleteButton.addEventListener('click', handleDelete);
-        }
-
-        textEditInput.removeAttribute('placeholder');
-    }
-
-    /**
-     * Persist retrograde underline state for a Graha on the chart
-     * @param {KonvaText} planetText - The Graha text object
-     * @param {boolean} retrograde - Whether the Graha is retrograde
-     */
-    setPlanetRetrogradeState(planetText, retrograde) {
-        if (!planetText || planetText._planetHouseNumber === undefined || !window.app?.chartTemplates) {
-            return;
-        }
-
-        const chartType = window.app.chartTemplates.currentChartType;
-        const template = chartType === 'south-indian' ?
-            window.app.chartTemplates.southIndianTemplate :
-            window.app.chartTemplates.northIndianTemplate;
-        const houseData = chartType === 'south-indian' ?
-            template.houseDataSouth :
-            template.houseDataNorth;
-        const house = houseData[planetText._planetHouseNumber];
-        const planet = house?.planets?.find((p) => p.id === planetText._planetId);
-
-        if (planet) {
-            planet.retrograde = retrograde;
-        }
-
-        planetText.textDecoration(retrograde ? 'underline' : '');
-        planetText.getLayer()?.batchDraw();
-
-        if (window.app?.recordHistory) {
-            window.app.recordHistory('Edit Graha');
-        }
-    }
-
-    /**
-     * Dismiss the Graha edit bar (e.g. click outside, open drawing Edit UI, Presentation View).
-     * Commits label, colour, and retrograde if the session was edited — same as Save.
-     */
-    dismissPlanetEditing() {
-        if (this.planetEditSession?.finish) {
-            this.planetEditSession.finish(true);
-        }
-    }
-
-    /**
-     * Discard in-progress Graha edits and close the edit bar (Cancel button / Escape).
-     */
-    cancelPlanetEditing() {
-        if (this.planetEditSession?.finish) {
-            this.planetEditSession.finish(false);
-        }
-    }
-
-    /**
      * Open the inline textarea editor for text or heading annotations.
      * @param {Konva.Text} shape
      */
@@ -2871,208 +1221,13 @@ class DrawingTools {
         });
     }
 
-    startHeading(pos) {
-        const heading = new Konva.Text({
-            x: pos.x,
-            y: pos.y,
-            text: 'Rashi Chart 1\nD1',
-            fontSize: 18,
-            fontFamily: 'Arial Black, Arial, sans-serif',
-            fontWeight: 'bold',
-            fill: '#000000',
-            draggable: true,
-            name: 'drawing-heading',
-            align: 'center',
-            verticalAlign: 'middle',
-            listening: true,
-            padding: 4
-        });
-        this.currentShape = heading;
-        this.layer.add(heading);
-        this.layer.batchDraw();
-        // Make heading editable on click/double-tap
-        this.makeHeadingEditable(heading);
-        this.makeShapeSelectable(heading);
-        // Auto-switch to select tool after creating heading
-        setTimeout(() => {
-            if (window.app) {
-                window.app.setTool('select');
-            }
-        }, 100);
-    }
-
-    makeHeadingEditable(heading) {
-        // Double-click to edit (desktop)
-        heading.on('dblclick', () => {
-            this.editHeading(heading);
-        });
-        // Double-tap to edit (mobile)
-        let lastTap = 0;
-        let tapCount = 0;
-        let tapTimer = null;
-        heading.on('tap', (e) => {
-            const currentTime = new Date().getTime();
-            const tapLength = currentTime - lastTap;
-            if (tapLength < 500 && tapLength > 0) {
-                tapCount++;
-                if (tapCount === 2) {
-                    clearTimeout(tapTimer);
-                    tapCount = 0;
-                    this.editHeading(heading);
-                }
-            } else {
-                tapCount = 1;
-            }
-            lastTap = currentTime;
-            if (tapTimer) clearTimeout(tapTimer);
-            tapTimer = setTimeout(() => {
-                tapCount = 0;
-            }, 500);
-        });
-        // Show Edit UI on click (desktop)
-        heading.on('click', (e) => {
-            e.cancelBubble = true;
-            this.showEditUI(heading, 'heading');
-        });
-    }
-
-    /**
-     * Inline heading editor (double-click / double-tap). Supports multiple lines (Shift+Enter).
-     * @param {Konva.Text} heading
-     */
-    editHeading(heading) {
-        // Prevent multiple textareas
-        const existingTextarea = document.querySelector('.konva-textarea');
-        if (existingTextarea) {
-            existingTextarea.remove();
-        }
-
-        this.editUI?.hide();
-
-        // Get the absolute position of the heading
-        const textPosition = heading.absolutePosition();
-        const stageBox = this.stage.container().getBoundingClientRect();
-        // Calculate position relative to viewport
-        const areaPosition = {
-            x: stageBox.left + textPosition.x,
-            y: stageBox.top + textPosition.y
-        };
-        // Create textarea
-        const textarea = document.createElement('textarea');
-        textarea.className = 'konva-textarea';
-        document.body.appendChild(textarea);
-        const initialText = heading.text();
-        textarea.value = initialText;
-        // Style the textarea
-        textarea.style.position = 'absolute';
-        textarea.style.top = areaPosition.y + 'px';
-        textarea.style.left = areaPosition.x + 'px';
-        textarea.style.width = Math.max(150, heading.width()) + 'px';
-        // Apply canvas scale to font size and height for editing precision
-        const scale = this.stage.scaleX();
-        const scaledFontSize = heading.fontSize() * scale;
-        textarea.style.fontSize = '16px'; // Prevent mobile zoom
-        textarea.style.lineHeight = scaledFontSize + 'px';
-        textarea.style.minHeight = (scaledFontSize + 8) + 'px';
-        textarea.style.fontFamily = heading.fontFamily();
-        textarea.style.color = heading.fill();
-        textarea.style.fontWeight = 'bold';
-        textarea.style.textAlign = heading.align();
-        textarea.style.border = 'none';
-        textarea.style.borderRadius = '0px';
-        textarea.style.padding = '0px';
-        textarea.style.margin = '0px';
-        textarea.style.background = 'transparent';
-        textarea.style.outline = 'none';
-        textarea.style.resize = 'none';
-        textarea.style.zIndex = '10000';
-        textarea.style.boxShadow = 'none';
-        textarea.style.transform = '';
-        textarea.style.transformOrigin = '';
-        textarea.style.touchAction = 'manipulation';
-        textarea.style.WebkitTouchAction = 'manipulation';
-        textarea.maxLength = 200;
-        this.syncInlineTextareaHeight(textarea, scaledFontSize + 8);
-        this.focusInlineTextarea(textarea);
-        this.detachAnnotationSelectionPill(heading);
-
-        // Disable dragging while editing and hide the original heading
-        heading.setAttrs({
-            draggable: false,
-            visible: false
-        });
-        let finished = false;
-
-        const finishEditing = (save = true) => {
-            if (finished) {
-                return;
-            }
-            finished = true;
-
-            const committedText = save ? textarea.value.trim() : initialText;
-            heading.text(committedText);
-
-            textarea.remove();
-            heading.setAttrs({
-                draggable: true,
-                visible: true
-            });
-            this.layer.batchDraw();
-
-            if (this.selectedShape === heading) {
-                this.attachAnnotationSelectionPill(heading);
-            }
-
-            if (save && committedText !== initialText) {
-                window.app?.recordHistory('Edit heading');
-            }
-
-            textarea.removeEventListener('blur', handleBlur);
-            textarea.removeEventListener('input', handleLivePreview);
-            document.removeEventListener('click', handleOutsideClick);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-
-        const handleKeyDown = (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                finishEditing(true);
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                finishEditing(false);
-            }
-        };
-
-        const handleOutsideClick = (e) => {
-            if (e.target !== textarea) {
-                finishEditing(true);
-            }
-        };
-
-        const handleBlur = () => finishEditing(true);
-
-        const handleLivePreview = () => {
-            heading.text(textarea.value);
-            textarea.style.width = Math.max(150, heading.width()) + 'px';
-            this.syncInlineTextareaHeight(textarea, scaledFontSize + 8);
-            this.layer.batchDraw();
-        };
-
-        textarea.addEventListener('blur', handleBlur);
-        document.addEventListener('keydown', handleKeyDown);
-        setTimeout(() => {
-            document.addEventListener('click', handleOutsideClick);
-        }, 100);
-        textarea.addEventListener('input', handleLivePreview);
-    }
-
     /**
      * Shape bounds in layer space (immune to stage zoom/pan).
      * @param {Konva.Node} shape
      * @returns {{ x: number, y: number, width: number, height: number }}
      */
     getShapeBoundsInLayer(shape) {
-        if (isTaperedPen(shape)) {
+        if (CitranaPen.isTaperedPen(shape)) {
             return this.getTaperedPenBoundsInLayer(shape);
         }
 
@@ -3124,21 +1279,28 @@ class DrawingTools {
                 evt.cancelBubble = true;
             }
 
+            // The click that ends a drag is not a request to edit
+            if (boundingBox._wasDragged) {
+                return;
+            }
+
             this.selectShape(shape);
             this.showEditUI(shape, toolType);
         };
+
+        const cancelPendingDrag = this.bindPickRectDrag(boundingBox);
 
         if (toolType !== 'pen') {
             boundingBox.on('click', delegateEdit);
             boundingBox.on('dblclick', delegateEdit);
             boundingBox.on('dbltap', delegateEdit);
         } else {
-            this.bindPenPickRectInteraction(boundingBox, shape);
+            this.bindPenPickRectClick(boundingBox, cancelPendingDrag);
         }
 
         boundingBox.on('tap', (evt) => {
             // Delegate tap events to the shape
-            if (shape._tapHandler) {
+            if (shape._tapHandler && !boundingBox._wasDragged) {
                 shape._tapHandler(evt);
             }
         });
@@ -3152,27 +1314,14 @@ class DrawingTools {
     }
 
     /**
-     * Pen pick-rect: double-click opens Edit UI; drag starts only after a small move
-     * so click / double-click are not swallowed by Konva drag.
+     * Drag an arrow, line, or pen stroke by its pick rect (Select tool). The drag starts only
+     * after a small move, so click and double-click are not swallowed.
      * @param {Konva.Rect} boundingBox
-     * @param {Konva.Node} shape
+     * @returns {() => void} Cancels a drag that is still waiting for the move threshold
      */
-    bindPenPickRectInteraction(boundingBox, shape) {
-        if (!boundingBox || !shape || boundingBox._penPickInteractionBound) {
-            return;
-        }
-
-        boundingBox._penPickInteractionBound = true;
-
+    bindPickRectDrag(boundingBox) {
         const dragThreshold = CitranaDevice.isMobileUA() ? 10 : 6;
         let activeDragCleanup = null;
-
-        if (!shape._penDragEndBound) {
-            shape._penDragEndBound = true;
-            shape.on('dragend.penPickClear', () => {
-                this.isPenDragActive = false;
-            });
-        }
 
         const cancelPendingDrag = () => {
             if (activeDragCleanup) {
@@ -3181,35 +1330,16 @@ class DrawingTools {
             }
         };
 
-        boundingBox.on('click', (evt) => {
-            if (window.app?.currentTool !== 'select') {
-                return;
-            }
-
-            evt.cancelBubble = true;
-
-            const id = shape._id;
-
-            if (this.trackPenEditActivation(id)) {
-                this.requestPenEdit(shape, evt, { cancelPendingDrag });
-                return;
-            }
-
-            this.selectShape(shape);
-        });
-
         boundingBox.on('mousedown touchstart', (evt) => {
+            boundingBox._wasDragged = false;
+
             if (window.app?.currentTool !== 'select') {
                 return;
             }
 
-            const penShape = boundingBox.actualShape;
-            if (!penShape) {
-                return;
-            }
-
+            const shape = boundingBox.actualShape;
             const stage = boundingBox.getStage();
-            if (!stage || !evt?.evt) {
+            if (!shape || !stage || !evt?.evt) {
                 return;
             }
 
@@ -3218,8 +1348,8 @@ class DrawingTools {
             const origin = this.getDomEventClientXY(evt.evt);
 
             const cleanup = () => {
-                stage.off('mousemove.penPick touchmove.penPick', onMove);
-                stage.off('mouseup.penPick touchend.penPick touchcancel.penPick', onUp);
+                stage.off('mousemove.pickRect touchmove.pickRect', onMove);
+                stage.off('mouseup.pickRect touchend.pickRect touchcancel.pickRect', onUp);
                 if (activeDragCleanup === cleanup) {
                     activeDragCleanup = null;
                 }
@@ -3237,17 +1367,59 @@ class DrawingTools {
                 const dy = pointer.y - origin.y;
                 if (Math.hypot(dx, dy) >= dragThreshold) {
                     cleanup();
+                    boundingBox._wasDragged = true;
                     this._penEditActivation = null;
-                    penShape.draggable(true);
-                    this.beginManualPenDrag(penShape, boundingBox, evt);
+                    this.beginManualDrag(shape, boundingBox, evt);
                 }
             };
 
             const onUp = () => cleanup();
 
-            stage.on('mousemove.penPick touchmove.penPick', onMove);
-            stage.on('mouseup.penPick touchend.penPick touchcancel.penPick', onUp);
+            stage.on('mousemove.pickRect touchmove.pickRect', onMove);
+            stage.on('mouseup.pickRect touchend.pickRect touchcancel.pickRect', onUp);
         });
+
+        return cancelPendingDrag;
+    }
+
+    /**
+     * Move a drawing by pointer delta (Konva startDrag is unreliable after touchmove).
+     * @param {Konva.Node} shape
+     * @param {Konva.Rect} boundingBox
+     * @param {Konva.KonvaEventObject} startEvt
+     */
+    beginManualDrag(shape, boundingBox, startEvt) {
+        const stage = shape.getStage();
+        if (!stage || !startEvt?.evt) {
+            return;
+        }
+
+        let last = this.getDomEventClientXY(startEvt.evt);
+        this.isBodyDragActive = true;
+        shape.fire('dragstart', { evt: startEvt.evt });
+
+        const onDragMove = (moveEvt) => {
+            const cur = this.getDomEventClientXY(moveEvt.evt);
+            const scale = stage.scaleX() || 1;
+            shape.position({
+                x: shape.x() + (cur.x - last.x) / scale,
+                y: shape.y() + (cur.y - last.y) / scale
+            });
+            last = cur;
+            this.updateBoundingBox(boundingBox, shape);
+            shape.fire('dragmove', { evt: moveEvt.evt });
+            this.layer.batchDraw();
+        };
+
+        const onDragEnd = (upEvt) => {
+            stage.off('mousemove.manualDrag touchmove.manualDrag', onDragMove);
+            stage.off('mouseup.manualDrag touchend.manualDrag touchcancel.manualDrag', onDragEnd);
+            this.isBodyDragActive = false;
+            shape.fire('dragend', { evt: upEvt?.evt });
+        };
+
+        stage.on('mousemove.manualDrag touchmove.manualDrag', onDragMove);
+        stage.on('mouseup.manualDrag touchend.manualDrag touchcancel.manualDrag', onDragEnd);
     }
 
     /**
@@ -3273,3 +1445,16 @@ class DrawingTools {
         this.layer.batchDraw();
     }
 }
+
+// Each tool module contributes its own methods; load them before this file.
+Object.assign(
+    DrawingTools.prototype,
+    CitranaArrow.toolMethods,
+    CitranaLine.toolMethods,
+    CitranaPen.toolMethods,
+    CitranaLaser.toolMethods,
+    CitranaText.toolMethods,
+    CitranaHeading.toolMethods,
+    CitranaControlPoints.toolMethods,
+    CitranaGrahaEditor.toolMethods
+);

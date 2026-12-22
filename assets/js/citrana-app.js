@@ -1442,6 +1442,12 @@ class CitranaApp {
                 return;
             }
 
+            // Typing in a field (e.g. the colour picker's HEX box) must not trigger shortcuts
+            const isTyping = document.activeElement?.matches?.('input:not([type="checkbox"]), textarea, select');
+            if (isTyping && !this.isModalBlockingShortcuts()) {
+                return;
+            }
+
             if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 const itemsModal = document.getElementById('items-modal');
                 if (itemsModal?.classList.contains('active')) {
@@ -1457,6 +1463,19 @@ class CitranaApp {
             }
 
             if (this.isModalBlockingShortcuts()) {
+                return;
+            }
+
+            // Ctrl/Cmd/Alt combinations belong to the browser, except undo and redo
+            if (e.ctrlKey || e.metaKey || e.altKey) {
+                const key = e.key.toLowerCase();
+                if (!e.altKey && key === 'z' && !e.shiftKey) {
+                    e.preventDefault();
+                    this.undo();
+                } else if (!e.altKey && (key === 'y' || (key === 'z' && e.shiftKey))) {
+                    e.preventDefault();
+                    this.redo();
+                }
                 return;
             }
 
@@ -1482,21 +1501,10 @@ class CitranaApp {
             } else if (e.key === 'h' || e.key === 'H') {
                 e.preventDefault();
                 this.setTool('hand');
-            } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key >= '1' && e.key <= '5') {
+            } else if (e.key >= '1' && e.key <= '5') {
                 const page = parseInt(e.key, 10);
                 if (this.planetSystem?.goToPage(page)) {
                     e.preventDefault();
-                }
-            }
-
-            // Action shortcuts
-            if (e.ctrlKey || e.metaKey) {
-                if (e.key === 'z' && !e.shiftKey) {
-                    e.preventDefault();
-                    this.undo();
-                } else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) {
-                    e.preventDefault();
-                    this.redo();
                 }
             }
 
@@ -2224,6 +2232,7 @@ class CitranaApp {
         };
 
         this.drawingTools?.editUI?.hide();
+        this.clearPlanetSelection();
         this.drawingTools?.clearSelection?.();
         document.querySelector('.konva-textarea')?.remove();
 
@@ -2404,6 +2413,7 @@ class CitranaApp {
         if (!session) return;
 
         this.drawingTools?.editUI?.hide();
+        this.clearPlanetSelection();
         this.drawingTools?.clearSelection?.();
 
         this.chartTemplates.loadChartData(session.chartData);
