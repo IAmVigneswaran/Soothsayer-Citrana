@@ -1,0 +1,155 @@
+from xml.etree import ElementTree
+
+import pytest
+
+
+@pytest.fixture
+def in_presentation_view(app):
+    app.create_chart("south")
+    app.items("toggle-presentation-view")
+    assert not app.page.locator(".floating-top-toolbar").is_visible()
+    return app
+
+
+@pytest.mark.touch
+def test_leave_presentation_view_by_touch(in_presentation_view):
+    app = in_presentation_view
+    button = app.page.locator("#presentation-exit-btn")
+    app.page.wait_for_function("!document.querySelector('#presentation-exit-btn').classList.contains('is-visible')")
+    app.page.touchscreen.tap(100, 500)
+    app.page.wait_for_function("getComputedStyle(document.querySelector('#presentation-exit-btn')).opacity === '1'")
+    button.tap()
+    assert app.page.locator(".floating-top-toolbar").is_visible()
+    assert not button.is_visible()
+    assert app.chart == "south-indian"
+
+
+@pytest.mark.desktop
+def test_leave_presentation_view_with_escape(in_presentation_view):
+    app = in_presentation_view
+    toolbar = app.page.locator(".floating-top-toolbar")
+    assert not app.page.locator("#presentation-exit-btn").is_visible()
+
+    # Escape closes an open menu first
+    app.click(40, 40, button="right")
+    app.page.keyboard.press("Escape")
+    assert not app.page.locator("#context-menu").is_visible()
+    assert not toolbar.is_visible()
+
+    app.page.keyboard.press("Escape")
+    assert toolbar.is_visible()
+
+
+@pytest.mark.desktop
+@pytest.mark.parametrize("corner", [(1275, 795), (1275, 400), (640, 795)])
+def test_context_menu_stays_on_screen(app, corner):
+    app.js("([x, y]) => app.contextMenu.showChartMenu(x, y)", corner)
+    menu = app.page.locator("#context-menu").bounding_box()
+    assert menu["x"] >= 0 and menu["y"] >= 0
+    assert menu["x"] + menu["width"] <= 1280 and menu["y"] + menu["height"] <= 800
+
+
+@pytest.mark.desktop
+def test_tool_shortcuts(app):
+    for key, tool in {"a": "arrow", "l": "line", "p": "pen", "h": "hand", "v": "select"}.items():
+        app.page.keyboard.press(key)
+        assert app.tool == tool
+
+
+@pytest.mark.desktop
+@pytest.mark.parametrize("modifier", ["ctrlKey", "metaKey"])
+def test_browser_shortcuts_are_left_alone(app, modifier):
+    blocked = app.js("""(modifier) => ['a', 'p', 'l', 'v', '0'].filter((key) => {
+        const event = new KeyboardEvent('keydown', { key, [modifier]: true, bubbles: true, cancelable: true });
+        document.dispatchEvent(event);
+        return event.defaultPrevented;
+    })""", modifier)
+    assert blocked == []
+    assert app.tool == "select"
+
+
+@pytest.mark.desktop
+def test_undo_and_redo_shortcuts(app):
+    app.create_chart("south")
+    app.page.keyboard.press("Control+z")
+    assert app.chart is None
+    app.page.keyboard.press("Control+Shift+Z")
+    assert app.chart == "south-indian"
+
+
+@pytest.mark.desktop
+def test_typing_in_a_field_does_not_switch_tools(app):
+    app.js("document.body.insertAdjacentHTML('beforeend', '<input id=\"probe\" style=\"position:fixed;z-index:99999\">')")
+    app.page.locator("#probe").press_sequentially("ap1")
+    assert app.page.locator("#probe").input_value() == "ap1"
+    assert app.tool == "select"
+
+
+def test_reset_library_position(app):
+    app.js("""() => {
+        const library = document.getElementById('graha-library');
+        Object.assign(library.style, { left: '300px', top: '300px', minHeight: '400px', maxHeight: '400px' });
+    }""")
+    app.items("reset-graha-library-position")
+    assert app.js("document.getElementById('graha-library').style.length") == 0
+
+
+@pytest.mark.desktop
+def test_zoom_lock(app):
+    zoom = app.page.locator("#zoom-level")
+    before = zoom.inner_text()
+    app.page.keyboard.press("+")
+    assert zoom.inner_text() == before
+    app.page.locator("#zoom-lock").click()
+    app.page.locator("#zoom-in").click()
+    assert zoom.inner_text() != before
+
+
+@pytest.mark.touch
+def test_mobile_sizes(app):
+    sizes = app.js("""() => {
+        app.openModal(document.getElementById('help-modal'));
+        const button = document.createElement('button');
+        button.className = 'edit-btn';
+        document.getElementById('edit-ui-content').append(button);
+        document.getElementById('edit-ui-container').style.display = 'flex';
+        return [getComputedStyle(button).width, getComputedStyle(document.querySelector('.help-modal-content')).paddingTop];
+    }""")
+    assert sizes == ["28px", "20px"]
+
+
+def test_help_opens_and_closes(app):
+    app.page.locator("#help-btn").click()
+    assert app.page.locator("#help-modal").is_visible()
+    app.page.locator("#help-modal-close").click()
+    assert not app.page.locator("#help-modal").is_visible()
+
+
+def test_first_visit_shows_welcome(browser, browser_context_args, site_url):
+    context = browser.new_context(**browser_context_args)
+    page = context.new_page()
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(site_url) else route.abort())
+    page.goto(site_url)
+    page.locator("#welcome-modal.active").wait_for()
+    page.locator("#welcome-modal-close").click()
+    page.reload()
+    page.wait_for_function("window.app?.chartTemplates")
+    assert page.locator("#welcome-modal.active").count() == 0
+    context.close()
+
+
+def test_every_file_loads(page, site_url):
+    missing = []
+    page.on("response", lambda r: missing.append(r.url) if r.url.startswith(site_url) and r.status >= 400 else None)
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(site_url) else route.abort())
+    page.goto(site_url, wait_until="load")
+    assert [url for url in missing if not url.endswith("/favicon.ico")] == []
+
+
+def test_sitemap_and_tile_icons_are_valid(page, site_url):
+    ElementTree.fromstring(page.request.get(f"{site_url}sitemap.xml").body())
+    tiles = ElementTree.fromstring(page.request.get(f"{site_url}assets/favicon/browserconfig.xml").body())
+    icons = [node.get("src") for node in tiles.iter() if node.get("src")]
+    assert icons
+    for icon in icons:
+        assert page.request.get(site_url.rstrip("/") + icon).ok, icon

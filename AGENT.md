@@ -289,7 +289,9 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/svgs/north-indian.svg` | — | North Indian chart template |
 | `assets/svgs/south-indian.svg` | — | South Indian chart template |
 | `assets/favicon/` | 29 files | `favicon.ico`, `apple-icon-*`, `android-icon-*`, `favicon-*`, `ms-icon-*`, `manifest.json` (PWA standalone), `browserconfig.xml` |
-| `scripts/` | 2 files | `local-server.sh` local test server and its `README.md` |
+| `scripts/` | 4 files | `local-server.sh` (local server), `local-tests.sh` (browser tests), `lib/common.sh` (shared Python setup), `README.md` |
+| `tests/` | 8 files | Playwright browser tests (pytest); `citrana.py` helpers; `build_minified.py` for CI |
+| `.github/workflows/tests.yml` | — | Browser tests on pushes to `dev` and pull requests into `main` |
 | `.github/workflows/static.yml` | — | GitHub Pages deploy with minification (push to `main`) |
 | `.github/workflows/codeql.yml` | — | CodeQL security analysis |
 | `AGENT.md` | ~1355 | Comprehensive documentation |
@@ -1101,6 +1103,13 @@ All JavaScript and CSS files use a standardised comment header format:
 - SVGs in assets/svgs/
 - Favicons in assets/favicon/
 - Developer scripts in scripts/
+- Browser tests in tests/
+
+### Testing
+- Run `./scripts/local-tests.sh` before pushing (`--quick` for Chrome only)
+- Every bug fix needs a test that fails without the fix
+- When behaviour changes on purpose, update its test in the same commit
+- Drive the app through its interface where practical; put shared steps in `tests/citrana.py`
 
 ### Browser Compatibility
 - Test on multiple browsers and devices
@@ -1491,10 +1500,17 @@ Edit the Graha data objects in assets/js/citrana-planet-system.js:
 ### Production (current)
 
 - **Trigger:** push to `main` only (`if: github.ref == 'refs/heads/main'`), plus `workflow_dispatch`
-- **paths-ignore:** `**/*.md`, `LICENSE`, `.gitignore`, `scripts/**` — doc and script commits to `main` do not redeploy
+- **paths-ignore:** `**/*.md`, `LICENSE`, `.gitignore`, `scripts/**`, `tests/**` — doc, script, and test commits to `main` do not redeploy
 - **Steps:** checkout → Node 22 → `clean-css-cli` + `terser` → `styles.min.css` and `*.min.js` for all local JS → `sed` rewrites `index.html` script/link refs → configure-pages → upload artifact → deploy-pages
 - **Minified local JS:** all 27 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
 - **Not minified in CI:** `assets/vendor/*` (Konva, Lucide, JSColorPicker — already minified)
+
+### Tests
+
+- **Source of truth:** `.github/workflows/tests.yml` — runs on pushes to `dev` and pull requests into `main`
+- **Jobs:** Chrome, Safari engine (WebKit), iPhone size, and Minified build (built with the minify steps read from `static.yml`; step names must match `STEPS` in `tests/build_minified.py`)
+- **Required check:** **All tests passed** is the one to require in the branch rule for `main`
+- **Release:** push to `dev` → pull request into `main` → tests pass → merge → `static.yml` deploys
 
 ### Local development
 

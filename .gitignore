@@ -1,3 +1,5 @@
 .DS_Store
 .nova
 .build/
+__pycache__/
+test-results/
