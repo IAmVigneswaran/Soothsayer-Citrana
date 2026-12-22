@@ -4,22 +4,66 @@ All notable user-facing changes to Citrana are documented here.
 
 ---
 
-## Unreleased
+## 2.1.0
 
-- **Aspect Lines** — turn on **Show Aspect Lines** in Options, then select a Graha to see which Bhavas it aspects. Works in North and South charts, for the English, Tamil, and Hindi Grahas, and updates live while you drag. Choose the aspects you follow for Rahu and Ketu
-- **Undo after adding text or a heading** works however long you press
+**🎉 Released:** TBC
+
+Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it aspects, in both North and South Indian charts. Arrows and lines can now be moved like any other Annotation, there is a way out of **Presentation View** on touch devices, and many fixes make undo, sessions, and charts more dependable.
+
+### Aspect Lines
+
+- **Show Aspect Lines** — turn it on in **Options**, then select a Graha to see dotted arrows to every Bhava it aspects. Off by default
+- **Shared Bhavas** — when several Grahas aspect the same Bhava, it is divided into equal bands of their colours, each under its own arrow
+- **Live while you drag** — the lines follow the Graha from Bhava to Bhava, and stay up after you drop it
+- **Every chart and language** — works in North and South Indian charts, for the English, Tamil, and Hindi Grahas
+- **Full Moon** — while the Sun is in the 7th from the Moon, the Moon aspects the 6th, 7th, and 8th
+- **Your tradition** — choose the aspects you follow for **Rahu and Ketu** (3rd, 5th, 7th, 9th, 11th, 12th) and for **Maandi** (2nd, 7th, 12th)
+- **Several Grahas at once** — pin a Graha to keep its lines up: **Shift-click** it, or choose **Pin Aspect Lines** from its menu or **Canvas Items**, where you can also pin or unpin all of them
+- **Saved and exported** — your choices and pins are kept in **Save Session**, and visible lines appear in an exported PNG
+
+### Annotations
+
 - **Move arrows and lines** — drag them by their body with the Select tool, like pen strokes, text, and headings; the end handles still adjust each end
-- **Leave Presentation View on touch devices** — tap the screen to show an exit button in the top-right corner; on desktop, press **Escape**
-- **Bold, italic, and Normal font** buttons work again for text and headings
-- **Graha colours** you choose are kept after undo, redo, and opening a session
-- **North Indian charts** — a Graha dragged to another Bhava stays there after undo, redo, opening a session, or changing Lagna
-- **Pen strokes** can be selected, deleted, and double-tapped to edit straight after drawing
-- **Right-clicking** where a Graha used to be opens the correct menu, and menus no longer open partly off-screen
-- **Browser shortcuts** such as Ctrl/Cmd+P and Ctrl/Cmd+A no longer switch tools
-- **Session files** are checked more strictly before opening, with a clear message when a file is damaged
-- **Tab key in Safari** stays inside an open window
-- **Welcome and About** fit on small screens and scroll when needed, so the close button is always reachable
-- **Mobile** — Edit UI, Help, and Options use their intended compact sizes
+
+### Presentation View
+
+- **Exit on touch devices** — tap the screen to show an exit button in the top-right corner
+- **Exit on desktop** — press **Escape**
+
+### Bug fixes
+
+**Charts and Grahas**
+
+- Graha colours you choose are kept after undo, redo, and opening a session
+- North Indian charts: a Graha dragged to another Bhava stays there after undo, redo, opening a session, or changing Lagna
+- A selected Graha stays selected when its Bhava is redrawn
+- Right-clicking where a Graha used to be opens the correct menu
+- An emptied South Indian centre label stays empty after undo or opening a session
+
+**Annotations**
+
+- **Bold**, **Italic**, and **Normal** font buttons work again for text and headings
+- Pen strokes can be selected, deleted, and double-tapped to edit straight after drawing
+- Undo works after adding text or a heading, however long you press
+
+**Sessions**
+
+- Session files are checked more strictly before opening, with a clear message when a file is damaged
+- A specially crafted session file can no longer run code
+
+**Menus and keyboard**
+
+- Menus no longer open partly off-screen
+- Browser shortcuts such as **Ctrl+P** / **Cmd+P** no longer switch tools
+- Typing in a field, such as a colour code, no longer triggers shortcuts
+- **Tab** stays inside an open window in Safari
+
+**Layout**
+
+- **Welcome** and **About** fit on small screens and scroll when needed, so the close button is always reachable
+- Edit UI, Help, and Options use their intended compact sizes on mobile
+- **Reset Graha Library Position** also restores the height of the library
+- Reset and Clear messages no longer say they cannot be undone
 
 ---
 

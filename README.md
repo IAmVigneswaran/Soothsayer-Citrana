@@ -169,8 +169,10 @@ Only one chart per canvas. To start another chart, open a new browser tab or win
 Open **Options** from the gear icon in the toolbar (after Save).
 
 - **Zoom Step** — **Fine (1%)** is the default; **Small (~10%)**, **Medium (~20%)**, and **Large (~25%)** are also available. Applies to zoom buttons, keyboard **+**/**−**, and the scroll wheel when zoom is unlocked
-- **Show Aspect Lines** — select a Graha to see dotted arrows to every Bhava it aspects. Counting the Graha's own Bhava as 1: Sun, Moon, Mercury, and Venus aspect the 7th; Mars the 4th, 7th, and 8th; Jupiter the 5th, 7th, and 9th; Saturn the 3rd, 7th, and 10th. The lines follow while you drag, work in North and South charts, and appear in an exported PNG. Off by default
-- **Rahu and Ketu Aspects** — choose any of the 3rd, 5th, 7th, 9th, and 11th. The 3rd and 11th are the default
+- **Show Aspect Lines** — select a Graha to see the Bhavas it aspects. Off by default
+- **Several Grahas at once** — pin a Graha to keep its lines up: **Shift-click** it, choose **Pin Aspect Lines** from its menu, or use the pin buttons under **Canvas Items**, which can also pin or unpin all of them. A Bhava aspected by several Grahas is divided into equal bands of their colours. Pins are saved in **Save Session**
+- **Rahu and Ketu Aspects** — choose any of the 3rd, 5th, 7th, 9th, 11th, and 12th. The 3rd and 11th are the default
+- **Maandi Aspects** — choose any of the 2nd, 7th, and 12th. None are chosen by default
 - **Hide North Indian Chart Indicators** — hides bhava numbers in the black corner boxes
 - **Hide South Indian Chart Indicators** — hides the Lagna line, yellow bhava numbers, and black rashi numbers
 - **Save Chart Only** — the Save button exports only the chart area (fitted, transparent, no watermark). Turning this off restores a white-background full-canvas export

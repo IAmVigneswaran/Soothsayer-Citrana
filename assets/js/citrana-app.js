@@ -29,7 +29,7 @@ class CitranaApp {
             southHideIndicators: localStorage.getItem('citrana_south_hide_indicators') === '1',
             saveChartOnly: localStorage.getItem('citrana_save_chart_only') === '1',
             showAspectLines: localStorage.getItem('citrana_show_aspect_lines') === '1',
-            rahuKetuAspects: CitranaAspects.readRahuKetu(localStorage.getItem('citrana_rahu_ketu_aspects')),
+            ...CitranaAspects.readChoices(),
             zoomStep: CitranaZoom.resolveZoomStep(localStorage.getItem('citrana_zoom_step'))
         };
         this.init();
@@ -356,10 +356,10 @@ class CitranaApp {
                 this.setShowAspectLines(e.target.checked);
             });
         }
-        document.querySelectorAll('#rahu-ketu-aspects input').forEach((input) => {
-            input.addEventListener('change', () => {
-                const checked = document.querySelectorAll('#rahu-ketu-aspects input:checked');
-                this.setRahuKetuAspects([...checked].map((box) => Number(box.value)));
+        document.querySelectorAll('[data-aspect-choice]').forEach((row) => {
+            row.addEventListener('change', () => {
+                const checked = [...row.querySelectorAll('input:checked')];
+                this.setAspectChoice(row.dataset.aspectChoice, checked.map((box) => Number(box.value)));
             });
         });
         this.syncAspectOptionsUI();
@@ -2143,28 +2143,28 @@ class CitranaApp {
     }
 
     /**
-     * Choose which Bhavas Rahu and Ketu aspect (saved in localStorage).
-     * @param {number[]} aspects - any of 3, 5, 7, 9, 11; an empty list shows no lines
+     * Choose the aspects of Rahu and Ketu, or of Maandi (saved in localStorage).
+     * @param {string} option - key in CitranaAspects.CHOICES, e.g. 'rahuKetuAspects'
+     * @param {number[]} aspects - an empty list shows no lines
      */
-    setRahuKetuAspects(aspects) {
-        this.options.rahuKetuAspects = CitranaAspects.resolveRahuKetu(aspects);
-        localStorage.setItem('citrana_rahu_ketu_aspects', this.options.rahuKetuAspects.join(','));
+    setAspectChoice(option, aspects) {
+        this.options[option] = CitranaAspects.resolveChoice(option, aspects);
+        localStorage.setItem(CitranaAspects.CHOICES[option].storageKey, this.options[option].join(','));
         this.syncAspectOptionsUI();
         CitranaAspects.sync();
     }
 
     syncAspectOptionsUI() {
         const toggle = document.getElementById('show-aspect-lines-toggle');
-        const choices = document.getElementById('rahu-ketu-aspects');
-        if (!toggle || !choices) {
-            return;
+        if (toggle) {
+            toggle.checked = this.options.showAspectLines;
         }
-
-        toggle.checked = this.options.showAspectLines;
-        // The choice only matters while the lines are on
-        choices.disabled = !this.options.showAspectLines;
-        choices.querySelectorAll('input').forEach((input) => {
-            input.checked = this.options.rahuKetuAspects.includes(Number(input.value));
+        document.querySelectorAll('[data-aspect-choice]').forEach((row) => {
+            // The choices only matter while the lines are on
+            row.disabled = !this.options.showAspectLines;
+            row.querySelectorAll('input').forEach((input) => {
+                input.checked = this.options[row.dataset.aspectChoice].includes(Number(input.value));
+            });
         });
     }
 
@@ -2522,6 +2522,7 @@ class CitranaApp {
         this.chartTemplates.loadChartData(session.chartData);
         this.restoreDrawings(session.drawingData || []);
         CitranaSession.applyOptions(this, session.options);
+        CitranaAspects.setPins(session.pinnedAspects || []);
 
         if (this.chartTemplates?.hasActiveChart()) {
             this.chartTemplates.zoomToFit();

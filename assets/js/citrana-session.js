@@ -85,6 +85,11 @@ const CitranaSession = (() => {
         return true;
     }
 
+    /** One value for each choosable set of aspects, e.g. { rahuKetuAspects, maandiAspects }. */
+    function mapAspectChoices(getValue) {
+        return Object.fromEntries(Object.keys(CitranaAspects.CHOICES).map((key) => [key, getValue(key)]));
+    }
+
     function validateOptions(options) {
         if (!options || typeof options !== 'object' || Array.isArray(options)) {
             throw new Error('Session file is missing valid options.');
@@ -94,7 +99,7 @@ const CitranaSession = (() => {
             || !isBoolean(options.southHideIndicators)
             || !isBoolean(options.saveChartOnly)
             || !isOptional(options.showAspectLines, isBoolean)
-            || !isOptional(options.rahuKetuAspects, Array.isArray)) {
+            || !Object.keys(CitranaAspects.CHOICES).every((key) => isOptional(options[key], Array.isArray))) {
             throw new Error('Session file contains invalid options.');
         }
 
@@ -131,19 +136,25 @@ const CitranaSession = (() => {
             throw new Error('Session file contains invalid annotation data.');
         }
 
+        const isIdList = (value) => Array.isArray(value) && value.every((id) => isString(id) && SAFE_ID.test(id));
+        if (!isOptional(data.pinnedAspects, isIdList)) {
+            throw new Error('Session file contains invalid Aspect Line data.');
+        }
+
         return {
             format: FORMAT,
             version: VERSION,
             exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : null,
             chartData: data.chartData,
             drawingData: Array.isArray(data.drawingData) ? data.drawingData : [],
+            pinnedAspects: data.pinnedAspects ?? [],
             options: {
                 northHideIndicators: data.options.northHideIndicators,
                 southHideIndicators: data.options.southHideIndicators,
                 saveChartOnly: data.options.saveChartOnly,
                 // Missing in sessions saved before Aspect Lines existed
                 showAspectLines: data.options.showAspectLines ?? null,
-                rahuKetuAspects: data.options.rahuKetuAspects ?? null,
+                ...mapAspectChoices((key) => data.options[key] ?? null),
                 zoomStep: CitranaZoom.resolveZoomStep(data.options.zoomStep)
             }
         };
@@ -165,12 +176,13 @@ const CitranaSession = (() => {
             exportedAt: new Date().toISOString(),
             chartData,
             drawingData,
+            pinnedAspects: CitranaAspects.getPins(),
             options: {
                 northHideIndicators: !!app.options?.northHideIndicators,
                 southHideIndicators: !!app.options?.southHideIndicators,
                 saveChartOnly: !!app.options?.saveChartOnly,
                 showAspectLines: !!app.options?.showAspectLines,
-                rahuKetuAspects: CitranaAspects.resolveRahuKetu(app.options?.rahuKetuAspects),
+                ...mapAspectChoices((key) => CitranaAspects.resolveChoice(key, app.options?.[key])),
                 zoomStep: CitranaZoom.resolveZoomStep(app.options?.zoomStep)
             }
         };
@@ -195,9 +207,11 @@ const CitranaSession = (() => {
         if (typeof app.setShowAspectLines === 'function' && isBoolean(options.showAspectLines)) {
             app.setShowAspectLines(options.showAspectLines);
         }
-        if (typeof app.setRahuKetuAspects === 'function' && Array.isArray(options.rahuKetuAspects)) {
-            app.setRahuKetuAspects(options.rahuKetuAspects);
-        }
+        Object.keys(CitranaAspects.CHOICES).forEach((key) => {
+            if (typeof app.setAspectChoice === 'function' && Array.isArray(options[key])) {
+                app.setAspectChoice(key, options[key]);
+            }
+        });
         if (typeof app.setZoomStep === 'function') {
             app.setZoomStep(CitranaZoom.resolveZoomStep(options.zoomStep));
         }

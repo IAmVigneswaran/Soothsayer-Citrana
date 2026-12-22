@@ -243,14 +243,13 @@
                <label class="options-toggle-row" for="show-aspect-lines-toggle">
                   <span class="options-toggle-text">
                      <span class="options-toggle-label">Show Aspect Lines</span>
-                     <span class="options-toggle-hint">Select a Graha to see the Bhavas it aspects</span>
+                     <span class="options-toggle-hint">Select a Graha to see the Bhavas it aspects, Shift-click to pin it</span>
                   </span>
                   <input type="checkbox" id="show-aspect-lines-toggle" class="options-toggle-input">
                </label>
-               <fieldset class="options-choices-row" id="rahu-ketu-aspects">
+               <fieldset class="options-choices-row" id="rahu-ketu-aspects" data-aspect-choice="rahuKetuAspects">
                   <legend class="options-toggle-text">
                      <span class="options-toggle-label">Rahu and Ketu Aspects</span>
-                     <span class="options-toggle-hint">Traditions differ — choose the ones you follow</span>
                   </legend>
                   <div class="options-choices">
                      <label class="options-choice"><input type="checkbox" value="3">3rd</label>
@@ -258,6 +257,17 @@
                      <label class="options-choice"><input type="checkbox" value="7">7th</label>
                      <label class="options-choice"><input type="checkbox" value="9">9th</label>
                      <label class="options-choice"><input type="checkbox" value="11">11th</label>
+                     <label class="options-choice"><input type="checkbox" value="12">12th</label>
+                  </div>
+               </fieldset>
+               <fieldset class="options-choices-row" id="maandi-aspects" data-aspect-choice="maandiAspects">
+                  <legend class="options-toggle-text">
+                     <span class="options-toggle-label">Maandi Aspects</span>
+                  </legend>
+                  <div class="options-choices">
+                     <label class="options-choice"><input type="checkbox" value="2">2nd</label>
+                     <label class="options-choice"><input type="checkbox" value="7">7th</label>
+                     <label class="options-choice"><input type="checkbox" value="12">12th</label>
                   </div>
                </fieldset>
                <label class="options-toggle-row" for="north-hide-indicators-toggle">
@@ -398,8 +408,10 @@
                   <p>Open <strong>Options</strong> from the gear icon in the toolbar (after Save).</p>
                   <ul class="help-sublist">
                      <li><strong>Zoom Step</strong> — <strong>Fine (1%)</strong> is the default; <strong>Small (~10%)</strong>, <strong>Medium (~20%)</strong>, and <strong>Large (~25%)</strong> are also available. Applies to zoom buttons, keyboard <strong>+</strong>/<strong>−</strong>, and the scroll wheel when zoom is unlocked.</li>
-                     <li><strong>Show Aspect Lines</strong> — select a Graha to see dotted arrows to every Bhava it aspects. Counting the Graha's own Bhava as 1: Sun, Moon, Mercury, and Venus aspect the 7th; Mars the 4th, 7th, and 8th; Jupiter the 5th, 7th, and 9th; Saturn the 3rd, 7th, and 10th. The lines follow while you drag, work in North and South charts, and appear in an exported PNG. Off by default.</li>
-                     <li><strong>Rahu and Ketu Aspects</strong> — choose any of the 3rd, 5th, 7th, 9th, and 11th. The 3rd and 11th are the default.</li>
+                     <li><strong>Show Aspect Lines</strong> — select a Graha to see the Bhavas it aspects. Off by default.</li>
+                     <li><strong>Several Grahas at once</strong> — pin a Graha to keep its lines up: <strong>Shift-click</strong> it, choose <strong>Pin Aspect Lines</strong> from its menu, or use the pin buttons under <strong>Canvas Items</strong>, which can also pin or unpin all of them. A Bhava aspected by several Grahas is divided into equal bands of their colours. Pins are saved in <strong>Save Session</strong>.</li>
+                     <li><strong>Rahu and Ketu Aspects</strong> — choose any of the 3rd, 5th, 7th, 9th, 11th, and 12th. The 3rd and 11th are the default.</li>
+                     <li><strong>Maandi Aspects</strong> — choose any of the 2nd, 7th, and 12th. None are chosen by default.</li>
                      <li><strong>Hide North Indian Chart Indicators</strong> — hides bhava numbers in the black corner boxes.</li>
                      <li><strong>Hide South Indian Chart Indicators</strong> — hides the Lagna line, yellow bhava numbers, and black rashi numbers.</li>
                      <li><strong>Save Chart Only</strong> — the Save button exports only the chart area (fitted, transparent, no watermark). Turning this off restores a white-background full-canvas export.</li>
@@ -548,7 +560,7 @@
                      <a href="https://github.com/IAmVigneswaran/Soothsayer-Citrana" target="_blank" rel="noopener noreferrer" class="about-link">GitHub</a>
                      <a href="https://bsky.app/profile/soothsayer.life" target="_blank" rel="noopener noreferrer" class="about-link">Bluesky</a>
                   </div>
-                  <p class="about-version">Version 2.0.0</p>
+                  <p class="about-version">Version 2.1.0</p>
                   <p class="about-copyright">© 2026 Soothsayer. All Rights Reserved</p>
                </div>
             </div>

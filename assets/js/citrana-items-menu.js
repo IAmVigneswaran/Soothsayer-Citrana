@@ -555,7 +555,11 @@ class CitranaItemsMenu {
 
             planets.forEach((planet) => {
                 const label = this.escapeHtml(planet.label || planet.abbr || 'Graha');
+                const isPinned = CitranaAspects.isPinned(planet.id);
+                const pinLabel = isPinned ? 'Unpin Aspect Lines' : 'Pin Aspect Lines';
+                const pinAttrs = `data-planet-id="${this.escapeHtml(planet.id)}" data-abbr="${this.escapeHtml(planet.abbr)}" aria-pressed="${isPinned}"`;
                 const actions = [
+                    CitranaAspects.canPin(planet.abbr) ? this.actionButton('toggle-aspect-pin', pinLabel, 'pin', pinAttrs) : '',
                     this.actionButton('select-graha', 'Select Graha', 'mouse-pointer', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`),
                     this.actionButton('edit-graha', 'Edit Graha', 'pencil', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`),
                     this.actionButton('delete-graha', 'Delete Graha', 'trash-2', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`)
@@ -574,6 +578,15 @@ class CitranaItemsMenu {
         if (rows.length === 0) {
             return this.renderSection('Grahas', '<p class="items-empty">No Grahas placed yet.</p>', 'grahas');
         }
+
+        const pinCount = CitranaAspects.getPins().length;
+        rows.unshift(this.renderRow(
+            'Aspect Lines',
+            pinCount === 0 ? 'None pinned' : `${pinCount} pinned`,
+            this.actionButton('pin-all-aspects', 'Pin All Aspect Lines', 'pin')
+                + this.actionButton('unpin-all-aspects', 'Unpin All Aspect Lines', 'pin-off', pinCount === 0 ? 'disabled' : ''),
+            'waypoints'
+        ));
 
         return this.renderSection('Grahas', rows.join(''), 'grahas');
     }
@@ -710,6 +723,19 @@ class CitranaItemsMenu {
 
             case 'edit-graha':
                 this.editGraha(houseNumber, planetId);
+                break;
+
+            // Pinning keeps the panel open, so several Grahas can be pinned in a row
+            case 'toggle-aspect-pin':
+                CitranaAspects.togglePin({ id: planetId, abbr: btn.dataset.abbr });
+                break;
+
+            case 'pin-all-aspects':
+                CitranaAspects.pinAll();
+                break;
+
+            case 'unpin-all-aspects':
+                CitranaAspects.setPins([]);
                 break;
 
             case 'delete-graha':

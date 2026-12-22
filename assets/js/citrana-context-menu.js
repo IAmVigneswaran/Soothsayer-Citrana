@@ -469,9 +469,14 @@ class ContextMenu {
     showPlanetMenu(x, y, houseNumber, planetAbbr, planetId) {
         const escape = (value) => window.app.itemsMenu.escapeHtml(value);
         const planetAttrs = `data-house="${houseNumber}" data-abbr="${escape(planetAbbr)}" data-planetid="${escape(planetId)}"`;
+        const isPinned = CitranaAspects.isPinned(planetId);
+        const pinHtml = CitranaAspects.canPin(planetAbbr)
+            ? `<div class="context-menu-item" data-action="toggle-aspect-pin" ${planetAttrs}><i data-lucide="${isPinned ? 'pin-off' : 'pin'}"></i> ${isPinned ? 'Unpin' : 'Pin'} Aspect Lines</div>`
+            : '';
         const menuHtml = `
             <div class="context-menu-header">Graha Options</div>
             <div class="context-menu-separator"></div>
+            ${pinHtml}
             <div class="context-menu-item" data-action="rename-planet" ${planetAttrs}><i data-lucide="edit"></i> Edit Graha</div>
             <div class="context-menu-item danger last-item" data-action="delete-planet" ${planetAttrs}><i data-lucide="trash-2"></i> Delete Graha</div>
         `;
@@ -709,6 +714,12 @@ class ContextMenu {
             case 'delete-planet':
                 if (houseNumber && context.planetId) {
                     this.removePlanetFromHouse(houseNumber, context.planetId);
+                }
+                break;
+
+            case 'toggle-aspect-pin':
+                if (context.planetId) {
+                    CitranaAspects.togglePin({ id: context.planetId, abbr: context.abbr });
                 }
                 break;
 

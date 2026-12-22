@@ -550,6 +550,7 @@ class SouthIndianChartTemplate {
 
             planetText._planetHouseNumber = houseNumber;
             planetText._planetId = planetObj.id;
+            planetText._textCentre = { x: house.x + house.width / 2, y: planetY };
 
             // Safari-specific: Ensure draggable is properly set
             setTimeout(() => {
@@ -586,6 +587,9 @@ class SouthIndianChartTemplate {
             // Selection logic
             const selectHandler = (e) => {
                 e.cancelBubble = true;
+                if (e.evt?.shiftKey && CitranaAspects.toggleWithSelection(this, planetObj)) {
+                    return;
+                }
                 this.selectPlanet(planetText, houseNumber, planetObj.abbr, planetObj.id);
             };
             hitRect.on('click', selectHandler);

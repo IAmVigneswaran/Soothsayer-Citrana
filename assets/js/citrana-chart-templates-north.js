@@ -843,6 +843,7 @@ class NorthIndianChartTemplate {
 
             planetText._planetHouseNumber = houseNumber;
             planetText._planetId = planetObj.id;
+            planetText._textCentre = { x: house.x, y: planetY };
 
             // Make Graha text editable with live preview
             if (window.app && window.app.drawingTools) {
@@ -869,6 +870,9 @@ class NorthIndianChartTemplate {
             // Selection logic
             const selectHandler = (e) => {
                 e.cancelBubble = true;
+                if (e.evt?.shiftKey && CitranaAspects.toggleWithSelection(this, planetObj)) {
+                    return;
+                }
                 this.selectPlanet && this.selectPlanet(planetText, houseNumber, planetObj.abbr, planetObj.id);
             };
             hitRect.on('click', selectHandler);

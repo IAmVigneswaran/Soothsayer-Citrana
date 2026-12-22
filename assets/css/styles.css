@@ -2134,6 +2134,17 @@ body.presentation-view .about-btn {
   border-color: #000000;
 }
 
+.items-action-btn[aria-pressed="true"] {
+  background: #000000;
+  color: white;
+  border-color: #000000;
+}
+
+.items-action-btn:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
 .items-action-btn i {
   width: 16px;
   height: 16px;
