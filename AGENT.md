@@ -36,11 +36,11 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
 
 1. [Project Overview](#project-overview)
 2. [Technology Stack](#technology-stack)
-3. [CSS and Layout](#css-and-layout-stylescss---3282-lines)
+3. [CSS and Layout](#css-and-layout-stylescss---3316-lines)
 4. [Complete Project Structure](#complete-project-structure)
 5. [Script load order](#script-load-order-indexhtml)
 6. [Core Components Architecture](#core-components-architecture)
-   - [Main Application (citrana-app.js)](#main-application-citrana-appjs---2526-lines)
+   - [Main Application (citrana-app.js)](#main-application-citrana-appjs---2579-lines)
    - [Canvas Hints (citrana-canvas-hints.js)](#canvas-hints-citrana-canvas-hintsjs---396-lines)
    - [History Engine (citrana-history.js)](#history-engine-citrana-historyjs---94-lines)
    - [Chart Coordinator](#chart-coordinator-citrana-chart-coordinatorjs---322-lines)
@@ -56,7 +56,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---273-lines)
    - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1460-lines)
-   - [Context Menu](#context-menu-citrana-context-menujs---745-lines)
+   - [Context Menu](#context-menu-citrana-context-menujs---747-lines)
    - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---861-lines)
    - [Citrana Session](#citrana-session-citrana-sessionjs---314-lines)
    - [Edit UI](#edit-ui-citrana-edit-uijs---1037-lines)
@@ -79,7 +79,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
 14. [Development Commands](#development-commands)
 15. [GitHub Actions Workflow](#github-actions-workflow)
 
-## CSS and Layout (styles.css - ~3282 lines)
+## CSS and Layout (styles.css - ~3316 lines)
 
 Light theme, floating UI, modals (Help and Options share modal chrome; `role="dialog"` + `aria-*`), responsive breakpoints (769px desktop, 768px tablet, 600px mobile). Most tablet/mobile rules live in one `@media (max-width: 768px)` block; **post-base mobile overrides** (Help/About position, Edit UI, Help/Options/Canvas Items sizing, modal compact sizing) use separate `@media` blocks **after** base component selectors so cascade order is correct.
 
@@ -249,20 +249,20 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 
 | Path | Lines | Description |
 |------|-------|-------------|
-| `index.html` | ~613 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, simulated loading bar); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
+| `index.html` | ~618 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, simulated loading bar); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
 | `robots.txt` | — | Search engine rules |
 | `sitemap.xml` | — | Sitemap |
-| `assets/css/styles.css` | ~3282 | Complete styling; `@font-face` Shantell Sans (`assets/fonts/`); primary mobile block + post-base overrides; JSColorPicker `--cp-*` theme; `.items-*` panel; `#graha-library.graha-library-hidden`; `.graha-library-dragging`; `.page-dots-chevron`; `.confirmation-modal--*` / `.confirmation-filename-*`; `#items-modal` pinned layout; `.help-intro` / `.help-subsection-title`; `.citrana-laser-canvas`; `.citrana-canvas-hints` / `.citrana-canvas-hint--*`; `.welcome-modal-backdrop`; `body.welcome-modal-open`; `body.presentation-view`; `.toolbar-scroll-*` |
+| `assets/css/styles.css` | ~3316 | Complete styling; `@font-face` Shantell Sans (`assets/fonts/`); primary mobile block + post-base overrides; JSColorPicker `--cp-*` theme; `.items-*` panel; `#graha-library.graha-library-hidden`; `.graha-library-dragging`; `.page-dots-chevron`; `.confirmation-modal--*` / `.confirmation-filename-*`; `#items-modal` pinned layout; `.help-intro` / `.help-subsection-title`; `.citrana-laser-canvas`; `.citrana-canvas-hints` / `.citrana-canvas-hint--*`; `.welcome-modal-backdrop`; `body.welcome-modal-open`; `body.presentation-view`; `.toolbar-scroll-*` |
 | `assets/fonts/` | 5 files | Self-hosted Shantell Sans (Regular, Bold, Italic, BoldItalic) + `OFL.txt` |
 | `assets/js/citrana-annotation-fonts.js` | ~158 | Normal and hand-written annotation fonts (Shantell Sans) |
-| `assets/js/citrana-app.js` | ~2526 | Main application coordinator |
+| `assets/js/citrana-app.js` | ~2579 | Main application coordinator |
 | `assets/js/citrana-arrow.js` | ~224 | Arrow tool and unified filled-arrow geometry |
 | `assets/js/citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding hint overlay |
 | `assets/js/citrana-chart-coordinator.js` | ~322 | Chart type management |
 | `assets/js/citrana-chart-templates-north.js` | ~1006 | North Indian chart logic |
 | `assets/js/citrana-chart-templates-south.js` | ~986 | South Indian chart logic |
 | `assets/js/citrana-colorpicker.js` | ~388 | JSColorPicker theme and helpers |
-| `assets/js/citrana-context-menu.js` | ~745 | Context menu system |
+| `assets/js/citrana-context-menu.js` | ~747 | Context menu system |
 | `assets/js/citrana-control-points.js` | ~404 | Draggable start/end handles for arrows and lines |
 | `assets/js/citrana-debug.js` | ~13 | Contributor debug logging (on by default) |
 | `assets/js/citrana-device.js` | ~39 | Touch, mobile UA, and viewport helpers |
@@ -300,7 +300,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `SECURITY.md` | — | Security policy |
 | `.gitignore` | — | Git ignore rules |
 
-> Line counts are approximate; run `wc -l` after significant edits. Update About modal version in `index.html` on each release.
+> Line counts are approximate; run `wc -l` after significant edits. Update the About modal version in `index.html` and `lastmod` in `sitemap.xml` on each release.
 
 ## Script load order (`index.html`)
 
@@ -346,7 +346,7 @@ See also [ARCHITECTURE.md](ARCHITECTURE.md) — Runtime Composition table.
 
 For system design, module boundaries, data flows, and extension points, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-### Main Application (citrana-app.js - ~2526 lines)
+### Main Application (citrana-app.js - ~2579 lines)
 The central coordinator that manages all application components and lifecycle.
 
 Key Responsibilities:
@@ -389,7 +389,7 @@ Key Methods:
 - `recordHistory()` / `captureHistoryState()` / `restoreHistoryState()`: Undo timeline integration; `restoreHistoryState()` saves/restores stage scale and position (chart reload via `loadChartData()` calls `clearChart()`, which resets the viewport — restored after reload); templates use `skipZoomToFit: true` on history restore
 - `undo()` / `redo()` / `updateHistoryButtons()`: Delegate to `this.history`; sync `#undo-btn` / `#redo-btn` disabled state
 - `clearChart()` / `resetChart()` / `resetDrawings()`
-- `isPresentationView()` / `togglePresentationView()`: Toggle `presentationView` and `body.presentation-view`; hides toolbar, zoom bar, Graha library, Help, About, Graha bar, and drawing Edit UI; dismisses open edit sessions on enter; Safari visibility fix skips when active; not undoable
+- `isPresentationView()` / `togglePresentationView()`: Toggle `presentationView` and `body.presentation-view`; hides toolbar, zoom bar, Graha library, Help, About, Graha bar, and drawing Edit UI; dismisses open edit sessions on enter; Safari visibility fix skips when active; not undoable; touch devices get `#presentation-exit-btn` (fades after 3s; any tap brings it back — `setupPresentationExitButton()`, `syncPresentationExitButton()`, `revealPresentationExitButton()`), and **Escape** exits when no modal or context menu is open
 - `clearWelcomeLoadingInterval()` / `showWelcomeModal()`: First-visit welcome (`citrana_welcome_seen`); simulated `.welcome-loading-fill` progress (100ms interval); status text at &lt;20% / &lt;40% / &lt;60% / &lt;80% / &lt;100% (**Ready!** only at 100%); timer cleared on close or completion; user dismisses manually
 - Mouse/touch handlers: `handleMouseDown/Move/Up`, `handleTouchStart/Move/End`; `handleTouchStart/Move` call `drawingTools.shouldPreserveTouchDrag()` before `preventDefault`; empty-canvas `mousedown`/`tap` → `clearCanvasSelection()`; `_selectPointerDownOnDrawing` prevents stage `tap` from clearing selection when pointer down was on a drawing but release was elsewhere
 - `isAnnotationTarget()`: Pen tool — blocks starting a stroke only on existing annotations, not on chart Bhavas
@@ -402,7 +402,7 @@ Key Methods:
 - `saveSession()` / `runSaveSession(fileName)` / `openSessionFromFile()` / `applyImportedSession()` / `restoreSessionState()`: `.citrana.json` via `CitranaSession`; Save As before save; open intro before file picker; progress modal during capture/restore; confirm before replace; `isSessionBusy` blocks concurrent save/open/export; `history.resetToState()` on import
 - `hasSessionContent()`: Whether chart or drawings exist before session replace prompt
 
-Keyboard shortcuts: `V` Select, `A` Arrow, `L` Line, `P` Pen, `K` Laser Pointer (when available), `T` Text, `H` Hand, `1`–`5` Graha Library pages, `I` Canvas Items (toggle open/close), `Ctrl+Z`/`Cmd+Z` undo, `Ctrl+Y`/`Ctrl+Shift+Z`/`Cmd+Shift+Z` redo, `+`/`-` zoom (when unlocked), `0` zoom to fit (other **Ctrl**/**Cmd**/**Alt** combinations are left to the browser), `Delete` remove selected Graha or delete selected drawing (Select tool), `?`/`/` Help, **Escape** close modal. No Heading shortcut. Ignored when a modal is open (except **Escape**/**Tab** for modal UX, and **I** to close Canvas Items when open) or any text field is focused.
+Keyboard shortcuts: `V` Select, `A` Arrow, `L` Line, `P` Pen, `K` Laser Pointer (when available), `T` Text, `H` Hand, `1`–`5` Graha Library pages, `I` Canvas Items (toggle open/close), `Ctrl+Z`/`Cmd+Z` undo, `Ctrl+Y`/`Ctrl+Shift+Z`/`Cmd+Shift+Z` redo, `+`/`-` zoom (when unlocked), `0` zoom to fit (other **Ctrl**/**Cmd**/**Alt** combinations are left to the browser), `Delete` remove selected Graha or delete selected drawing (Select tool), `?`/`/` Help, **Escape** close modal or exit Presentation View. No Heading shortcut. Ignored when a modal is open (except **Escape**/**Tab** for modal UX, and **I** to close Canvas Items when open) or any text field is focused.
 
 ### Canvas Hints (citrana-canvas-hints.js - ~396 lines)
 Blank-canvas onboarding overlay until the user creates content.
@@ -815,7 +815,7 @@ Key Methods:
 
 Vendor: `assets/vendor/colorpicker.iife.min.js`, `colorpicker.min.css`. Theme overrides: `--cp-*` in `styles.css`.
 
-### Context Menu (citrana-context-menu.js - ~745 lines)
+### Context Menu (citrana-context-menu.js - ~747 lines)
 Provides right-click and long-press context menus for chart, bhava, and Graha interaction.
 
 Key Responsibilities:

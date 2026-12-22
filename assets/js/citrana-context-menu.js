@@ -153,7 +153,9 @@ class ContextMenu {
 
         // Hide menu on escape key
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' && !this.menu.classList.contains('hidden')) {
+                // Marks the key as used, so Escape does not also exit Presentation View
+                e.preventDefault();
                 this.hide();
             }
         });

@@ -502,6 +502,8 @@ class CitranaApp {
             this._selectPointerDownOnDrawing = false;
         });
 
+        this.setupPresentationExitButton();
+
         // Safari-specific fix for toolbar visibility
         this.setupSafariToolbarFix();
 
@@ -1438,6 +1440,12 @@ class CitranaApp {
                 return;
             }
 
+            if (e.key === 'Escape' && this.presentationView && !e.defaultPrevented && !this.getActiveModal()) {
+                e.preventDefault();
+                this.togglePresentationView();
+                return;
+            }
+
             if (e.key === 'Tab' && this.trapModalFocus(e)) {
                 return;
             }
@@ -1988,8 +1996,53 @@ class CitranaApp {
                 this.drawingTools.dismissPlanetEditing();
             }
         }
+        this.syncPresentationExitButton();
         CitranaCanvasHints?.update?.();
         citranaDebug('Presentation view:', this.presentationView);
+    }
+
+    /**
+     * Touch devices have no keyboard, and Presentation View hides the Canvas Items button,
+     * so they get an on-screen way out.
+     */
+    setupPresentationExitButton() {
+        const exitBtn = document.getElementById('presentation-exit-btn');
+        if (!exitBtn) return;
+
+        exitBtn.addEventListener('click', () => {
+            if (this.presentationView) {
+                this.togglePresentationView();
+            }
+        });
+
+        // Capture phase — runs even when canvas handlers stop the event
+        document.addEventListener('touchstart', () => {
+            if (this.presentationView) {
+                this.revealPresentationExitButton();
+            }
+        }, { capture: true, passive: true });
+    }
+
+    syncPresentationExitButton() {
+        const exitBtn = document.getElementById('presentation-exit-btn');
+        if (!exitBtn) return;
+
+        clearTimeout(this._presentationExitTimer);
+        exitBtn.classList.remove('is-visible');
+        exitBtn.hidden = !(this.presentationView && this.isTouchDevice());
+        if (!exitBtn.hidden) {
+            this.revealPresentationExitButton();
+        }
+    }
+
+    /** Show the exit button, then fade it after 3 seconds without a touch. */
+    revealPresentationExitButton() {
+        const exitBtn = document.getElementById('presentation-exit-btn');
+        if (!exitBtn) return;
+
+        clearTimeout(this._presentationExitTimer);
+        exitBtn.classList.add('is-visible');
+        this._presentationExitTimer = setTimeout(() => exitBtn.classList.remove('is-visible'), 3000);
     }
 
     handleResize() {

@@ -56,6 +56,7 @@
       <link rel="manifest" href="/assets/favicon/manifest.json">
       <meta name="msapplication-TileColor" content="#ffffff">
       <meta name="msapplication-TileImage" content="/assets/favicon/ms-icon-144x144.png">
+      <meta name="msapplication-config" content="/assets/favicon/browserconfig.xml">
       <!-- Scripts -->
       <!-- Vendor scripts (pinned; self-hosted — Konva 9.3.20, Lucide 0.576.0) -->
       <script src="assets/vendor/konva.min.js"></script>
@@ -83,7 +84,7 @@
          height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- End Google Tag Manager (noscript) -->
       <div class="app-container">
-         <!-- Help Button (Desktop Only) -->
+         <!-- Help Button -->
          <button id="help-btn" class="help-btn" type="button" title="Help (?)" aria-label="Help">
          <i data-lucide="help-circle"></i>
          </button>
@@ -91,6 +92,10 @@
          <button id="about-btn" class="about-btn" type="button" title="About Citrana" aria-label="About Citrana">
          <img src="assets/images/Soothsayer-Logo-Black.png" alt="About" class="about-btn-icon about-btn-icon-black" fetchpriority="high">
          <img src="assets/images/Soothsayer-Logo-White.png" alt="About" class="about-btn-icon about-btn-icon-white" fetchpriority="high">
+         </button>
+         <!-- Exit Presentation View (touch devices; hidden until Presentation View is on) -->
+         <button id="presentation-exit-btn" class="presentation-exit-btn" type="button" title="Exit Presentation View" aria-label="Exit Presentation View" hidden>
+         <i data-lucide="x"></i>
          </button>
          <!-- Floating Top Toolbar -->
          <div class="floating-top-toolbar">
@@ -414,7 +419,7 @@
                   <p>Right-click and long-press menus work in Select and Hand when the Context Menu is enabled. They are suppressed while annotation tools are active so drawing is not interrupted.</p>
 
                   <h4 class="help-subsection-title">Presentation View</h4>
-                  <p>Hide the toolbar, zoom bar, Graha library, Help, and About for a clean on-screen chart. Turn it on from the chart context menu or under <strong>Canvas Items</strong> in the <strong>Chart</strong> section. Choose <strong>Exit Presentation View</strong> to restore the interface. To hide only the Graha Library, use the <strong>Graha Library</strong> toggle under <strong>Canvas Items</strong> in the <strong>Canvas</strong> section instead.</p>
+                  <p>Hide the toolbar, zoom bar, Graha library, Help, and About for a clean on-screen chart. Turn it on from the chart context menu or under <strong>Canvas Items</strong> in the <strong>Chart</strong> section. To restore the interface, press <strong>Escape</strong> or choose <strong>Exit Presentation View</strong>; on touch devices, tap the screen and use the <strong>X</strong> button in the top-right corner. To hide only the Graha Library, use the <strong>Graha Library</strong> toggle under <strong>Canvas Items</strong> in the <strong>Canvas</strong> section instead.</p>
 
                   <h4 class="help-subsection-title">Zoom and Pan</h4>
                   <ul class="help-sublist">

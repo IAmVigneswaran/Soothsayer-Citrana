@@ -7,6 +7,7 @@ All notable user-facing changes to Citrana are documented here.
 ## Unreleased
 
 - **Move arrows and lines** — drag them by their body with the Select tool, like pen strokes, text, and headings; the end handles still adjust each end
+- **Leave Presentation View on touch devices** — tap the screen to show an exit button in the top-right corner; on desktop, press **Escape**
 - **Bold, italic, and Normal font** buttons work again for text and headings
 - **Graha colours** you choose are kept after undo, redo, and opening a session
 - **North Indian charts** — a Graha dragged to another Bhava stays there after undo, redo, opening a session, or changing Lagna

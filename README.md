@@ -215,7 +215,7 @@ Right-click and long-press menus work in Select and Hand when the Context Menu i
 
 ### Presentation View
 
-Hide the toolbar, zoom bar, Graha library, Help, and About for a clean on-screen chart. Turn it on from the chart context menu or under **Canvas Items** in the **Chart** section. Choose **Exit Presentation View** to restore the interface. To hide only the Graha Library, use the **Graha Library** toggle under **Canvas Items** in the **Canvas** section instead.
+Hide the toolbar, zoom bar, Graha library, Help, and About for a clean on-screen chart. Turn it on from the chart context menu or under **Canvas Items** in the **Chart** section. To restore the interface, press **Escape** or choose **Exit Presentation View**; on touch devices, tap the screen and use the **X** button in the top-right corner. To hide only the Graha Library, use the **Graha Library** toggle under **Canvas Items** in the **Canvas** section instead.
 
 ### Zoom and Pan
 

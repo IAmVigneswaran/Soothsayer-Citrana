@@ -137,6 +137,40 @@ body.presentation-view .about-btn {
   display: none !important;
 }
 
+/* Exit button for touch devices — fades out while idle, any tap brings it back */
+.presentation-exit-btn {
+  position: fixed;
+  top: calc(var(--ui-inset-sm) + var(--sat));
+  right: calc(var(--ui-inset-sm) + var(--sar));
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #000000;
+  border-radius: 8px;
+  background: white;
+  color: #000000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  z-index: 1001;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.presentation-exit-btn[hidden] {
+  display: none;
+}
+
+.presentation-exit-btn.is-visible,
+.presentation-exit-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* Floating Top Toolbar */
 .floating-top-toolbar {
   position: absolute;
