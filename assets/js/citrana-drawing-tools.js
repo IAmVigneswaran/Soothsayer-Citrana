@@ -293,11 +293,12 @@ class DrawingTools {
         const name = shape?.name?.() || '';
         return name === 'drawing-text' ||
             name === 'drawing-heading' ||
-            name.includes('drawing-pen');
+            name.includes('drawing-pen') ||
+            this.supportsControlPoints(shape);
     }
 
     getAnnotationSelectionExtraPadding(shape) {
-        return shape?.name?.()?.includes('drawing-pen') ? 8 : 0;
+        return shape?.name?.()?.includes('drawing-pen') || this.supportsControlPoints(shape) ? 8 : 0;
     }
 
     syncAnnotationSelectionPill() {
@@ -312,6 +313,8 @@ class DrawingTools {
         }
 
         CitranaSelection?.sync?.(shape, this.getAnnotationSelectionExtraPadding(shape));
+        // That brings the shape to the front; its end handles belong above it
+        this.raiseControlPointsAbovePickRects();
     }
 
     attachAnnotationSelectionPill(shape) {
@@ -345,6 +348,7 @@ class DrawingTools {
         }
 
         CitranaSelection.attach(shape, parent, this.getAnnotationSelectionExtraPadding(shape));
+        this.raiseControlPointsAbovePickRects();
     }
 
     detachAnnotationSelectionPill(shape) {
@@ -361,11 +365,7 @@ class DrawingTools {
         shape._annotationPillSyncBound = true;
         shape.on('dragmove', () => {
             if (this.selectedShape === shape) {
-                if (CitranaPen.isTaperedPen(shape)) {
-                    this.syncPenSelectionPill(shape);
-                } else {
-                    CitranaSelection?.sync?.(shape, this.getAnnotationSelectionExtraPadding(shape));
-                }
+                this.syncAnnotationSelectionPill();
             }
         });
     }

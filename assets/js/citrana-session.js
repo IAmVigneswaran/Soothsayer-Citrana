@@ -99,6 +99,7 @@ const CitranaSession = (() => {
             || !isBoolean(options.southHideIndicators)
             || !isBoolean(options.saveChartOnly)
             || !isOptional(options.showAspectLines, isBoolean)
+            || !isOptional(options.animateAspectLines, isBoolean)
             || !Object.keys(CitranaAspects.CHOICES).every((key) => isOptional(options[key], Array.isArray))) {
             throw new Error('Session file contains invalid options.');
         }
@@ -154,6 +155,7 @@ const CitranaSession = (() => {
                 saveChartOnly: data.options.saveChartOnly,
                 // Missing in sessions saved before Aspect Lines existed
                 showAspectLines: data.options.showAspectLines ?? null,
+                animateAspectLines: data.options.animateAspectLines ?? null,
                 ...mapAspectChoices((key) => data.options[key] ?? null),
                 zoomStep: CitranaZoom.resolveZoomStep(data.options.zoomStep)
             }
@@ -182,6 +184,7 @@ const CitranaSession = (() => {
                 southHideIndicators: !!app.options?.southHideIndicators,
                 saveChartOnly: !!app.options?.saveChartOnly,
                 showAspectLines: !!app.options?.showAspectLines,
+                animateAspectLines: app.options?.animateAspectLines !== false,
                 ...mapAspectChoices((key) => CitranaAspects.resolveChoice(key, app.options?.[key])),
                 zoomStep: CitranaZoom.resolveZoomStep(app.options?.zoomStep)
             }
@@ -206,6 +209,9 @@ const CitranaSession = (() => {
         }
         if (typeof app.setShowAspectLines === 'function' && isBoolean(options.showAspectLines)) {
             app.setShowAspectLines(options.showAspectLines);
+        }
+        if (typeof app.setAnimateAspectLines === 'function' && isBoolean(options.animateAspectLines)) {
+            app.setAnimateAspectLines(options.animateAspectLines);
         }
         Object.keys(CitranaAspects.CHOICES).forEach((key) => {
             if (typeof app.setAspectChoice === 'function' && Array.isArray(options[key])) {

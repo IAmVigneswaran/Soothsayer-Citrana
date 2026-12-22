@@ -13,9 +13,13 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 ### Aspect Lines
 
 - **Show Aspect Lines** — turn it on in **Options**, then select a Graha to see dotted arrows to every Bhava it aspects. Off by default
+- **Clear arrows** — each arrow starts right beside its Graha and points deep into the aspected Bhava, stopping before any names and keeping clear of the numbers
+- **Smart paths** — all the lines are planned together: they go around names and numbers and cross each other as little as possible. The same chart always gives the same lines, on every device
+- **Gliding lines** — move a Graha and its lines glide to their new places
+- **Flowing dots** — the dots move gently from the Graha towards the Bhavas it aspects. Turn off **Animate Aspect Lines** in **Options** for lines that neither flow nor glide; they are also still when your device is set to reduce motion
 - **Shared Bhavas** — when several Grahas aspect the same Bhava, it is divided into equal bands of their colours, each under its own arrow
 - **Live while you drag** — the lines follow the Graha from Bhava to Bhava, and stay up after you drop it
-- **Every chart and language** — works in North and South Indian charts, for the English, Tamil, and Hindi Grahas
+- **Navagrahas and Maandi** — only these have aspect lines, in English, Tamil, or Hindi, in both North and South Indian charts. All other Grahas in the **Graha Library** do not
 - **Full Moon** — while the Sun is in the 7th from the Moon, the Moon aspects the 6th, 7th, and 8th
 - **Your tradition** — choose the aspects you follow for **Rahu and Ketu** (3rd, 5th, 7th, 9th, 11th, 12th) and for **Maandi** (2nd, 7th, 12th)
 - **Several Grahas at once** — pin a Graha to keep its lines up: **Shift-click** it, or choose **Pin Aspect Lines** from its menu or **Canvas Items**, where you can also pin or unpin all of them
@@ -24,6 +28,7 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 ### Annotations
 
 - **Move arrows and lines** — drag them by their body with the Select tool, like pen strokes, text, and headings; the end handles still adjust each end
+- **Same selection outline for every tool** — a selected arrow or line now has the dashed outline that Grahas, pen strokes, text, and headings have
 
 ### Presentation View
 
@@ -47,6 +52,7 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 - Undo works after adding text or a heading, however long you press
 - A heading emptied by mistake can still be seen and edited
 - The end handles of arrows and lines no longer stay highlighted after dragging
+- Selection outlines and end handles no longer appear in exported PNGs
 
 **Sessions**
 

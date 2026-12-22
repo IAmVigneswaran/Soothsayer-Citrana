@@ -29,6 +29,7 @@ class CitranaApp {
             southHideIndicators: localStorage.getItem('citrana_south_hide_indicators') === '1',
             saveChartOnly: localStorage.getItem('citrana_save_chart_only') === '1',
             showAspectLines: localStorage.getItem('citrana_show_aspect_lines') === '1',
+            animateAspectLines: localStorage.getItem('citrana_animate_aspect_lines') !== '0',
             ...CitranaAspects.readChoices(),
             zoomStep: CitranaZoom.resolveZoomStep(localStorage.getItem('citrana_zoom_step'))
         };
@@ -356,6 +357,9 @@ class CitranaApp {
                 this.setShowAspectLines(e.target.checked);
             });
         }
+        document.getElementById('animate-aspect-lines-toggle')?.addEventListener('change', (e) => {
+            this.setAnimateAspectLines(e.target.checked);
+        });
         document.querySelectorAll('[data-aspect-choice]').forEach((row) => {
             row.addEventListener('change', () => {
                 const checked = [...row.querySelectorAll('input:checked')];
@@ -1115,7 +1119,17 @@ class CitranaApp {
                     exportConfig.height = Math.ceil(crop.height);
                 }
 
-                const dataURL = this.stage.toDataURL(exportConfig);
+                CitranaAspects.restForExport();
+                // A picture shows the work, not what happens to be selected
+                const selectionMarks = this.layer.find((node) => node.visible()
+                    && [CitranaSelection.PILL_NAME, 'control-point-start', 'control-point-end'].includes(node.name()));
+                let dataURL;
+                try {
+                    selectionMarks.forEach((node) => node.hide());
+                    dataURL = this.stage.toDataURL(exportConfig);
+                } finally {
+                    selectionMarks.forEach((node) => node.show());
+                }
 
                 if (bgRect) {
                     bgRect.destroy();
@@ -2143,6 +2157,22 @@ class CitranaApp {
     }
 
     /**
+     * Let the dots flow towards the aspected Bhavas (on by default, saved in localStorage).
+     * They stay still when the device asks for reduced motion.
+     * @param {boolean} animate
+     */
+    setAnimateAspectLines(animate) {
+        this.options.animateAspectLines = animate;
+        if (animate) {
+            localStorage.removeItem('citrana_animate_aspect_lines');
+        } else {
+            localStorage.setItem('citrana_animate_aspect_lines', '0');
+        }
+        this.syncAspectOptionsUI();
+        CitranaAspects.sync();
+    }
+
+    /**
      * Choose the aspects of Rahu and Ketu, or of Maandi (saved in localStorage).
      * @param {string} option - key in CitranaAspects.CHOICES, e.g. 'rahuKetuAspects'
      * @param {number[]} aspects - an empty list shows no lines
@@ -2158,6 +2188,11 @@ class CitranaApp {
         const toggle = document.getElementById('show-aspect-lines-toggle');
         if (toggle) {
             toggle.checked = this.options.showAspectLines;
+        }
+        const animateToggle = document.getElementById('animate-aspect-lines-toggle');
+        if (animateToggle) {
+            animateToggle.checked = this.options.animateAspectLines;
+            animateToggle.disabled = !this.options.showAspectLines;
         }
         document.querySelectorAll('[data-aspect-choice]').forEach((row) => {
             // The choices only matter while the lines are on

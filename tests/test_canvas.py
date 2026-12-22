@@ -250,3 +250,38 @@ def test_chart_only_picture_is_cropped_to_the_chart(app, export, kind):
     before = view(app)
     app.download("#export-btn")
     assert view(app) == pytest.approx(before)
+
+
+@pytest.mark.parametrize("chart_only", [False, True])
+def test_selection_is_never_in_the_picture(app, chart_only):
+    """The same PNG whether nothing, a Graha, or any drawing is selected, and it stays selected."""
+    app.create_chart("south")
+    app.place("Su", 7)
+    app.draw("arrow", *app.canvas_spot())
+    app.draw("pen", *app.canvas_spot(down=60))
+    app.use("select")
+    app.js("(on) => app.setSaveChartOnly(on)", chart_only)
+
+    def picture():
+        app.settle()
+        with open(app.download("#export-btn").path(), "rb") as file:
+            data = file.read()
+        app.page.wait_for_function("!app.isExporting")
+        return data
+
+    marks = "app.layer.find((n) => n.name() === 'selection-pill' && n.visible()).length"
+    app.js("app.drawingTools.clearSelection()")
+    # Selecting brings a drawing to the front, so both are put in the same order first
+    app.js("app.getDrawingShapes().forEach((shape) => app.drawingTools.selectShape(shape))")
+    app.js("app.drawingTools.clearSelection()")
+    assert app.js(marks) == 0
+    plain = picture()
+    app.js("app.drawingTools.selectShape(app.getDrawingShapes().at(-1))")
+    assert app.js(marks) == 1
+    assert picture() == plain
+    assert app.js(marks) == 1
+    app.js("app.drawingTools.clearSelection()")
+    app.click(*app.graha_point("Su"))
+    assert app.js(marks) == 1
+    assert picture() == plain
+    assert app.js(marks) == 1

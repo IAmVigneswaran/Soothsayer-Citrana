@@ -247,6 +247,12 @@
                   </span>
                   <input type="checkbox" id="show-aspect-lines-toggle" class="options-toggle-input">
                </label>
+               <label class="options-toggle-row" for="animate-aspect-lines-toggle">
+                  <span class="options-toggle-text">
+                     <span class="options-toggle-label">Animate Aspect Lines</span>
+                  </span>
+                  <input type="checkbox" id="animate-aspect-lines-toggle" class="options-toggle-input">
+               </label>
                <fieldset class="options-choices-row" id="rahu-ketu-aspects" data-aspect-choice="rahuKetuAspects">
                   <legend class="options-toggle-text">
                      <span class="options-toggle-label">Rahu and Ketu Aspects</span>
@@ -409,6 +415,8 @@
                   <ul class="help-sublist">
                      <li><strong>Zoom Step</strong> — <strong>Fine (1%)</strong> is the default; <strong>Small (~10%)</strong>, <strong>Medium (~20%)</strong>, and <strong>Large (~25%)</strong> are also available. Applies to zoom buttons, keyboard <strong>+</strong>/<strong>−</strong>, and the scroll wheel when zoom is unlocked.</li>
                      <li><strong>Show Aspect Lines</strong> — select a Graha to see the Bhavas it aspects. Off by default.</li>
+                     <li><strong>Animate Aspect Lines</strong> — the dots flow towards the aspected Bhavas, and lines glide when a Graha moves. On by default.</li>
+                     <li><strong>Which Grahas</strong> — only the Navagrahas and Maandi have aspect lines, in English, Tamil, or Hindi. All other Grahas in the Graha Library do not.</li>
                      <li><strong>Several Grahas at once</strong> — pin a Graha to keep its lines up: <strong>Shift-click</strong> it, choose <strong>Pin Aspect Lines</strong> from its menu, or use the pin buttons under <strong>Canvas Items</strong>, which can also pin or unpin all of them. A Bhava aspected by several Grahas is divided into equal bands of their colours. Pins are saved in <strong>Save Session</strong>.</li>
                      <li><strong>Rahu and Ketu Aspects</strong> — choose any of the 3rd, 5th, 7th, 9th, 11th, and 12th. The 3rd and 11th are the default.</li>
                      <li><strong>Maandi Aspects</strong> — choose any of the 2nd, 7th, and 12th. None are chosen by default.</li>
@@ -618,6 +626,7 @@
       <script src="assets/js/citrana-rashis.js"></script>
       <script src="assets/js/citrana-selection.js"></script>
       <script src="assets/js/citrana-annotation-fonts.js"></script>
+      <script src="assets/js/citrana-aspect-paths.js"></script>
       <script src="assets/js/citrana-aspects.js"></script>
       <script src="assets/js/citrana-chart-templates-south.js"></script>
       <script src="assets/js/citrana-chart-templates-north.js"></script>

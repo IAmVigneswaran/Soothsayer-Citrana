@@ -1795,8 +1795,13 @@ body.presentation-view .about-btn {
   cursor: inherit;
 }
 
-.options-choices-row:disabled {
+.options-choices-row:disabled,
+.options-toggle-row:has(.options-toggle-input:disabled) {
   opacity: 0.4;
+}
+
+.options-toggle-row:has(.options-toggle-input:disabled) {
+  cursor: not-allowed;
 }
 
 .options-choices-row:disabled .options-choice {

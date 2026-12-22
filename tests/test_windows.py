@@ -31,10 +31,16 @@ def test_file_names(app, button, ending, typed, saved):
     app.create_chart("south")
     open_save_dialog(app, button)
     app.page.locator(NAME).fill(typed)
+    # The name Citrana asks for, before the browser makes its own changes
+    app.js("""() => {
+        const click = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function () { window.askedName = this.download; click.call(this); };
+    }""")
     with app.page.expect_download() as download:
         app.page.locator(NAME).press("Enter")
-    name = download.value.suggested_filename
-    assert name == saved + ending
+    assert app.js("window.askedName") == saved + ending
+    # Safari's engine on Linux, used by GitHub, saves spaces as underscores
+    assert download.value.suggested_filename.replace("_", " ") == saved + ending
     app.page.wait_for_function("!app.isExporting && !app.isSessionBusy")
 
 

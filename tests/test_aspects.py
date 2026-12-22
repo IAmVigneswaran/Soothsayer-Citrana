@@ -32,7 +32,8 @@ def shown(app):
 
 @pytest.fixture
 def lines(app):
-    app.js("app.setShowAspectLines(true)")
+    """Still lines, which are in their place at once. test_flow.py covers the moving ones."""
+    app.js("app.setAnimateAspectLines(false); app.setShowAspectLines(true);")
     return app
 
 

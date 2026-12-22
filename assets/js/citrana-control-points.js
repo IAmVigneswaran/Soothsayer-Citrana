@@ -238,6 +238,7 @@ const CitranaControlPoints = (() => {
                         this.updateBoundingBox(this.selectedShape.boundingBox, this.selectedShape);
                     }
 
+                    this.syncAnnotationSelectionPill();
                     this.layer.batchDraw();
                 }
             });
@@ -290,6 +291,7 @@ const CitranaControlPoints = (() => {
                         this.updateBoundingBox(this.selectedShape.boundingBox, this.selectedShape);
                     }
 
+                    this.syncAnnotationSelectionPill();
                     this.layer.batchDraw();
                 }
             });

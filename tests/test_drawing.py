@@ -122,3 +122,78 @@ def test_reset_annotations_keeps_grahas(app, start_end):
     app.confirm()
     assert app.drawings() == []
     assert list(app.grahas()) == ["Su"]
+
+
+OUTLINE = """() => {
+    const outlines = app.layer.find((n) => n.name() === 'selection-pill');
+    if (outlines.length !== 1) return outlines.length;
+    const [outline] = outlines;
+    const shape = app.drawingTools.selectedShape;
+    const round = (r) => [r.x, r.y, r.width, r.height].map((n) => Math.round(n * 10) / 10);
+    const box = CitranaPen.isTaperedPen(shape)
+        ? app.drawingTools.getTaperedPenBoundsInLayer(shape) : shape.getClientRect({ relativeTo: app.layer });
+    return { outline: round(outline.getAttrs()), box: round(box), listening: outline.listening() };
+}"""
+
+
+def assert_outlined(app):
+    """One outline, evenly around the selected drawing."""
+    seen = app.js(OUTLINE)
+    assert isinstance(seen, dict), f"{seen} outlines"
+    (x, y, width, height), (bx, by, bwidth, bheight) = seen["outline"], seen["box"]
+    gap = bx - x
+    assert 3 < gap < 20
+    assert (by - y, x + width - bx - bwidth, y + height - by - bheight) == pytest.approx((gap, gap, gap), abs=0.3)
+    assert seen["listening"] is False
+
+
+@pytest.mark.parametrize("tool", ["arrow", "line", "pen"])
+def test_same_outline_for_every_drawing(app, tool):
+    """Shown while selected, follows every move, and goes when the selection does."""
+    app.draw(tool, *app.canvas_spot())
+    app.use("select")
+    x, y = app.middle(tool)
+    app.click(x, y)
+    assert_outlined(app)
+    app.page.mouse.move(x, y)
+    app.page.mouse.down()
+    for step in (15, 30, 45):
+        app.page.mouse.move(x + step, y + step)
+        app.settle()
+        assert_outlined(app)
+    app.page.mouse.up()
+    app.settle()
+    assert_outlined(app)
+    app.undo()
+    assert app.js(OUTLINE) == 0
+    app.redo()
+    app.click(*app.middle(tool))
+    assert_outlined(app)
+    app.page.keyboard.press("Delete")
+    app.settle()
+    assert app.js(OUTLINE) == 0
+
+
+@pytest.mark.desktop
+@pytest.mark.parametrize("tool", ["arrow", "line"])
+@pytest.mark.parametrize("handle", ["startPoint", "endPoint"])
+def test_outline_follows_the_handles(app, tool, handle):
+    app.draw(tool, *app.canvas_spot())
+    app.use("select")
+    app.click(*app.middle(tool))
+    where = "(end) => { const p = app.drawingTools.controlPoints[end].absolutePosition(); return [p.x, p.y]; }"
+    x, y = app.js(where, handle)
+    app.page.mouse.move(x, y)
+    app.page.mouse.down()
+    for step in (20, 40):
+        app.page.mouse.move(x - step, y + step)
+        app.settle()
+        assert_outlined(app)
+    app.page.mouse.up()
+    app.settle()
+    assert app.js(where, handle) == pytest.approx([x - 40, y + 40], abs=1)
+    # The handles stay in front, so they can be used again
+    assert app.js("""(end) => {
+        const p = app.drawingTools.controlPoints[end].absolutePosition();
+        return app.stage.getIntersection(p) === app.drawingTools.controlPoints[end];
+    }""", handle)
