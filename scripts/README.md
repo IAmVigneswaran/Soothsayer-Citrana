@@ -56,6 +56,7 @@ The tests use [Playwright](https://playwright.dev/python/) and live in `tests/`.
 | `test_lagna.py` | All 12 Lagna positions, and the layout of both charts |
 | `test_library.py` | All 60 Grahas, pages, dragging by mouse and touch, hiding and moving the library |
 | `test_drawing.py` | Drawing, moving, styling, and deleting Annotations |
+| `test_editing.py` | Edit bars, Canvas Items buttons, double-click and double-tap |
 | `test_canvas.py` | Panning, zooming, colours, text, and the contents of exported pictures |
 | `test_menus.py` | Every context menu action, and long-press |
 | `test_options.py` | Options, and settings being remembered |

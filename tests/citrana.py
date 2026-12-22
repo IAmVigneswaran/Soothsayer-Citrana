@@ -149,6 +149,12 @@ class Citrana:
         self.touch("touchend", *end, selector)
         self.settle()
 
+    def tap(self, x, y, times=1):
+        for _ in range(times):
+            self.touch("touchstart", x, y)
+            self.touch("touchend", x, y)
+        self.settle()
+
     def swipe(self, start, end):
         """Drag with whichever input this device has."""
         if self.js("'ontouchstart' in window"):

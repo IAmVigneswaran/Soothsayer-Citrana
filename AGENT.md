@@ -55,7 +55,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [Citrana Selection](#citrana-selection-citrana-selectionjs---99-lines)
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---273-lines)
-   - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1460-lines)
+   - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1461-lines)
    - [Context Menu](#context-menu-citrana-context-menujs---747-lines)
    - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---861-lines)
    - [Citrana Session](#citrana-session-citrana-sessionjs---314-lines)
@@ -266,7 +266,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-control-points.js` | ~404 | Draggable start/end handles for arrows and lines |
 | `assets/js/citrana-debug.js` | ~13 | Contributor debug logging (on by default) |
 | `assets/js/citrana-device.js` | ~39 | Touch, mobile UA, and viewport helpers |
-| `assets/js/citrana-drawing-tools.js` | ~1460 | Shared drawing core — tool dispatch, selection, pick rects, body drag, restore |
+| `assets/js/citrana-drawing-tools.js` | ~1461 | Shared drawing core — tool dispatch, selection, pick rects, body drag, restore |
 | `assets/js/citrana-edit-ui.js` | ~1037 | Edit interface controls |
 | `assets/js/citrana-graha-editor.js` | ~332 | Graha edit bar (label, colour, retrograde, delete) |
 | `assets/js/citrana-heading.js` | ~209 | Heading tool and its inline editor |
@@ -659,7 +659,7 @@ Key Methods:
 - `findHouseAtPosition()`: Delegates to `ChartCoordinator.findHouseAtClientPoint()` (viewport coords for touch / drop fallback)
 - `getPlanetInfo()`: Retrieve Graha data from paged structure
 
-### Drawing Tools (citrana-drawing-tools.js - ~1460 lines)
+### Drawing Tools (citrana-drawing-tools.js - ~1461 lines)
 Shared core of the drawing system. Each tool lives in its own module, which exports a `toolMethods` object; `Object.assign(DrawingTools.prototype, …)` at the bottom of this file mixes them in, so every method below is still called on `app.drawingTools`.
 
 | Module | Methods it contributes |

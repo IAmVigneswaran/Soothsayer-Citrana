@@ -11,7 +11,7 @@ All notable user-facing changes to Citrana are documented here.
 - **Bold, italic, and Normal font** buttons work again for text and headings
 - **Graha colours** you choose are kept after undo, redo, and opening a session
 - **North Indian charts** — a Graha dragged to another Bhava stays there after undo, redo, opening a session, or changing Lagna
-- **Pen strokes** can be selected and deleted straight after drawing
+- **Pen strokes** can be selected, deleted, and double-tapped to edit straight after drawing
 - **Right-clicking** where a Graha used to be opens the correct menu, and menus no longer open partly off-screen
 - **Browser shortcuts** such as Ctrl/Cmd+P and Ctrl/Cmd+A no longer switch tools
 - **Session files** are checked more strictly before opening, with a clear message when a file is damaged

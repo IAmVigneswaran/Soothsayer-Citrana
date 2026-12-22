@@ -1299,9 +1299,10 @@ class DrawingTools {
         }
 
         boundingBox.on('tap', (evt) => {
-            // Delegate tap events to the shape
-            if (shape._tapHandler && !boundingBox._wasDragged) {
-                shape._tapHandler(evt);
+            // Delegate tap events to the current shape (finishing a pen stroke replaces it)
+            const tapHandler = boundingBox.actualShape?._tapHandler;
+            if (tapHandler && !boundingBox._wasDragged) {
+                tapHandler(evt);
             }
         });
 
