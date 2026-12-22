@@ -605,6 +605,7 @@ class SouthIndianChartTemplate {
             // Drag-and-drop between bhavas (label only; hit rect is for selection)
             const dragStartHandler = (e) => {
                 citranaDebug(`Drag start for Graha ${planetObj.abbr} from Bhava ${houseNumber}`);
+                CitranaAspects.previewDrag(planetObj, houseNumber);
 
                 planetText.opacity(0.5);
                 if (this.selectedPlanet?.planetText === planetText) {
@@ -616,7 +617,12 @@ class SouthIndianChartTemplate {
                 citranaDebug(`[DRAGSTART] Graha ${planetObj.abbr} (id=${planetObj.id}) from Bhava ${houseNumber}`);
             };
 
-            const dragMoveHandler = () => {
+            const dragMoveHandler = (e) => {
+                CitranaAspects.previewDrag(planetObj, window.app?.chartTemplates?.resolveDropHouse({
+                    event: e,
+                    chartLocalX: planetText.x(),
+                    chartLocalY: planetText.y()
+                }) ?? houseNumber);
                 if (this.selectedPlanet?.planetText === planetText) {
                     CitranaSelection?.sync?.(planetText);
                     hitRect.moveToTop();
@@ -646,6 +652,7 @@ class SouthIndianChartTemplate {
                     this.updatePlanetsInHouse(houseNumber);
                     citranaDebug(`[SNAPBACK] Planet ${planetObj.abbr} (id=${planetObj.id}) - Target Bhava: ${targetHouse}, Original Bhava: ${houseNumber}`);
                 }
+                CitranaAspects.finishDrag(this, planetObj, targetHouse ?? houseNumber);
                 this.layer.batchDraw();
             };
 
@@ -678,7 +685,8 @@ class SouthIndianChartTemplate {
             return;
         }
 
-        this.selectedPlanet = null;
+        // Also removes the outline of the text node that was just redrawn
+        this.clearSelectedPlanet({ notify: false });
         this.selectPlanet(planetText, houseNumber, planet.abbr, selectedId);
     }
 

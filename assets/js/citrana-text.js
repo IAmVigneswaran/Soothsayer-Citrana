@@ -42,13 +42,6 @@ const CitranaText = (() => {
 
             // Add double-tap support for mobile Edit UI
             this.addDoubleTapSupport(text, 'text');
-
-            // Auto-switch to select tool after creating text
-            setTimeout(() => {
-                if (window.app) {
-                    window.app.setTool('select');
-                }
-            }, 100);
         },
 
         makeTextEditable(text) {

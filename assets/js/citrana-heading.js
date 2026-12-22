@@ -29,12 +29,6 @@ const CitranaHeading = (() => {
             // Make heading editable on click/double-tap
             this.makeHeadingEditable(heading);
             this.makeShapeSelectable(heading);
-            // Auto-switch to select tool after creating heading
-            setTimeout(() => {
-                if (window.app) {
-                    window.app.setTool('select');
-                }
-            }, 100);
         },
 
         makeHeadingEditable(heading) {

@@ -137,6 +137,31 @@ def test_canvas_items_section_buttons(app):
     }""")
 
 
+@pytest.mark.parametrize("hold", [0, 300], ids=["quick", "slow"])
+@pytest.mark.parametrize("tool", ["text", "heading"])
+def test_adding_text_can_be_undone_however_long_the_press(app, tool, hold):
+    app.create_chart("south")
+    app.use(tool)
+    (x, y), _ = app.canvas_spot()
+    if app.js("'ontouchstart' in window"):
+        app.touch("touchstart", x, y)
+        app.page.wait_for_timeout(hold)
+        app.touch("touchend", x, y)
+    else:
+        app.page.mouse.move(x, y)
+        app.page.mouse.down()
+        app.page.wait_for_timeout(hold)
+        app.page.mouse.up()
+    app.page.wait_for_function("app.currentTool === 'select'")
+    app.settle()
+    assert app.drawings() == [tool]
+    app.undo()
+    assert app.drawings() == []
+    assert app.chart == "south-indian"
+    app.redo()
+    assert app.drawings() == [tool]
+
+
 # --- Double-click and double-tap ---
 
 def add_text(app, tool):

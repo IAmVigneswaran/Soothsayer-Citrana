@@ -103,6 +103,11 @@ def test_select_and_delete_graha(app, kind):
     # Placing another Graha in the same Bhava redraws it — the selection must survive
     app.place("Mo", 1)
     assert app.selected()["type"] == "graha"
+    outlines = "app.layer.find((n) => n.name() === 'selection-pill').length"
+    assert app.js(outlines) == 1
+    app.js("app.clearCanvasSelection()")
+    assert app.js(outlines) == 0
+    app.click(*app.graha_point("Su"))
 
     app.page.keyboard.press("Delete")
     app.settle()

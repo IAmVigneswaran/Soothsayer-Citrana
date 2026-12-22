@@ -92,7 +92,9 @@ const CitranaSession = (() => {
 
         if (!isBoolean(options.northHideIndicators)
             || !isBoolean(options.southHideIndicators)
-            || !isBoolean(options.saveChartOnly)) {
+            || !isBoolean(options.saveChartOnly)
+            || !isOptional(options.showAspectLines, isBoolean)
+            || !isOptional(options.rahuKetuAspects, Array.isArray)) {
             throw new Error('Session file contains invalid options.');
         }
 
@@ -139,6 +141,9 @@ const CitranaSession = (() => {
                 northHideIndicators: data.options.northHideIndicators,
                 southHideIndicators: data.options.southHideIndicators,
                 saveChartOnly: data.options.saveChartOnly,
+                // Missing in sessions saved before Aspect Lines existed
+                showAspectLines: data.options.showAspectLines ?? null,
+                rahuKetuAspects: data.options.rahuKetuAspects ?? null,
                 zoomStep: CitranaZoom.resolveZoomStep(data.options.zoomStep)
             }
         };
@@ -164,6 +169,8 @@ const CitranaSession = (() => {
                 northHideIndicators: !!app.options?.northHideIndicators,
                 southHideIndicators: !!app.options?.southHideIndicators,
                 saveChartOnly: !!app.options?.saveChartOnly,
+                showAspectLines: !!app.options?.showAspectLines,
+                rahuKetuAspects: CitranaAspects.resolveRahuKetu(app.options?.rahuKetuAspects),
                 zoomStep: CitranaZoom.resolveZoomStep(app.options?.zoomStep)
             }
         };
@@ -184,6 +191,12 @@ const CitranaSession = (() => {
         }
         if (typeof app.setSaveChartOnly === 'function') {
             app.setSaveChartOnly(!!options.saveChartOnly);
+        }
+        if (typeof app.setShowAspectLines === 'function' && isBoolean(options.showAspectLines)) {
+            app.setShowAspectLines(options.showAspectLines);
+        }
+        if (typeof app.setRahuKetuAspects === 'function' && Array.isArray(options.rahuKetuAspects)) {
+            app.setRahuKetuAspects(options.rahuKetuAspects);
         }
         if (typeof app.setZoomStep === 'function') {
             app.setZoomStep(CitranaZoom.resolveZoomStep(options.zoomStep));

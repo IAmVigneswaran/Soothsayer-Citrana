@@ -28,6 +28,8 @@ class CitranaApp {
             northHideIndicators: localStorage.getItem('citrana_north_hide_indicators') === '1',
             southHideIndicators: localStorage.getItem('citrana_south_hide_indicators') === '1',
             saveChartOnly: localStorage.getItem('citrana_save_chart_only') === '1',
+            showAspectLines: localStorage.getItem('citrana_show_aspect_lines') === '1',
+            rahuKetuAspects: CitranaAspects.readRahuKetu(localStorage.getItem('citrana_rahu_ketu_aspects')),
             zoomStep: CitranaZoom.resolveZoomStep(localStorage.getItem('citrana_zoom_step'))
         };
         this.init();
@@ -263,6 +265,7 @@ class CitranaApp {
 
     notifyCanvasSelectionChanged() {
         this.itemsMenu?.refreshSelectionHighlight?.();
+        CitranaAspects.sync();
     }
 
     setupEventListeners() {
@@ -345,7 +348,21 @@ class CitranaApp {
         const southHideIndicatorsToggle = document.getElementById('south-hide-indicators-toggle');
         const northHideIndicatorsToggle = document.getElementById('north-hide-indicators-toggle');
         const saveChartOnlyToggle = document.getElementById('save-chart-only-toggle');
+        const showAspectLinesToggle = document.getElementById('show-aspect-lines-toggle');
         const zoomStepSelect = document.getElementById('zoom-step-select');
+
+        if (showAspectLinesToggle) {
+            showAspectLinesToggle.addEventListener('change', (e) => {
+                this.setShowAspectLines(e.target.checked);
+            });
+        }
+        document.querySelectorAll('#rahu-ketu-aspects input').forEach((input) => {
+            input.addEventListener('change', () => {
+                const checked = document.querySelectorAll('#rahu-ketu-aspects input:checked');
+                this.setRahuKetuAspects([...checked].map((box) => Number(box.value)));
+            });
+        });
+        this.syncAspectOptionsUI();
 
         if (northHideIndicatorsToggle) {
             northHideIndicatorsToggle.checked = this.options.northHideIndicators;
@@ -386,6 +403,7 @@ class CitranaApp {
                 if (saveChartOnlyToggle) {
                     saveChartOnlyToggle.checked = this.options.saveChartOnly;
                 }
+                this.syncAspectOptionsUI();
                 if (zoomStepSelect) {
                     zoomStepSelect.value = this.options.zoomStep;
                 }
@@ -2110,6 +2128,47 @@ class CitranaApp {
     }
 
     /**
+     * Show which Bhavas the selected Graha aspects (saved in localStorage).
+     * @param {boolean} show
+     */
+    setShowAspectLines(show) {
+        this.options.showAspectLines = show;
+        if (show) {
+            localStorage.setItem('citrana_show_aspect_lines', '1');
+        } else {
+            localStorage.removeItem('citrana_show_aspect_lines');
+        }
+        this.syncAspectOptionsUI();
+        CitranaAspects.sync();
+    }
+
+    /**
+     * Choose which Bhavas Rahu and Ketu aspect (saved in localStorage).
+     * @param {number[]} aspects - any of 3, 5, 7, 9, 11; an empty list shows no lines
+     */
+    setRahuKetuAspects(aspects) {
+        this.options.rahuKetuAspects = CitranaAspects.resolveRahuKetu(aspects);
+        localStorage.setItem('citrana_rahu_ketu_aspects', this.options.rahuKetuAspects.join(','));
+        this.syncAspectOptionsUI();
+        CitranaAspects.sync();
+    }
+
+    syncAspectOptionsUI() {
+        const toggle = document.getElementById('show-aspect-lines-toggle');
+        const choices = document.getElementById('rahu-ketu-aspects');
+        if (!toggle || !choices) {
+            return;
+        }
+
+        toggle.checked = this.options.showAspectLines;
+        // The choice only matters while the lines are on
+        choices.disabled = !this.options.showAspectLines;
+        choices.querySelectorAll('input').forEach((input) => {
+            input.checked = this.options.rahuKetuAspects.includes(Number(input.value));
+        });
+    }
+
+    /**
      * When enabled, Save exports the chart bounds only (fits chart, ignores zoom/pan, no watermark).
      * @param {boolean} enabled
      */
@@ -2153,6 +2212,7 @@ class CitranaApp {
         if (saveChartOnlyToggle) {
             saveChartOnlyToggle.checked = this.options.saveChartOnly;
         }
+        this.syncAspectOptionsUI();
         if (zoomStepSelect) {
             zoomStepSelect.value = this.options.zoomStep;
         }
@@ -2253,6 +2313,8 @@ class CitranaApp {
     recordHistory(label = 'Edit') {
         this.history?.record(label);
         this.updateHistoryButtons();
+        // Every change to the chart passes through here
+        CitranaAspects.sync();
     }
 
     captureHistoryState() {

@@ -1753,6 +1753,56 @@ body.presentation-view .about-btn {
   padding-top: 0;
 }
 
+.options-choices-row {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  padding: 12px 0;
+  min-width: 0;
+}
+
+/* A bordered fieldset would otherwise draw its line through the legend */
+.options-choices-row legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.options-choices {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.options-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #000000;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.options-choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: #000000;
+  cursor: inherit;
+}
+
+.options-choices-row:disabled {
+  opacity: 0.4;
+}
+
+.options-choices-row:disabled .options-choice {
+  cursor: not-allowed;
+}
+
 .options-select-text {
   display: flex;
   flex-direction: column;

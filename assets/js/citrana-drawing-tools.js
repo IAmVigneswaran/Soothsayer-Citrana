@@ -185,8 +185,9 @@ class DrawingTools {
             window.app.recordHistory(drawLabels[completedTool] || 'Draw');
         }
 
-        // Auto-switch to Select Tool for Arrow and Line tools
-        if (window.app && (completedTool === 'arrow' || completedTool === 'line')) {
+        // Pen and Laser stay active; every other tool hands over to Select. Done here, once the step
+        // is recorded for undo — not on a timer, which a slow press could overtake.
+        if (window.app && ['arrow', 'line', 'text', 'heading'].includes(completedTool)) {
             window.app.setTool('select');
         }
 

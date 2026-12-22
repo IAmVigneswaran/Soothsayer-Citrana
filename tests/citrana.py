@@ -150,9 +150,22 @@ class Citrana:
         self.settle()
 
     def tap(self, x, y, times=1):
-        for _ in range(times):
-            self.touch("touchstart", x, y)
-            self.touch("touchend", x, y)
+        # Sent in one go, so a slow computer cannot turn a double-tap into two single taps
+        self.js("""async ([x, y, times]) => {
+            const target = app.stage.content;
+            const point = { identifier: 1, target, clientX: x, clientY: y, pageX: x, pageY: y };
+            for (let i = 0; i < times; i += 1) {
+                for (const kind of ['touchstart', 'touchend']) {
+                    const active = kind === 'touchend' ? [] : [point];
+                    const event = new Event(kind, { bubbles: true, cancelable: true });
+                    Object.defineProperties(event, {
+                        touches: { value: active }, targetTouches: { value: active }, changedTouches: { value: [point] },
+                    });
+                    target.dispatchEvent(event);
+                }
+                await new Promise((done) => setTimeout(done, 80));
+            }
+        }""", [x, y, times])
         self.settle()
 
     def swipe(self, start, end):

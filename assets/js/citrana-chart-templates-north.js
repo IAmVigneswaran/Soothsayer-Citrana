@@ -524,6 +524,11 @@ class NorthIndianChartTemplate {
                     retrograde: planet.retrograde || false
                 });
             }
+
+            // A selected Graha stays selected in its new Bhava
+            if (this.selectedPlanet?.id === planet.id) {
+                this.selectedPlanet.houseNumber = newHouseNumber;
+            }
         });
 
         // Update visual representation for all Bhavas
@@ -882,6 +887,7 @@ class NorthIndianChartTemplate {
 
             // Drag-and-drop between bhavas
             planetText.on('dragstart', () => {
+                CitranaAspects.previewDrag(planetObj, houseNumber);
                 planetText.opacity(0.5);
                 if (this.selectedPlanet?.planetText === planetText) {
                     CitranaSelection?.sync?.(planetText);
@@ -891,7 +897,12 @@ class NorthIndianChartTemplate {
                 this.layer.batchDraw();
                 citranaDebug(`[DRAGSTART] Graha ${planetObj.abbr} (id=${planetObj.id}) from Bhava ${houseNumber} in Rashi ${planetObj.rashiNumber}`);
             });
-            planetText.on('dragmove', () => {
+            planetText.on('dragmove', (e) => {
+                CitranaAspects.previewDrag(planetObj, window.app?.chartTemplates?.resolveDropHouse({
+                    event: e,
+                    chartLocalX: planetText.x(),
+                    chartLocalY: planetText.y()
+                }) ?? houseNumber);
                 if (this.selectedPlanet?.planetText === planetText) {
                     CitranaSelection?.sync?.(planetText);
                     hitRect.moveToTop();
@@ -924,6 +935,7 @@ class NorthIndianChartTemplate {
                     this.updatePlanetsInHouse(houseNumber);
                     citranaDebug(`[SNAPBACK] Planet ${planetObj.abbr} (id=${planetObj.id})`);
                 }
+                CitranaAspects.finishDrag(this, planetObj, targetHouse ?? houseNumber);
                 this.layer.batchDraw();
             });
             this.chartGroupNorth.add(hitRect);
@@ -952,7 +964,8 @@ class NorthIndianChartTemplate {
             return;
         }
 
-        this.selectedPlanet = null;
+        // Also removes the outline of the text node that was just redrawn
+        this.clearSelectedPlanet({ notify: false });
         this.selectPlanet(planetText, houseNumber, planet.abbr, selectedId);
     }
 

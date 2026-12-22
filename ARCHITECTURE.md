@@ -48,27 +48,28 @@ User-facing copy and docs use **Bhava**, **Graha**, and **Rashi** (with correct 
 | 7 | `assets/js/citrana-rashis.js` | `CitranaRashis` |
 | 8 | `assets/js/citrana-selection.js` | `CitranaSelection` (Selection Pill) |
 | 9 | `assets/js/citrana-annotation-fonts.js` | `CitranaAnnotationFonts` (Normal / Hand-written) |
-| 10 | `assets/js/citrana-chart-templates-south.js` | `SouthIndianChartTemplate` |
-| 11 | `assets/js/citrana-chart-templates-north.js` | `NorthIndianChartTemplate` |
-| 12 | `assets/js/citrana-zoom.js` | `CitranaZoom` (zoom step presets) |
-| 13 | `assets/js/citrana-chart-coordinator.js` | `ChartCoordinator` |
-| 14 | `assets/js/citrana-planet-system.js` | `GrahaSystem` (`PlanetSystem` class) |
-| 15 | `assets/js/citrana-arrow.js` | `CitranaArrow` |
-| 16 | `assets/js/citrana-colorpicker.js` | `CitranaColorPicker` |
-| 17 | `assets/js/citrana-line.js` | `CitranaLine` (Line tool) |
-| 18 | `assets/js/citrana-pen.js` | `CitranaPen` (Pen tool) |
-| 19 | `assets/js/citrana-laser.js` | `CitranaLaser` (Laser tool) |
-| 20 | `assets/js/citrana-text.js` | `CitranaText` (Text tool) |
-| 21 | `assets/js/citrana-heading.js` | `CitranaHeading` (Heading tool) |
-| 22 | `assets/js/citrana-control-points.js` | `CitranaControlPoints` |
-| 23 | `assets/js/citrana-graha-editor.js` | `CitranaGrahaEditor` |
-| 24 | `assets/js/citrana-drawing-tools.js` | `DrawingTools` (mixes in every tool module above) |
-| 25 | `assets/js/citrana-edit-ui.js` | `EditUI` |
-| 26 | `assets/js/citrana-context-menu.js` | `ContextMenu` |
-| 27 | `assets/js/citrana-items-menu.js` | `CitranaItemsMenu` |
-| 28 | `assets/js/citrana-history.js` | `CitranaHistory` |
-| 29 | `assets/js/citrana-session.js` | `CitranaSession` |
-| 30 | `assets/js/citrana-app.js` | `CitranaApp` → `window.app` on `DOMContentLoaded` |
+| 10 | `assets/js/citrana-aspects.js` | `CitranaAspects` (Aspect Lines) |
+| 11 | `assets/js/citrana-chart-templates-south.js` | `SouthIndianChartTemplate` |
+| 12 | `assets/js/citrana-chart-templates-north.js` | `NorthIndianChartTemplate` |
+| 13 | `assets/js/citrana-zoom.js` | `CitranaZoom` (zoom step presets) |
+| 14 | `assets/js/citrana-chart-coordinator.js` | `ChartCoordinator` |
+| 15 | `assets/js/citrana-planet-system.js` | `GrahaSystem` (`PlanetSystem` class) |
+| 16 | `assets/js/citrana-arrow.js` | `CitranaArrow` |
+| 17 | `assets/js/citrana-colorpicker.js` | `CitranaColorPicker` |
+| 18 | `assets/js/citrana-line.js` | `CitranaLine` (Line tool) |
+| 19 | `assets/js/citrana-pen.js` | `CitranaPen` (Pen tool) |
+| 20 | `assets/js/citrana-laser.js` | `CitranaLaser` (Laser tool) |
+| 21 | `assets/js/citrana-text.js` | `CitranaText` (Text tool) |
+| 22 | `assets/js/citrana-heading.js` | `CitranaHeading` (Heading tool) |
+| 23 | `assets/js/citrana-control-points.js` | `CitranaControlPoints` |
+| 24 | `assets/js/citrana-graha-editor.js` | `CitranaGrahaEditor` |
+| 25 | `assets/js/citrana-drawing-tools.js` | `DrawingTools` (mixes in every tool module above) |
+| 26 | `assets/js/citrana-edit-ui.js` | `EditUI` |
+| 27 | `assets/js/citrana-context-menu.js` | `ContextMenu` |
+| 28 | `assets/js/citrana-items-menu.js` | `CitranaItemsMenu` |
+| 29 | `assets/js/citrana-history.js` | `CitranaHistory` |
+| 30 | `assets/js/citrana-session.js` | `CitranaSession` |
+| 31 | `assets/js/citrana-app.js` | `CitranaApp` → `window.app` on `DOMContentLoaded` |
 
 **Script order is dependency order, not alphabetical.** Classic `<script>` tags expose globals; each file must load after its dependencies. `citrana-app.js` is always last. Do not reorder `index.html` scripts A–Z — see [AGENT.md](AGENT.md) — Script load order for the full list and rules when adding modules.
 
@@ -151,34 +152,35 @@ flowchart TB
 
 | Module | Lines | Primary role |
 |--------|-------|----------------|
-| `citrana-app.js` | ~2568 | Application lifecycle, Konva stage, tool routing, keyboard shortcuts (**K** laser; **I** Canvas Items toggle; centralised **Delete**; **Escape** modal dismiss; **Tab** focus trap), zoom lock, **Zoom Step** preference (`setZoomStep()`), export (full viewport or chart-only crop) via `exportChart()` → `showSaveAsDialog()` → `runExportChart(fileName)`, shared progress modal (`showProgressModal`; `isExporting` / `isSessionBusy` guards), modals (`showConfirmationDialog`, `showAlertDialog`, `showOpenSessionDialog`, `showSaveAsDialog`, `_setConfirmationModalLayout`), chart display preferences, history, **Presentation View**, **Save/Open Session** (`saveSession()` → `runSaveSession(fileName)`), **Welcome modal** (`showWelcomeModal`, `clearWelcomeLoadingInterval`, `#welcome-modal-backdrop` + `body.welcome-modal-open`), **Canvas onboarding hints** (`CitranaCanvasHints.init`, `notifyCanvasContentCreated`, `refreshCanvasHints`), **Canvas Items** panel init, toolbar scroll; `clearCanvasSelection()`, `getCanvasSelection()`, `notifyCanvasSelectionChanged()`; `applySaveChartOnlyTransparency()` restores white background when Save Chart Only off; touch `preventDefault` gated via `drawingTools.shouldPreserveTouchDrag()`; `isModalBlockingShortcuts()` blocks shortcuts when modals open |
+| `citrana-app.js` | ~2629 | Application lifecycle, Konva stage, tool routing, keyboard shortcuts (**K** laser; **I** Canvas Items toggle; centralised **Delete**; **Escape** modal dismiss; **Tab** focus trap), zoom lock, **Zoom Step** preference (`setZoomStep()`), export (full viewport or chart-only crop) via `exportChart()` → `showSaveAsDialog()` → `runExportChart(fileName)`, shared progress modal (`showProgressModal`; `isExporting` / `isSessionBusy` guards), modals (`showConfirmationDialog`, `showAlertDialog`, `showOpenSessionDialog`, `showSaveAsDialog`, `_setConfirmationModalLayout`), chart display preferences, history, **Presentation View**, **Save/Open Session** (`saveSession()` → `runSaveSession(fileName)`), **Welcome modal** (`showWelcomeModal`, `clearWelcomeLoadingInterval`, `#welcome-modal-backdrop` + `body.welcome-modal-open`), **Canvas onboarding hints** (`CitranaCanvasHints.init`, `notifyCanvasContentCreated`, `refreshCanvasHints`), **Canvas Items** panel init, toolbar scroll; `clearCanvasSelection()`, `getCanvasSelection()`, `notifyCanvasSelectionChanged()`; `applySaveChartOnlyTransparency()` restores white background when Save Chart Only off; touch `preventDefault` gated via `drawingTools.shouldPreserveTouchDrag()`; `isModalBlockingShortcuts()` blocks shortcuts when modals open |
 | `citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding overlay (`CitranaCanvasHints`) — PNG hints (2084×501 artboard) with `arrowTip` anchor to live UI rects; centred start stack (logo + message); UI hints (library, toolbar, zoom, help) at 50% opacity with staggered fade-in; dismiss on first chart/Graha/annotation (not laser); session-only until reload; hidden in Presentation View; welcome layering via `#welcome-modal-backdrop` (8999) / hints (9000) / `#welcome-modal` (9100); chrome dimmed by `body.welcome-modal-open` |
 | `citrana-zoom.js` | ~58 | Zoom step presets — `CitranaZoom.computeNextScale()`, `resolveZoomStep()`, `VALID_STEPS` (`fine` 1%, `small` ~10%, `medium` ~20%, `large` ~25%); used by app wheel zoom, coordinator zoom buttons, and session import/export |
 | `citrana-annotation-fonts.js` | ~158 | Normal vs Hand-written annotation typography — Arial / Arial Black vs self-hosted Shantell Sans; `setBold` / `setItalic` / `setMode`; legacy Caveat detection; `ensureLoaded()` |
 | `citrana-history.js` | ~94 | Unified undo/redo timeline (`CitranaHistory`) |
 | `citrana-chart-coordinator.js` | ~322 | Unified API over South/North templates; zoom (`zoomIn`/`zoomOut` via `CitranaZoom`; `zoomToFit` routes by `currentChartType`); chart serialisation; pointer-to-bhava hit-test; chart-only export crop bounds |
-| `citrana-chart-templates-south.js` | ~986 | 4×4 grid chart, bhava numbering, Lagna indicator, centre label, indicator visibility, `zoomToFit()` with local bounds (compact viewport fixed **65%**); `skipZoomToFit` on undo restore; `selectPlanet()` / `clearSelectedPlanet()` via `CitranaSelection`; `CitranaRashis` / `CitranaDevice` |
-| `citrana-chart-templates-north.js` | ~1006 | Diamond polygon chart, rashi boxes, Lagna rashi math, indicator visibility (`tinyBoxGroupNorth`), `zoomToFit()` with local bounds (compact viewport fixed **82%**); `skipZoomToFit` on undo restore; `selectPlanet()` / `clearSelectedPlanet()` via `CitranaSelection`; `raiseDrawingsAboveChart()` / `syncNorthChartLayerOrder()`; `CitranaRashis` / `CitranaDevice` |
+| `citrana-chart-templates-south.js` | ~994 | 4×4 grid chart, bhava numbering, Lagna indicator, centre label, indicator visibility, `zoomToFit()` with local bounds (compact viewport fixed **65%**); `skipZoomToFit` on undo restore; `selectPlanet()` / `clearSelectedPlanet()` via `CitranaSelection`; `CitranaRashis` / `CitranaDevice` |
+| `citrana-chart-templates-north.js` | ~1019 | Diamond polygon chart, rashi boxes, Lagna rashi math, indicator visibility (`tinyBoxGroupNorth`), `zoomToFit()` with local bounds (compact viewport fixed **82%**); `skipZoomToFit` on undo restore; `selectPlanet()` / `clearSelectedPlanet()` via `CitranaSelection`; `raiseDrawingsAboveChart()` / `syncNorthChartLayerOrder()`; `CitranaRashis` / `CitranaDevice` |
 | `citrana-planet-system.js` | ~1004 | Graha library UI (5 pages, 60 Grahas — Page 5: Upagrahas and outer Grahas), `fullName` library labels, no-scroll grid layout, header drag reposition, `resetGrahaLibraryPosition()`, `.graha-library-dragging`, visibility toggle (`citrana_graha_library_enabled`, `#graha-library.graha-library-hidden`), dots-bar swipe paging with mobile chevron hints, keyboard **1**–**5** via `goToPage()`, drag-and-drop via coordinator hit-test, `clearSelectedBhavaDropTarget()` |
 | `citrana-arrow.js` | ~224 | Unified filled-arrow geometry (`Konva.Line` polygon); `arrowAnchors`; legacy `Konva.Arrow` migration |
 | `citrana-colorpicker.js` | ~388 | JSColorPicker v1.1.0 theme, swatches, chip toggles, alpha; `applyToKonvaArrow()` / `fromKonvaShape()`; `isPickerPopupTarget()` for touch-outside dismiss |
 | `citrana-device.js` | ~39 | Shared `isTouchDevice()`, `isMobileUA()`, `isCompactViewport()`, `isLaserViewport()` (all viewports), `hasFinePointer()` |
+| `citrana-aspects.js` | ~278 | Graha aspect rules (`RULES`, `GRAHAS`) and Aspect Lines; `sync()` redraws from the current selection, `previewDrag()` / `finishDrag()` follow a drag; never stored |
 | `citrana-rashis.js` | ~49 | Shared `RASHIS` (`icon`: Lucide `zodiac-*`), `NAMES`, `NUMBERS`, `getName()`, `getNumberForHouseIndex()`, `iconHtml()` |
 | `citrana-selection.js` | ~99 | Selection Pill — dashed transparent `Konva.Rect` (`selection-pill`) behind selected Graha labels and text/heading/pen stroke annotations; `attach()` / `sync()` / `detach()`; pen uses bounds from `getTaperedPenBoundsInLayer()`; extra padding on mobile |
 | `citrana-laser.js` | ~273 | Ephemeral laser pointer — Canvas 2D overlay above stage; independent strokes per gesture; ~3s fade; `isAvailable()` → `CitranaDevice.isLaserViewport()`; not serialised or undoable |
 | `citrana-line.js` | ~56 | Line tool (`startLine()`, `updateLine()`) |
 | `citrana-pen.js` | ~645 | Pen tool — sampling, smoothing, tapered `Konva.Shape` (`penTaper` attrs), pen Selection Pill, double-click edit, `repairPenPickRects()` |
-| `citrana-text.js` | ~230 | Text tool and its inline textarea editor |
-| `citrana-heading.js` | ~209 | Heading tool and its inline textarea editor |
+| `citrana-text.js` | ~223 | Text tool and its inline textarea editor |
+| `citrana-heading.js` | ~203 | Heading tool and its inline textarea editor |
 | `citrana-control-points.js` | ~404 | Start/end handles for arrows and lines (hover/drag feedback, per-frame sync, `raiseControlPointsAbovePickRects()`) |
 | `citrana-graha-editor.js` | ~332 | Graha edit bar session (`editPlanetText()`, commit/cancel, retrograde) |
-| `citrana-drawing-tools.js` | ~1461 | Shared drawing core — tool dispatch (`startDrawing` / `draw` / `stopDrawing`), selection, `bounding-box-*` pick rects, body drag for arrow/line/pen (`bindPickRectDrag()`, `beginManualDrag()`), `startInlineContentEdit()`, `restorePersistedDrawings()` / `bindRestoredDrawingInteractions()`; history `recordHistory()` calls (laser excluded); notifies `app.notifyCanvasSelectionChanged()`. Tool modules export `toolMethods`, mixed into `DrawingTools.prototype` at the end of this file |
+| `citrana-drawing-tools.js` | ~1462 | Shared drawing core — tool dispatch (`startDrawing` / `draw` / `stopDrawing`), selection, `bounding-box-*` pick rects, body drag for arrow/line/pen (`bindPickRectDrag()`, `beginManualDrag()`), `startInlineContentEdit()`, `restorePersistedDrawings()` / `bindRestoredDrawingInteractions()`; history `recordHistory()` calls (laser excluded); notifies `app.notifyCanvasSelectionChanged()`. Tool modules export `toolMethods`, mixed into `DrawingTools.prototype` at the end of this file |
 | `citrana-edit-ui.js` | ~1037 | Floating property editor; colour chips via `CitranaColorPicker.createInput()` (session-based undo on close); `getEditTarget()` for stable pen node; Normal / Hand-written font toggles via `CitranaAnnotationFonts`; mobile chevron scroll (`setupEditUIScroll`, `#edit-ui-scroll-*`); touch-outside dismiss excludes picker popup and `.konva-textarea` |
 | `citrana-context-menu.js` | ~747 | Right-click / long-press menus; `resolveDefaultCanvasContextMenuEnabled()` (off on touch-primary until set); `shouldBlockCanvasContextMenu()`; **Presentation View**; North **Set Lagna as …** flyout; `isCanvasContextMenuEnabled()` / `toggleCanvasContextMenu()`; Items row helpers `getContextMenuItemsTitle()` / `getContextMenuItemsMeta()` |
 | `citrana-items-menu.js` | ~861 | **Canvas Items** panel (`#items-menu-btn`, shortcut **I**); pinned header/description + `#items-modal-nav` Section Anchors; scrollable `#items-modal-body` only; mobile Section Anchor edge fades; Chart/**Canvas**/Bhava/Graha/Annotation sections; **Clear Selection**, **Context Menu**, **Graha Library** (On/Off, green/red row tint), **Reset Graha Library Position**; `.items-row-selected` sync; reuses `ContextMenu.handleAction()`; Text/Heading **Edit text** + **Style** |
-| `citrana-session.js` | ~314 | Save/open `.citrana.json` (`format: citrana-session`, `version: 1`); `capture()`, `validate()`, `readFile()` (`.citrana.json` extension only), `normalizeDownloadFileName()`, `download(session, fileName?)`, `applyOptions()` (includes `zoomStep`) |
+| `citrana-session.js` | ~327 | Save/open `.citrana.json` (`format: citrana-session`, `version: 1`); `capture()`, `validate()`, `readFile()` (`.citrana.json` extension only), `normalizeDownloadFileName()`, `download(session, fileName?)`, `applyOptions()` (includes `zoomStep`) |
 | `citrana-debug.js` | ~13 | Opt-out contributor trace logging (`citranaDebug()` used across app, templates, coordinator, menus, drawing tools, Graha system) |
-| `styles.css` | ~3316 | Light theme, floating UI, safe areas, iOS PWA layout, `@font-face` Shantell Sans (`assets/fonts/`), primary `@media (max-width: 768px)` block plus post-base mobile overrides (Help/About, modals), Graha library grid (`.page-dots-chevron`, `#graha-library.graha-library-hidden`, `.graha-library-dragging`), JSColorPicker `--cp-*` theme, `.confirmation-modal--*` / `.confirmation-filename-*`, `.items-*` panel (`.items-section-nav-wrap`, `.items-section-nav-scroll-wrap`, `.items-section-chip`, `.items-row-context-menu-on/off`, `#items-modal` pinned layout, `--items-scrollbar-gutter`), `.toolbar-scroll-*` (toolbar + Edit UI edge fades), `.help-modal-description`, `.help-intro`, `.help-subsection-title`, `.citrana-laser-canvas`, `.citrana-canvas-hints` / `.citrana-canvas-hint--*` (onboarding overlay, fade-in keyframes), `.welcome-modal-backdrop`, `body.welcome-modal-open` (chrome below welcome grey-out), `body.presentation-view` (includes `.floating-text-edit-controls`, `.floating-edit-ui`, `.citrana-canvas-hints`), Help/About `--corner-btn-size` (48px desktop; 50px mobile) |
+| `styles.css` | ~3368 | Light theme, floating UI, safe areas, iOS PWA layout, `@font-face` Shantell Sans (`assets/fonts/`), primary `@media (max-width: 768px)` block plus post-base mobile overrides (Help/About, modals), Graha library grid (`.page-dots-chevron`, `#graha-library.graha-library-hidden`, `.graha-library-dragging`), JSColorPicker `--cp-*` theme, `.confirmation-modal--*` / `.confirmation-filename-*`, `.items-*` panel (`.items-section-nav-wrap`, `.items-section-nav-scroll-wrap`, `.items-section-chip`, `.items-row-context-menu-on/off`, `#items-modal` pinned layout, `--items-scrollbar-gutter`), `.toolbar-scroll-*` (toolbar + Edit UI edge fades), `.help-modal-description`, `.help-intro`, `.help-subsection-title`, `.citrana-laser-canvas`, `.citrana-canvas-hints` / `.citrana-canvas-hint--*` (onboarding overlay, fade-in keyframes), `.welcome-modal-backdrop`, `body.welcome-modal-open` (chrome below welcome grey-out), `body.presentation-view` (includes `.floating-text-edit-controls`, `.floating-edit-ui`, `.citrana-canvas-hints`), Help/About `--corner-btn-size` (48px desktop; 50px mobile) |
 
 ## Canvas Object Naming
 
@@ -189,6 +191,7 @@ Konva nodes use predictable `name` values for hit-testing and cleanup:
 | `house-{n}` | `house-7` | Bhava hit area |
 | `planet-{abbr}-{house}-{id}` | `planet-Su-4-abc123` | Graha label text |
 | `planet-hit-{id}` | `planet-hit-abc123` | Invisible drag/select target |
+| `aspect-lines` | `aspect-tint-7`, `aspect-line-7`, `aspect-head-7` | Aspect Lines group and its parts, one set per aspected Bhava; `listening: false`; not serialised |
 | `selection-pill` | — | Selection Pill behind selected Graha and annotation text/pen bounds (`CitranaSelection`) |
 | `drawing-{type}` | `drawing-arrow`, `drawing-pen` | User-drawn annotations — arrows as filled `Konva.Line` polygon (`CitranaArrow`; attrs `arrowAnchors`, …); tapered pen as custom `Konva.Shape` (`penTaper`, `penTaperPoints`, `penTaperWidths`, `penStrokeColor`, `penBaseWidth`) |
 | `bounding-box-{type}` | `bounding-box-pen`, `bounding-box-line`, `bounding-box-arrow` | Invisible pick rects for Select-tool hit-testing; `listening` only when Select active; dragging one moves its drawing (`bindPickRectDrag()`); control points raised above via `raiseControlPointsAbovePickRects()` |
@@ -446,6 +449,8 @@ Rendering uses `label` and `color` for `Konva.Text`, and `retrograde` drives `te
 | `localStorage.citrana_welcome_seen` | Welcome modal close | First-visit UX |
 | `localStorage.citrana_north_hide_indicators` | Options modal (North toggle) | `'1'` hides North bhava corner boxes; key removed when shown |
 | `localStorage.citrana_south_hide_indicators` | Options modal (South toggle) | `'1'` hides South lagna line and bhava/rashi boxes; key removed when shown |
+| `localStorage.citrana_show_aspect_lines` | Options modal (Show Aspect Lines) | `'1'` shows aspect lines for the selected Graha; key removed when off |
+| `localStorage.citrana_rahu_ketu_aspects` | Options modal (Rahu and Ketu Aspects) | Comma list such as `'3,11'`; empty string means none; missing means the default |
 | `localStorage.citrana_save_chart_only` | Options modal (Save Chart Only) | `'1'` enables chart-area export (transparent, no watermark); key removed when off |
 | `localStorage.citrana_zoom_step` | Options modal (Zoom Step) | `fine` (default), `small`, `medium`, or `large`; removed when set to default `fine` |
 | `localStorage.citrana_context_menu_enabled` | Canvas Items panel (**Context Menu** row) | `'false'` disables right-click and long-press menus; touch-primary default off until user enables (desktop fine-pointer default on) |
@@ -594,6 +599,7 @@ Active tool, bhava selection highlight, Graha library page, modal/UI state, char
 | Export behaviour | `app.exportChart()` → `showSaveAsDialog()` → `runExportChart(fileName)` / `finalizeExportImage({ fileName })`; crop bounds in `ChartCoordinator.getExportCropRect()`; `isExporting` guard; progress via `showProgressModal()` |
 | Confirmation / Save As modals | `#confirmation-modal` modes in `citrana-app.js` (`showConfirmationDialog`, `showAlertDialog`, `showOpenSessionDialog`, `showSaveAsDialog`); styles `.confirmation-modal--*` / `.confirmation-filename-*` in `styles.css` |
 | Chart indicator toggles | `app.setNorthHideIndicators()` / `setSouthHideIndicators()`, template `apply*IndicatorsPreference()`, Options UI in `index.html` |
+| Graha aspect rules | `RULES`, `GRAHAS`, `RAHU_KETU_CHOICES` in `citrana-aspects.js`; Options UI in `index.html`; `app.setShowAspectLines()` / `setRahuKetuAspects()` |
 | Save Chart Only export | `app.setSaveChartOnly()`, `applySaveChartOnlyTransparency()`, `#save-chart-only-toggle` in `index.html` |
 | Modal accessibility | `index.html` dialog `aria-*`; `app.openModal()` / `closeModal()`, `trapModalFocus()`, `dismissActiveModalOnEscape()`, shared progress focus in `showProgressModal()` / `hideProgressModal()` |
 | Browser tests | `tests/test_*.py`, helpers in `tests/citrana.py`; run with `./scripts/local-tests.sh`; CI in `.github/workflows/tests.yml` |
