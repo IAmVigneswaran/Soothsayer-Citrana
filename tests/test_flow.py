@@ -34,30 +34,51 @@ def watch(app, ms=500):
     return app.js(WATCH, ms)
 
 
+def assert_moving(app):
+    """However slowly this computer draws."""
+    app.page.wait_for_function(f"""() => {{
+        const offset = {LINE}?.dashOffset();
+        window.seenOffsets = (window.seenOffsets ?? new Set()).add(offset);
+        return window.seenOffsets.size > 4;
+    }}""")
+    app.js("delete window.seenOffsets")
+
+
+# A clock that moves on by the same time for every frame, so that slow computers see the same
+STEADY_CLOCK = """
+    const realNow = performance.now.bind(performance);
+    let clock = realNow();
+    performance.now = () => clock;
+    const nextFrame = async (ms) => { clock += ms; await new Promise((done) => requestAnimationFrame(done)); };
+"""
+
+
 def assert_still(app):
     app.settle()
     assert watch(app) == {"frames": 0, "positions": 1}
 
 
 def test_dots_flow_by_default(lines):
-    seen = watch(lines, 1000)
-    assert seen["positions"] > 5
-    assert seen["frames"] <= 40  # about 30 a second, never one for every screen refresh
+    assert_moving(lines)
+    assert watch(lines, 1000)["frames"] <= 40  # about 30 a second, never one for every screen refresh
 
 
 def test_dots_move_towards_the_bhava(lines):
     """A falling offset moves a dash along the line, from its first point to its last."""
     steps = lines.js(f"""async () => {{
+        {STEADY_CLOCK}
         const offsets = [];
         for (let i = 0; i < 40; i += 1) {{
-            await new Promise((done) => requestAnimationFrame(done));
+            await nextFrame(50);
             offsets.push({LINE}.dashOffset());
         }}
+        performance.now = realNow;
         return offsets.slice(1).map((offset, i) => offset - offsets[i]);
     }}""")
-    # It jumps back by one whole dot now and then, which cannot be seen
-    moved = [step for step in steps if step != 0 and step < 3]
-    assert moved and all(step < 0 for step in moved)
+    # 14 pixels a second. It jumps back by one whole dot now and then, which cannot be seen.
+    dot = 6.1
+    assert len(steps) == 39
+    assert all(step == pytest.approx(-0.7, abs=0.01) or step == pytest.approx(dot - 0.7, abs=0.01) for step in steps)
 
 
 def test_only_the_dots_move(lines):
@@ -90,12 +111,12 @@ def test_starts_again(lines):
     assert_still(lines)
     assert lines.js(f"{LINE}.dashOffset()") == 0
     lines.js("app.setAnimateAspectLines(true)")
-    assert watch(lines)["positions"] > 3
+    assert_moving(lines)
     lines.js("app.clearChart()")
     lines.create_chart("north")
     lines.place("Ju", 4)
     lines.js("CitranaAspects.pinAll()")
-    assert watch(lines)["positions"] > 3
+    assert_moving(lines)
 
 
 def test_reduced_motion(lines):
@@ -104,7 +125,7 @@ def test_reduced_motion(lines):
     assert lines.js(f"{LINE}.dashOffset()") == 0
     lines.page.emulate_media(reduced_motion="no-preference")
     lines.settle()
-    assert watch(lines)["positions"] > 3
+    assert_moving(lines)
 
 
 def test_option(app):
@@ -165,25 +186,25 @@ def test_lines_glide_to_their_new_place(app, kind):
     app.place("Su", 2)
     app.js("app.setShowAspectLines(true); CitranaAspects.pinAll();")
     app.settle()
-    path = app.js("""async () => {
+    path = app.js("""async () => {""" + STEADY_CLOCK + """
         const tip = () => { const n = app.layer.findOne((x) => (x.name() || '').startsWith('aspect-head-')); return [n.x(), n.y()]; };
         const seen = [tip()];
         const template = app.contextMenu.getActiveChartTemplate();
         const graha = template.getHouseData()[2].planets[0];
         CitranaAspects.previewDrag(graha, 3);
         seen.push(tip());
-        const end = performance.now() + 600;
-        while (performance.now() < end) {
-            await new Promise((done) => requestAnimationFrame(done));
+        for (let i = 0; i < 12; i += 1) {
+            await nextFrame(40);
             seen.push(tip());
         }
+        performance.now = realNow;
         app.setAnimateAspectLines(false);
         return { seen, place: tip() };
     }""")
     seen, place = path["seen"], path["place"]
     assert seen[1] == pytest.approx(seen[0], abs=0.01)  # no jump at the start
     assert seen[-1] == pytest.approx(place, abs=0.01)
-    assert len({tuple(point) for point in seen}) >= 3  # somewhere in between, even on a slow computer
+    assert len({tuple(point) for point in seen}) > 6
     left = [((x - place[0]) ** 2 + (y - place[1]) ** 2) ** 0.5 for x, y in seen]
     assert left[0] > 50 and all(b <= a + 0.01 for a, b in zip(left, left[1:]))  # always closer
 
@@ -221,6 +242,7 @@ def test_glide_can_change_its_mind(lines):
             await new Promise((done) => setTimeout(done, 70));
         }}
         await new Promise((done) => setTimeout(done, 700));
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         const end = tips();
         app.setAnimateAspectLines(false);
         return [jump, end, tips()];
