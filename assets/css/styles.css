@@ -2336,6 +2336,9 @@ body.presentation-view .about-btn {
   width: 90%;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   position: relative;
+  /* Fit any screen height — long content scrolls instead of running off screen */
+  max-height: calc(100% - var(--sat) - var(--sab) - 16px);
+  overflow-y: auto;
 }
 
 .about-modal-header {
@@ -2485,9 +2488,7 @@ body.presentation-view .about-btn {
 @media (max-width: 768px) {
   .about-modal-content {
     max-width: 90%;
-    max-height: calc(100vh - var(--sat) - var(--sab) - 16px);
     padding: 20px;
-    overflow: hidden;
   }
 
   .about-modal-header {
@@ -2613,6 +2614,9 @@ body.welcome-modal-open .floating-edit-ui {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   position: relative;
   pointer-events: auto;
+  /* Fit any screen height — long content scrolls instead of running off screen */
+  max-height: calc(100% - var(--sat) - var(--sab) - 16px);
+  overflow-y: auto;
 }
 
 .welcome-modal-header {
@@ -2771,9 +2775,7 @@ body.welcome-modal-open .floating-edit-ui {
 @media (max-width: 768px) {
   .welcome-modal-content {
     max-width: 90%;
-    max-height: calc(100vh - var(--sat) - var(--sab) - 16px);
     padding: 20px;
-    overflow: hidden;
   }
 
   .welcome-modal-header {

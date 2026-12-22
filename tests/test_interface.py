@@ -125,6 +125,26 @@ def test_help_opens_and_closes(app):
     assert not app.page.locator("#help-modal").is_visible()
 
 
+@pytest.mark.parametrize("height", [560, 700])
+@pytest.mark.parametrize("name", ["welcome", "about", "help", "options"])
+def test_windows_fit_on_small_screens(app, name, height):
+    app.page.set_viewport_size({"width": app.page.viewport_size["width"], "height": height})
+    app.js("(name) => app.openModal(document.getElementById(`${name}-modal`))", name)
+    window = app.page.locator(f"#{name}-modal .{name}-modal-content")
+    window.wait_for()
+    box = window.bounding_box()
+    assert box["y"] >= 0 and box["y"] + box["height"] <= height
+
+    # Everything can be reached: no text is cut off without a way to scroll to it
+    assert app.js("""(name) => {
+        const el = document.querySelector(`#${name}-modal .${name}-modal-content`);
+        el.scrollTop = el.scrollHeight;
+        return Math.ceil(el.scrollTop + el.clientHeight) >= el.scrollHeight - 1;
+    }""", name)
+    app.page.locator(f"#{name}-modal-close").click()
+    window.wait_for(state="hidden")
+
+
 def test_first_visit_shows_welcome(browser, browser_context_args, site_url):
     context = browser.new_context(**browser_context_args)
     page = context.new_page()

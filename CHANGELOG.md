@@ -15,6 +15,7 @@ All notable user-facing changes to Citrana are documented here.
 - **Right-clicking** where a Graha used to be opens the correct menu, and menus no longer open partly off-screen
 - **Browser shortcuts** such as Ctrl/Cmd+P and Ctrl/Cmd+A no longer switch tools
 - **Session files** are checked more strictly before opening, with a clear message when a file is damaged
+- **Welcome and About** fit on small screens and scroll when needed, so the close button is always reachable
 - **Mobile** — Edit UI, Help, and Options use their intended compact sizes
 
 ---
