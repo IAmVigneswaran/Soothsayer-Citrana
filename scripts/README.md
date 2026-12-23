@@ -40,8 +40,8 @@ Edit any file, then reload the page. Press **Ctrl+C** to stop.
 ## Browser tests
 
 ```bash
-./scripts/local-tests.sh                 # Chrome, Firefox, Safari engine, and iPhone size (about 3 minutes)
-./scripts/local-tests.sh --quick         # Chrome only (about 30 seconds)
+./scripts/local-tests.sh                 # Chrome, Firefox, Safari engine, and iPhone size (about 20 minutes)
+./scripts/local-tests.sh --quick         # Chrome only (about 4 minutes)
 ./scripts/local-tests.sh --headed        # show the browser windows
 ./scripts/local-tests.sh -- -k session   # only tests with "session" in their name
 ./scripts/local-tests.sh --clean         # remove .build/
