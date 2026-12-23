@@ -36,7 +36,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
 
 1. [Project Overview](#project-overview)
 2. [Technology Stack](#technology-stack)
-3. [CSS and Layout](#css-and-layout-stylescss---3384-lines)
+3. [CSS and Layout](#css-and-layout-stylescss---3401-lines)
 4. [Complete Project Structure](#complete-project-structure)
 5. [Script load order](#script-load-order-indexhtml)
 6. [Core Components Architecture](#core-components-architecture)
@@ -45,7 +45,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [History Engine (citrana-history.js)](#history-engine-citrana-historyjs---94-lines)
    - [Chart Coordinator](#chart-coordinator-citrana-chart-coordinatorjs---322-lines)
    - [Citrana Zoom](#citrana-zoom-citrana-zoomjs---58-lines)
-   - [South Indian Chart Template](#south-indian-chart-template-citrana-chart-templates-southjs---998-lines)
+   - [South Indian Chart Template](#south-indian-chart-template-citrana-chart-templates-southjs---959-lines)
    - [North Indian Chart Template](#north-indian-chart-template-citrana-chart-templates-northjs---1023-lines)
    - [Graha System](#graha-system-citrana-planet-systemjs---1004-lines)
    - [Citrana Arrow](#citrana-arrow-citrana-arrowjs---224-lines)
@@ -53,11 +53,12 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [Citrana Device](#citrana-device-citrana-devicejs---39-lines)
    - [Citrana Rashis](#citrana-rashis-citrana-rashisjs---49-lines)
    - [Citrana Selection](#citrana-selection-citrana-selectionjs---99-lines)
+   - [Citrana Inline Editor](#citrana-inline-editor-citrana-inline-editorjs---111-lines)
    - [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---624-lines)
    - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---639-lines)
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---273-lines)
-   - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1462-lines)
+   - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1448-lines)
    - [Context Menu](#context-menu-citrana-context-menujs---758-lines)
    - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---887-lines)
    - [Citrana Session](#citrana-session-citrana-sessionjs---342-lines)
@@ -81,7 +82,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
 14. [Development Commands](#development-commands)
 15. [GitHub Actions Workflow](#github-actions-workflow)
 
-## CSS and Layout (styles.css - ~3384 lines)
+## CSS and Layout (styles.css - ~3401 lines)
 
 Light theme, floating UI, modals (Help and Options share modal chrome; `role="dialog"` + `aria-*`), responsive breakpoints (769px desktop, 768px tablet, 600px mobile). Most tablet/mobile rules live in one `@media (max-width: 768px)` block; **post-base mobile overrides** (Help/About position, Edit UI, Help/Options/Canvas Items sizing, modal compact sizing) use separate `@media` blocks **after** base component selectors so cascade order is correct.
 
@@ -251,10 +252,10 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 
 | Path | Lines | Description |
 |------|-------|-------------|
-| `index.html` | ~671 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, loading bar that counts real files); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
+| `index.html` | ~672 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, loading bar that counts real files); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
 | `robots.txt` | — | Search engine rules |
 | `sitemap.xml` | — | Sitemap |
-| `assets/css/styles.css` | ~3384 | Complete styling; `@font-face` Shantell Sans (`assets/fonts/`); primary mobile block + post-base overrides; JSColorPicker `--cp-*` theme; `.items-*` panel; `#graha-library.graha-library-hidden`; `.graha-library-dragging`; `.page-dots-chevron`; `.confirmation-modal--*` / `.confirmation-filename-*`; `#items-modal` pinned layout; `.help-intro` / `.help-subsection-title`; `.citrana-laser-canvas`; `.citrana-canvas-hints` / `.citrana-canvas-hint--*`; `.welcome-modal-backdrop`; `body.welcome-modal-open`; `body.presentation-view`; `.toolbar-scroll-*` |
+| `assets/css/styles.css` | ~3401 | Complete styling; `@font-face` Shantell Sans (`assets/fonts/`); primary mobile block + post-base overrides; JSColorPicker `--cp-*` theme; `.items-*` panel; `#graha-library.graha-library-hidden`; `.graha-library-dragging`; `.page-dots-chevron`; `.confirmation-modal--*` / `.confirmation-filename-*`; `#items-modal` pinned layout; `.help-intro` / `.help-subsection-title`; `.citrana-laser-canvas`; `.citrana-canvas-hints` / `.citrana-canvas-hint--*`; `.welcome-modal-backdrop`; `body.welcome-modal-open`; `body.presentation-view`; `.toolbar-scroll-*` |
 | `assets/fonts/` | 5 files | Self-hosted Shantell Sans (Regular, Bold, Italic, BoldItalic) + `OFL.txt` |
 | `assets/js/citrana-annotation-fonts.js` | ~158 | Normal and hand-written annotation fonts (Shantell Sans) |
 | `assets/js/citrana-app.js` | ~523 | Main application coordinator |
@@ -264,23 +265,24 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-app-shortcuts.js` | ~161 | Keyboard shortcuts |
 | `assets/js/citrana-app-pointer.js` | ~229 | Mouse, touch, and scroll wheel on the canvas |
 | `assets/js/citrana-app-history.js` | ~266 | Undo, redo, and session files: capturing and restoring the canvas |
-| `assets/js/citrana-app-screen.js` | ~287 | Presentation View, toolbar scrolling, mobile browser fixes |
+| `assets/js/citrana-app-screen.js` | ~289 | Presentation View, toolbar scrolling, mobile browser fixes |
 | `assets/js/citrana-arrow.js` | ~224 | Arrow tool and unified filled-arrow geometry |
+| `assets/js/citrana-inline-editor.js` | ~111 | Text editing in place |
 | `assets/js/citrana-aspect-paths.js` | ~624 | Plans where the Aspect Lines run |
 | `assets/js/citrana-aspects.js` | ~639 | Graha aspect rules and Aspect Lines |
 | `assets/js/citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding hint overlay |
 | `assets/js/citrana-chart-coordinator.js` | ~322 | Chart type management |
 | `assets/js/citrana-chart-templates-north.js` | ~1023 | North Indian chart logic |
-| `assets/js/citrana-chart-templates-south.js` | ~998 | South Indian chart logic |
+| `assets/js/citrana-chart-templates-south.js` | ~959 | South Indian chart logic |
 | `assets/js/citrana-colorpicker.js` | ~388 | JSColorPicker theme and helpers |
 | `assets/js/citrana-context-menu.js` | ~758 | Context menu system |
 | `assets/js/citrana-control-points.js` | ~419 | Draggable start/end handles for arrows and lines |
 | `assets/js/citrana-debug.js` | ~13 | Contributor debug logging (on by default) |
 | `assets/js/citrana-device.js` | ~39 | Touch, mobile UA, and viewport helpers |
-| `assets/js/citrana-drawing-tools.js` | ~1462 | Shared drawing core — tool dispatch, selection, pick rects, body drag, restore |
+| `assets/js/citrana-drawing-tools.js` | ~1448 | Shared drawing core — tool dispatch, selection, pick rects, body drag, restore |
 | `assets/js/citrana-edit-ui.js` | ~1037 | Edit interface controls |
 | `assets/js/citrana-graha-editor.js` | ~332 | Graha edit bar (label, colour, retrograde, delete) |
-| `assets/js/citrana-heading.js` | ~206 | Heading tool and its inline editor |
+| `assets/js/citrana-heading.js` | ~158 | Heading tool and its inline editor |
 | `assets/js/citrana-history.js` | ~94 | Unified undo/redo timeline |
 | `assets/js/citrana-items-menu.js` | ~887 | Canvas Items panel — chart/Bhava/Graha/Annotation actions; Section Anchors; Context Menu and Graha Library toggles; **Reset Graha Library Position**; list-only scroll; mobile anchor fades |
 | `assets/js/citrana-laser.js` | ~273 | Laser tool — ephemeral Canvas overlay |
@@ -291,7 +293,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-rashis.js` | ~49 | Rashi names, Lucide zodiac icons, grid numbers |
 | `assets/js/citrana-selection.js` | ~99 | Selection Pill |
 | `assets/js/citrana-session.js` | ~342 | Save/open `.citrana.json` session files; `normalizeDownloadFileName()`; optional `download(session, fileName)`; includes `zoomStep` in options |
-| `assets/js/citrana-text.js` | ~223 | Text tool and its inline editor |
+| `assets/js/citrana-text.js` | ~172 | Text tool and its inline editor |
 | `assets/js/citrana-zoom.js` | ~58 | Zoom step presets (`CitranaZoom`) for buttons, keyboard, and scroll wheel |
 | `assets/vendor/konva.min.js` | — | Konva 9.3.20 (self-hosted; loaded in `<head>`) |
 | `assets/vendor/lucide.min.js` | — | Lucide 0.576.0 (self-hosted) |
@@ -330,30 +332,31 @@ Citrana uses classic `<script defer>` tags (no bundler): they load side by side 
 4. `citrana-rashis.js` — `CitranaRashis`
 5. `citrana-selection.js` — `CitranaSelection` (uses `CitranaDevice`)
 6. `citrana-annotation-fonts.js`
-7. `citrana-aspect-paths.js` — `CitranaAspectPaths` (used by `CitranaAspects`)
-8. `citrana-aspects.js` — `CitranaAspects` (called by the templates, session, and app)
-9. `citrana-chart-templates-south.js` — uses `CitranaRashis`, `CitranaDevice`
-10. `citrana-chart-templates-north.js` — same
-11. `citrana-zoom.js` — `CitranaZoom` (before coordinator and session)
-12. `citrana-chart-coordinator.js` — templates + `CitranaZoom`
-13. `citrana-planet-system.js` — coordinator
-14. `citrana-arrow.js` — before color picker
-15. `citrana-colorpicker.js`
-16. `citrana-line.js` — `CitranaLine`
-17. `citrana-pen.js` — `CitranaPen`
-18. `citrana-laser.js` — `CitranaLaser`
-19. `citrana-text.js` — `CitranaText`
-20. `citrana-heading.js` — `CitranaHeading`
-21. `citrana-control-points.js` — `CitranaControlPoints`
-22. `citrana-graha-editor.js` — `CitranaGrahaEditor`
-23. `citrana-drawing-tools.js` — **after every tool module above**; mixes them into `DrawingTools`
-24. `citrana-edit-ui.js`
-25. `citrana-context-menu.js` — before Canvas Items menu
-26. `citrana-items-menu.js`
-27. `citrana-history.js`
-28. `citrana-session.js` — uses `CitranaZoom`
-29. `citrana-app-dialogs.js`, `-export`, `-options`, `-shortcuts`, `-pointer`, `-history`, `-screen` — parts of the app, in any order
-30. `citrana-app.js` — **always last**; mixes in the parts above and creates `window.app`
+7. `citrana-inline-editor.js` — `CitranaInlineEditor` (used by the South template and the text tools)
+8. `citrana-aspect-paths.js` — `CitranaAspectPaths` (used by `CitranaAspects`)
+9. `citrana-aspects.js` — `CitranaAspects` (called by the templates, session, and app)
+10. `citrana-chart-templates-south.js` — uses `CitranaRashis`, `CitranaDevice`
+11. `citrana-chart-templates-north.js` — same
+12. `citrana-zoom.js` — `CitranaZoom` (before coordinator and session)
+13. `citrana-chart-coordinator.js` — templates + `CitranaZoom`
+14. `citrana-planet-system.js` — coordinator
+15. `citrana-arrow.js` — before color picker
+16. `citrana-colorpicker.js`
+17. `citrana-line.js` — `CitranaLine`
+18. `citrana-pen.js` — `CitranaPen`
+19. `citrana-laser.js` — `CitranaLaser`
+20. `citrana-text.js` — `CitranaText`
+21. `citrana-heading.js` — `CitranaHeading`
+22. `citrana-control-points.js` — `CitranaControlPoints`
+23. `citrana-graha-editor.js` — `CitranaGrahaEditor`
+24. `citrana-drawing-tools.js` — **after every tool module above**; mixes them into `DrawingTools`
+25. `citrana-edit-ui.js`
+26. `citrana-context-menu.js` — before Canvas Items menu
+27. `citrana-items-menu.js`
+28. `citrana-history.js`
+29. `citrana-session.js` — uses `CitranaZoom`
+30. `citrana-app-dialogs.js`, `-export`, `-options`, `-shortcuts`, `-pointer`, `-history`, `-screen` — parts of the app, in any order
+31. `citrana-app.js` — **always last**; mixes in the parts above and creates `window.app`
 
 **When adding a module:** insert it after everything it depends on and before anything that depends on it; update `index.html`, `.github/workflows/static.yml` (minify + `sed` rewrite), and this list. CI minifies files in alphabetical order for convenience — that order is **not** the browser load order.
 
@@ -514,7 +517,7 @@ Key Methods:
 
 Wired from `citrana-app.js` (`handleWheel`, `setZoomStep`), `citrana-chart-coordinator.js` (`zoomIn`/`zoomOut`), and `citrana-session.js` (`options.zoomStep` on save/open).
 
-### South Indian Chart Template (citrana-chart-templates-south.js - ~998 lines)
+### South Indian Chart Template (citrana-chart-templates-south.js - ~959 lines)
 Handles the traditional South Indian chart layout with 4x4 grid structure.
 
 Key Responsibilities:
@@ -696,7 +699,7 @@ Key Methods:
 - `findHouseAtPosition()`: Delegates to `ChartCoordinator.findHouseAtClientPoint()` (viewport coords for touch / drop fallback)
 - `getPlanetInfo()`: Retrieve Graha data from paged structure
 
-### Drawing Tools (citrana-drawing-tools.js - ~1462 lines)
+### Drawing Tools (citrana-drawing-tools.js - ~1448 lines)
 Shared core of the drawing system. Each tool lives in its own module, which exports a `toolMethods` object; `Object.assign(DrawingTools.prototype, …)` at the bottom of this file mixes them in, so every method below is still called on `app.drawingTools`.
 
 | Module | Methods it contributes |
@@ -815,6 +818,14 @@ Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the select
   - **Glide** (`startMoving()`, `drawGlide()`): lines whose place has changed move there from where they are on the screen, in `GLIDE_TIME`. Matched by Graha and aspect, only within the same chart
   - Draws with `layer.drawScene()`, which skips the hit areas and costs about 1 ms. `restForExport()` puts everything in its place before a PNG
 - Drawn in one non-listening `aspect-lines` group inside the chart group, below Grahas; not part of sessions or undo
+
+### Citrana Inline Editor (citrana-inline-editor.js - ~111 lines)
+Editing text in place, shared by the Text and Heading tools and the South Indian centre label.
+
+- `open(node, value)`: puts a `.konva-textarea` exactly over a `Konva.Text` and returns it with `fit()`, to call after every change to the text. It also follows zoom and pan by itself
+- Everything about the look comes from the node: size, font, bold, italic, alignment, padding, line height, and zoom. Never style the box anywhere else
+- On touch devices the box is never set in less than 16 px, or iPhones would zoom the page in; smaller text is shrunk with `transform` instead
+- `getBaselineShift()`: the canvas centres a line on its letters and a text box on the whole font, so the box moves up by the difference
 
 ### Citrana Aspect Paths (citrana-aspect-paths.js - ~624 lines)
 Plans where the Aspect Lines run. Knows nothing about Grahas or Konva: it gets the arrows, Bhavas, names, and number boxes, and gives each arrow a `curve`.
@@ -1570,7 +1581,7 @@ Edit the Graha data objects in assets/js/citrana-planet-system.js:
 - **Trigger:** push to `main` only (`if: github.ref == 'refs/heads/main'`), plus `workflow_dispatch`
 - **paths-ignore:** `**/*.md`, `LICENSE`, `.gitignore`, `scripts/**`, `tests/**` — doc, script, and test commits to `main` do not redeploy
 - **Steps:** checkout → Node 22 → `clean-css-cli` + `terser` → `styles.min.css` and `*.min.js` for all local JS → `sed` rewrites `index.html` script/link refs → configure-pages → upload artifact → deploy-pages
-- **Minified local JS:** all 37 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
+- **Minified local JS:** all 38 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
 - **Not minified in CI:** `assets/vendor/*` (Konva, Lucide, JSColorPicker — already minified)
 
 ### Tests

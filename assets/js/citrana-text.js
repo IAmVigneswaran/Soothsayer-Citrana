@@ -82,62 +82,12 @@ const CitranaText = (() => {
         },
 
         editText(text) {
-            // Prevent multiple textareas
-            const existingTextarea = document.querySelector('.konva-textarea');
-            if (existingTextarea) {
-                existingTextarea.remove();
-            }
-
             this.editUI?.hide();
 
-            // Get the absolute position of the text
-            const textPosition = text.absolutePosition();
-            const stageBox = this.stage.container().getBoundingClientRect();
-
-            // Calculate position relative to viewport
-            const areaPosition = {
-                x: stageBox.left + textPosition.x,
-                y: stageBox.top + textPosition.y
-            };
-
-            // Create textarea
-            const textarea = document.createElement('textarea');
-            textarea.className = 'konva-textarea';
-            document.body.appendChild(textarea);
-
-            // Set initial value
             const initialText = text.text();
-            textarea.value = initialText === 'Double-click to edit' ? '' : initialText;
-
-            // Style the textarea
-            textarea.style.position = 'absolute';
-            textarea.style.top = areaPosition.y + 'px';
-            textarea.style.left = areaPosition.x + 'px';
-            textarea.style.width = Math.max(100, text.width()) + 'px';
-            // Apply canvas scale to font size and height for editing precision
-            const scale = this.stage.scaleX();
-            const scaledFontSize = text.fontSize() * scale;
-            textarea.style.fontSize = '16px'; // Prevent mobile zoom
-            textarea.style.lineHeight = scaledFontSize + 'px';
-            textarea.style.minHeight = (scaledFontSize + 4) + 'px';
-            textarea.style.fontFamily = text.fontFamily();
-            textarea.style.color = text.fill();
-            textarea.style.border = 'none';
-            textarea.style.borderRadius = '0px';
-            textarea.style.padding = '0px';
-            textarea.style.margin = '0px';
-            textarea.style.background = 'transparent';
-            textarea.style.outline = 'none';
-            textarea.style.resize = 'none';
-            textarea.style.zIndex = '10000';
-            textarea.style.boxShadow = 'none';
-            // Remove transform scaling for caret precision
-            textarea.style.transform = '';
-            textarea.style.transformOrigin = '';
-            textarea.style.touchAction = 'manipulation';
-            textarea.style.WebkitTouchAction = 'manipulation';
-
-            this.syncInlineTextareaHeight(textarea, scaledFontSize + 4);
+            const { textarea, fit } = CitranaInlineEditor.open(
+                text, initialText === 'Double-click to edit' ? '' : initialText
+            );
             this.focusInlineTextarea(textarea);
 
             this.detachAnnotationSelectionPill(text);
@@ -202,8 +152,7 @@ const CitranaText = (() => {
 
             const handleLivePreview = () => {
                 text.text(textarea.value || 'Double-click to edit');
-                textarea.style.width = Math.max(100, text.width()) + 'px';
-                this.syncInlineTextareaHeight(textarea, scaledFontSize + 4);
+                fit();
                 this.layer.batchDraw();
             };
 

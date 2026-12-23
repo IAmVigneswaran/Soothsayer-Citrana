@@ -80,6 +80,7 @@ jobs:
           terser assets/js/citrana-graha-editor.js -o assets/js/citrana-graha-editor.min.js --compress --mangle
           terser assets/js/citrana-heading.js -o assets/js/citrana-heading.min.js --compress --mangle
           terser assets/js/citrana-history.js -o assets/js/citrana-history.min.js --compress --mangle
+          terser assets/js/citrana-inline-editor.js -o assets/js/citrana-inline-editor.min.js --compress --mangle
           terser assets/js/citrana-items-menu.js -o assets/js/citrana-items-menu.min.js --compress --mangle
           terser assets/js/citrana-laser.js -o assets/js/citrana-laser.min.js --compress --mangle
           terser assets/js/citrana-line.js -o assets/js/citrana-line.min.js --compress --mangle
@@ -124,6 +125,7 @@ jobs:
           sed -i 's|src="assets/js/citrana-graha-editor.js"|src="assets/js/citrana-graha-editor.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-heading.js"|src="assets/js/citrana-heading.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-history.js"|src="assets/js/citrana-history.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-inline-editor.js"|src="assets/js/citrana-inline-editor.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-items-menu.js"|src="assets/js/citrana-items-menu.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-laser.js"|src="assets/js/citrana-laser.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-line.js"|src="assets/js/citrana-line.min.js"|g' index.html

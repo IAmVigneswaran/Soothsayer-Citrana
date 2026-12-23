@@ -188,46 +188,13 @@ class SouthIndianChartTemplate {
         });
         // In-place editing on double-click
         centerText.on('dblclick dbltap', () => {
-            const stage = this.stage;
-            const textRect = centerText.getClientRect({
-                relativeTo: stage
-            });
-            const stageBox = stage.container().getBoundingClientRect();
-            // Calculate position relative to viewport
-            const areaPosition = {
-                x: stageBox.left + textRect.x,
-                y: stageBox.top + textRect.y
-            };
-            // Create textarea
-            const textarea = document.createElement('textarea');
-            textarea.className = 'konva-textarea';
-            document.body.appendChild(textarea);
-            textarea.value = centerText.text();
             const initialCenterText = centerText.text();
-            // Style textarea to match the text bounding box
-            textarea.style.position = 'absolute';
-            textarea.style.top = areaPosition.y + 'px';
-            textarea.style.left = areaPosition.x + 'px';
-            textarea.style.width = textRect.width + 'px';
-            textarea.style.height = Math.max(28, textRect.height - 8) + 'px';
-            textarea.style.fontSize = centerText.fontSize() + 'px';
-            textarea.style.lineHeight = centerText.fontSize() + 'px';
-            textarea.style.fontFamily = centerText.fontFamily();
-            textarea.style.color = centerText.fill();
-            textarea.style.fontWeight = 'bold';
-            textarea.style.textAlign = 'center';
-            textarea.style.border = '1.5px solid #374151';
-            textarea.style.background = 'white';
-            textarea.style.outline = 'none';
-            textarea.style.resize = 'none';
-            textarea.style.zIndex = '10000';
-            textarea.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)';
-            textarea.style.padding = '0';
-            textarea.style.margin = '0';
-            textarea.style.overflow = 'hidden';
+            const { textarea, fit } = CitranaInlineEditor.open(centerText, initialCenterText);
+            textarea.maxLength = 200;
+            centerText.visible(false);
+            this.layer.batchDraw();
             textarea.focus();
             textarea.select();
-            textarea.maxLength = 200;
             // Restrict to max 4 lines
             textarea.addEventListener('input', (e) => {
                 const lines = textarea.value.split('\n');
@@ -235,6 +202,8 @@ class SouthIndianChartTemplate {
                     // Remove extra lines
                     textarea.value = lines.slice(0, 4).join('\n');
                 }
+                centerText.text(textarea.value);
+                fit();
             });
             // Save on blur or Enter
             let finished = false;
@@ -246,6 +215,7 @@ class SouthIndianChartTemplate {
                 finished = true;
                 const newText = textarea.value;
                 centerText.text(newText);
+                centerText.visible(true);
                 textarea.remove();
                 this.layer.batchDraw();
                 if (newText !== initialCenterText && window.app?.recordHistory) {
@@ -259,19 +229,10 @@ class SouthIndianChartTemplate {
                     finishEditing();
                 } else if (e.key === 'Escape') {
                     e.preventDefault();
-                    textarea.value = centerText.text();
+                    textarea.value = initialCenterText;
                     finishEditing();
                 }
             });
-            // Center the textarea in the viewport
-            const textareaWidth = 400;
-            const textareaHeight = Math.max(28, centerText.height() - 6);
-            const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
-            textarea.style.width = textareaWidth + 'px';
-            textarea.style.height = textareaHeight + 'px';
-            textarea.style.left = ((viewportWidth - textareaWidth) / 2) + 'px';
-            textarea.style.top = ((viewportHeight - textareaHeight) / 2) + 'px';
         });
         this.chartGroupSouth.add(centerText);
 

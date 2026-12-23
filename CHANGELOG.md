@@ -39,12 +39,18 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 
 - Graha colours and positions are kept after undo, redo, and opening a session
 - **Bold**, **Italic**, and **Normal** font buttons work again for text and headings
+- Text, headings, and the South Indian centre label keep their size, place, and style while you edit them, at any zoom
 - Pen strokes can be selected, deleted, and edited straight after drawing
 - Selection outlines and end handles no longer appear in exported PNGs
 - File names keep dates such as **12/05/1990** (saved as 12-05-1990)
 - Session files are checked more strictly before opening, with a clear message when a file is damaged
 - Browser shortcuts such as **Ctrl+P** / **Cmd+P** no longer switch tools
 - Menus and windows fit on small screens
+
+### Under the hood
+
+- **Modular codebase** — the main app and each drawing tool are split into smaller files, which are easier to maintain and contribute to
+- **Automated tests** — every update is checked in Chrome, Firefox, and Safari's engine, and at iPhone size
 
 ---
 

@@ -3382,3 +3382,20 @@ body.presentation-view .citrana-canvas-hints {
 }
 
 /* Arrow/line control points are Konva circles — hover and drag styles in citrana-drawing-tools.js */
+
+/* Editing text in place: nothing of its own, only the text (citrana-inline-editor.js sets the rest) */
+.konva-textarea {
+  position: absolute;
+  z-index: 10000;
+  box-sizing: border-box;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  transform-origin: 0 0;
+  touch-action: manipulation;
+}

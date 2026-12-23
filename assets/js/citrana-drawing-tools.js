@@ -1107,20 +1107,6 @@ class DrawingTools {
     }
 
     /**
-     * Match inline textarea height to its content (multi-line headings).
-     * @param {HTMLTextAreaElement} textarea
-     * @param {number} minHeightPx
-     */
-    syncInlineTextareaHeight(textarea, minHeightPx) {
-        if (!textarea) {
-            return;
-        }
-
-        textarea.style.height = '0px';
-        textarea.style.height = Math.max(minHeightPx, textarea.scrollHeight) + 'px';
-    }
-
-    /**
      * Show floating Edit UI for style controls (stroke, font, colour, delete).
      * Content edits use inline editors (editText / editHeading).
      * @param {Object} element - The Konva element to edit

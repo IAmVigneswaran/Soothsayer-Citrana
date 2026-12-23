@@ -73,58 +73,11 @@ const CitranaHeading = (() => {
          * @param {Konva.Text} heading
          */
         editHeading(heading) {
-            // Prevent multiple textareas
-            const existingTextarea = document.querySelector('.konva-textarea');
-            if (existingTextarea) {
-                existingTextarea.remove();
-            }
-
             this.editUI?.hide();
 
-            // Get the absolute position of the heading
-            const textPosition = heading.absolutePosition();
-            const stageBox = this.stage.container().getBoundingClientRect();
-            // Calculate position relative to viewport
-            const areaPosition = {
-                x: stageBox.left + textPosition.x,
-                y: stageBox.top + textPosition.y
-            };
-            // Create textarea
-            const textarea = document.createElement('textarea');
-            textarea.className = 'konva-textarea';
-            document.body.appendChild(textarea);
             const initialText = heading.text();
-            textarea.value = initialText;
-            // Style the textarea
-            textarea.style.position = 'absolute';
-            textarea.style.top = areaPosition.y + 'px';
-            textarea.style.left = areaPosition.x + 'px';
-            textarea.style.width = Math.max(150, heading.width()) + 'px';
-            // Apply canvas scale to font size and height for editing precision
-            const scale = this.stage.scaleX();
-            const scaledFontSize = heading.fontSize() * scale;
-            textarea.style.fontSize = '16px'; // Prevent mobile zoom
-            textarea.style.lineHeight = scaledFontSize + 'px';
-            textarea.style.minHeight = (scaledFontSize + 8) + 'px';
-            textarea.style.fontFamily = heading.fontFamily();
-            textarea.style.color = heading.fill();
-            textarea.style.fontWeight = 'bold';
-            textarea.style.textAlign = heading.align();
-            textarea.style.border = 'none';
-            textarea.style.borderRadius = '0px';
-            textarea.style.padding = '0px';
-            textarea.style.margin = '0px';
-            textarea.style.background = 'transparent';
-            textarea.style.outline = 'none';
-            textarea.style.resize = 'none';
-            textarea.style.zIndex = '10000';
-            textarea.style.boxShadow = 'none';
-            textarea.style.transform = '';
-            textarea.style.transformOrigin = '';
-            textarea.style.touchAction = 'manipulation';
-            textarea.style.WebkitTouchAction = 'manipulation';
+            const { textarea, fit } = CitranaInlineEditor.open(heading, initialText);
             textarea.maxLength = 200;
-            this.syncInlineTextareaHeight(textarea, scaledFontSize + 8);
             this.focusInlineTextarea(textarea);
             this.detachAnnotationSelectionPill(heading);
 
@@ -186,8 +139,7 @@ const CitranaHeading = (() => {
 
             const handleLivePreview = () => {
                 heading.text(textarea.value);
-                textarea.style.width = Math.max(150, heading.width()) + 'px';
-                this.syncInlineTextareaHeight(textarea, scaledFontSize + 8);
+                fit();
                 this.layer.batchDraw();
             };
 

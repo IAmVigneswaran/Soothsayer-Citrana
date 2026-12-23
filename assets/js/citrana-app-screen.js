@@ -241,8 +241,10 @@ const CitranaAppScreen = {
                 return;
             }
 
-            // Force minimum font size to prevent zoom
-            target.style.fontSize = '16px';
+            // Force minimum font size to prevent zoom. Text edited in place sees to that itself.
+            if (!target.classList.contains('konva-textarea')) {
+                target.style.fontSize = '16px';
+            }
 
             // Prevent zoom by ensuring proper viewport
             const viewport = document.querySelector('meta[name="viewport"]');
