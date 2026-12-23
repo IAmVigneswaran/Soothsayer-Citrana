@@ -140,29 +140,40 @@ def test_a_drag_ends_in_the_usual_place(still, kind):
 
 @KINDS
 def test_planning_is_quick_enough(still, kind):
-    """Generous limits, for slow test computers. On a laptop it takes about 15 and 40 ms."""
+    """Counts the calculations instead of the time, which depends on how busy the test computer is."""
     still.create_chart(kind)
     still.js("""() => {
         const { planInSteps } = CitranaAspectPaths;
-        window.times = { quick: [], thorough: [] };
+        const names = ['hypot', 'min', 'max', 'abs'];
+        const real = Object.fromEntries(names.map((name) => [name, Math[name]]));
+        let count = 0;
+        const counted = Object.fromEntries(names.map((name) => [name, (...args) => { count += 1; return real[name](...args); }]));
+        window.work = { quick: [], thorough: [] };
         CitranaAspectPaths.planInSteps = function* (arrows, scene, isQuick) {
-            const start = performance.now();
-            yield* planInSteps(arrows, scene, isQuick);
-            window.times[isQuick ? 'quick' : 'thorough'].push(performance.now() - start);
+            const steps = planInSteps(arrows, scene, isQuick);
+            let total = 0;
+            for (let isDone = false; !isDone;) {
+                count = 0;
+                Object.assign(Math, counted);
+                try { isDone = steps.next().done; } finally { Object.assign(Math, real); }
+                total += count;
+                if (!isDone) yield;
+            }
+            window.work[isQuick ? 'quick' : 'thorough'].push(total);
         };
     }""")
     build(still, random_chart(1))
     still.js("""() => {
-        window.times.thorough = window.times.thorough.slice(-1);
         const graha = { id: 'test-Su', abbr: 'Su', color: '#000000' };
         for (let bhava = 1; bhava <= 12; bhava += 1) CitranaAspects.previewDrag(graha, bhava);
         // Selecting or pinning must not plan anything again
-        window.planned = window.times.quick.length;
+        window.planned = window.work.quick.length;
         for (let i = 0; i < 10; i += 1) CitranaAspects.sync();
     }""")
-    times = still.js("window.times")
-    assert len(times["quick"]) == still.js("window.planned") == 12
-    assert sorted(times["quick"])[6] < 250 and times["thorough"][0] < 800
+    work = still.js("window.work")
+    assert len(work["quick"]) == still.js("window.planned") == 12
+    # Up to 2.6 and 6.7 million when this was written: about 15 and 40 ms on a laptop
+    assert max(work["quick"]) < 4_000_000 and max(work["thorough"]) < 10_000_000
 
 
 @KINDS

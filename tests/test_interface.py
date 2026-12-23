@@ -118,6 +118,37 @@ def test_mobile_sizes(app):
     assert sizes == ["28px", "20px"]
 
 
+@pytest.mark.parametrize("height", [450, 1500])
+@pytest.mark.parametrize("name, part", [
+    ("help", ".help-shortcut"), ("options", ".options-toggle-row"), ("items", ".help-modal-description"),
+    ("about", ".about-modal-header"), ("welcome", ".welcome-modal-header"),
+    ("confirmation", ".confirmation-modal-title, .confirmation-modal-close"),
+    ("export-progress", ".export-progress-container"),
+])
+def test_windows_have_the_same_sides(app, name, part, height):
+    """The same space left and right in every window, in the middle of the screen, with or without a scrollbar."""
+    width = app.page.viewport_size["width"]
+    app.page.set_viewport_size({"width": width, "height": height})
+    left, right, off_centre = app.js("""([name, part]) => {
+        const modal = document.getElementById(`${name}-modal`);
+        if (name === 'export-progress') app.showProgressModal('Exporting', 'Please wait');
+        else app.openModal(modal);
+        const box = modal.querySelector('[class$="modal-content"]').getBoundingClientRect();
+        const parts = [...modal.querySelectorAll(part)].map((element) => element.getBoundingClientRect());
+        return [
+            Math.min(...parts.map((rect) => rect.left)) - box.left - 1,
+            box.right - Math.max(...parts.map((rect) => rect.right)) - 1,
+            (box.left + box.right - innerWidth) / 2,
+        ];
+    }""", [name, part])
+    assert left == pytest.approx(right, abs=0.6)
+    assert off_centre == pytest.approx(0, abs=0.6)
+    small = name in ("confirmation", "export-progress")
+    expected = 20 if width <= 768 else 24 if small else 32
+    # On a phone, a scrollbar that takes up space (iPhones have none) may add its 8px to both sides
+    assert left == pytest.approx(expected, abs=0.6) or (width <= 768 and not small and left == pytest.approx(28, abs=0.6))
+
+
 def test_iphone_home_screen_uses_the_whole_screen(app):
     """With black-translucent, iOS leaves a strip at the bottom where nothing can be drawn."""
     style = app.page.locator("meta[name=apple-mobile-web-app-status-bar-style]").get_attribute("content")

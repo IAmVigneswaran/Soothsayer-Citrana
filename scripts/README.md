@@ -27,14 +27,13 @@ Remove everything at any time with `--clean` on either script.
 ./scripts/local-server.sh                # serve on http://localhost:8080
 ./scripts/local-server.sh --open         # also open the default browser
 ./scripts/local-server.sh --port 9000    # use another port
-./scripts/local-server.sh --analytics    # allow Google Analytics / Tag Manager
 ./scripts/local-server.sh --clean        # remove .build/
 ```
 
 Edit any file, then reload the page. Press **Ctrl+C** to stop.
 
 - Files are never cached, so a normal reload always picks up your latest edit.
-- Google Analytics and Tag Manager are blocked by default, so local testing does not affect the live statistics. The browser console lists the blocked scripts; that is expected.
+- Google Analytics and Tag Manager are blocked, so local testing does not affect the live statistics. The browser console lists the blocked scripts; that is expected.
 - The server is reachable from this computer only (`127.0.0.1`).
 - Missing files are listed by name, e.g. `[404] /favicon.ico`.
 

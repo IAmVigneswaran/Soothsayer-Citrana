@@ -54,7 +54,7 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 - File names keep dates such as **12/05/1990** (saved as 12-05-1990)
 - Session files are checked more strictly before opening, with a clear message when a file is damaged
 - Browser shortcuts such as **Ctrl+P** / **Cmd+P** no longer switch tools
-- Menus and windows fit on small screens
+- Menus and windows fit on small screens, and windows have the same space on the left and right
 - Opened from the iPhone Home Screen, Citrana reaches the bottom of the screen. If you already have the icon, use **Save Session** first, then remove it and add it again
 - Colours can still be changed when the colour picker fails to load
 
