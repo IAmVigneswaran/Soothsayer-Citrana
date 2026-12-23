@@ -123,3 +123,32 @@ def test_pan_with_the_hand_tool(app):
     assert app.js("app.stage.draggable()") is False
     assert app.grahas() == {}
     assert app.js("app.stage.x()") == pytest.approx(before + 60, abs=20)
+
+
+# The numbers and hyphens in these IDs could be taken for the number of a Bhava
+IDS = [
+    "3f2b8c1e-1234-4abc-9def-aabbccddeeff", "3f2b8c1e-ab12-4567-9def-aabbccddeeff", "3f2b8c1e-ab12-4abc-8123-aabbccddeeff",
+    "12345678-1234-4123-8123-123456789012", "abcdefab-cdef-4abc-adef-abcdefabcdef", "mb1x2y3zab4cd",
+]
+
+
+@pytest.mark.parametrize("graha_id", IDS)
+@pytest.mark.parametrize("kind", ["south", "north"])
+def test_menu_finds_the_graha_whatever_its_id_is(app, kind, graha_id):
+    app.create_chart(kind)
+    app.js("(id) => app.chartTemplates.addPlanetToHouse('Su', 11, null, id)", graha_id)
+    app.place("Mo", 4)
+    app.items("toggle-context-menu")
+    app.page.locator("#items-modal-close").click()
+    app.settle()
+    x, y = app.graha_point("Su")
+    app.touch("touchstart", x, y)
+    app.page.wait_for_function("!document.getElementById('context-menu').classList.contains('hidden')")
+    app.touch("touchend", x, y)
+    delete = '#context-menu [data-action="delete-planet"]'
+    assert app.page.locator(delete).get_attribute("data-house") == "11"
+    assert app.page.locator(delete).get_attribute("data-planetid") == graha_id
+    app.touch("touchstart", *middle_of(app, delete), delete)
+    app.touch("touchend", *middle_of(app, delete), delete)
+    app.settle()
+    assert list(app.grahas()) == ["Mo"]

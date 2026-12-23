@@ -240,24 +240,11 @@ class ContextMenu {
                 }
             }
 
-            if (name.startsWith('planet-hit-')) {
-                const planetId = name.slice('planet-hit-'.length);
-                const ctx = this.findPlanetContextById(planetId);
-                if (ctx) {
-                    return { kind: 'planet', ...ctx };
-                }
-            }
-
-            if (name.startsWith('planet-') && !name.startsWith('planet-hit-')) {
-                const match = name.match(/^planet-(.+)-(\d+)-(.+)$/);
-                if (match) {
-                    return {
-                        kind: 'planet',
-                        abbr: match[1],
-                        houseNumber: parseInt(match[2], 10),
-                        planetId: match[3]
-                    };
-                }
+            // The name of a Graha is never taken apart: its ID may contain hyphens and numbers
+            const planetId = node._planetId || (name.startsWith('planet-hit-') && name.slice('planet-hit-'.length));
+            const planet = this.findPlanetContextById(planetId);
+            if (planet) {
+                return { kind: 'planet', ...planet };
             }
 
             node = node.getParent();
@@ -524,6 +511,7 @@ class ContextMenu {
         return window.app?.chartTemplates?.getActiveTemplate() ?? null;
     }
 
+    /** The text of a Graha on the canvas. */
     findPlanetTextNode(houseNumber, planetId) {
         const template = this.getActiveChartTemplate();
         if (!template || !planetId) return null;
@@ -531,21 +519,7 @@ class ContextMenu {
         const chartGroup = template.getChartGroup();
         if (!chartGroup) return null;
 
-        const byId = chartGroup.findOne((node) => node.name()?.startsWith('planet-') && node._planetId === planetId);
-        if (byId) {
-            return byId;
-        }
-
-        const house = parseInt(houseNumber, 10);
-        const suffix = `-${house}-${planetId}`;
-
-        return chartGroup.findOne((node) => {
-            const name = node.name();
-            return name &&
-                name.startsWith('planet-') &&
-                !name.startsWith('planet-hit-') &&
-                name.endsWith(suffix);
-        });
+        return chartGroup.findOne((node) => node._planetId === planetId) ?? null;
     }
 
     openPlanetEditor(houseNumber, planetId) {

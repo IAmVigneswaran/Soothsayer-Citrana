@@ -254,7 +254,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 
 | Path | Lines | Description |
 |------|-------|-------------|
-| `index.html` | ~674 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, loading bar that counts real files); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
+| `index.html` | ~678 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, loading bar that counts real files); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
 | `robots.txt` | — | Search engine rules |
 | `sitemap.xml` | — | Sitemap |
 | `assets/css/styles.css` | ~3401 | Complete styling; `@font-face` Shantell Sans (`assets/fonts/`); primary mobile block + post-base overrides; JSColorPicker `--cp-*` theme; `.items-*` panel; `#graha-library.graha-library-hidden`; `.graha-library-dragging`; `.page-dots-chevron`; `.confirmation-modal--*` / `.confirmation-filename-*`; `#items-modal` pinned layout; `.help-intro` / `.help-subsection-title`; `.citrana-laser-canvas`; `.citrana-canvas-hints` / `.citrana-canvas-hint--*`; `.welcome-modal-backdrop`; `body.welcome-modal-open`; `body.presentation-view`; `.toolbar-scroll-*` |
@@ -264,7 +264,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-app-dialogs.js` | ~619 | Windows: opening, closing, keyboard focus, confirmations, Save As, progress, Welcome |
 | `assets/js/citrana-app-export.js` | ~236 | PNG export: picture, watermark, progress, download |
 | `assets/js/citrana-app-options.js` | ~263 | Options: every preference, its saved value, and its checkbox |
-| `assets/js/citrana-app-shortcuts.js` | ~129 | Keyboard shortcuts |
+| `assets/js/citrana-app-shortcuts.js` | ~132 | Keyboard shortcuts |
 | `assets/js/citrana-app-pointer.js` | ~229 | Mouse, touch, and scroll wheel on the canvas |
 | `assets/js/citrana-app-history.js` | ~264 | Undo, redo, and session files: capturing and restoring the canvas |
 | `assets/js/citrana-app-screen.js` | ~289 | Presentation View, toolbar scrolling, mobile browser fixes |
@@ -442,7 +442,7 @@ Key Methods:
 - `saveSession()` / `runSaveSession(fileName)` / `openSessionFromFile()` / `applyImportedSession()` / `restoreSessionState()`: `.citrana.json` via `CitranaSession`; Save As before save; open intro before file picker; progress modal during capture/restore; confirm before replace; `isSessionBusy` blocks concurrent save/open/export; `history.resetToState()` on import
 - `hasSessionContent()`: Whether chart or drawings exist before session replace prompt
 
-Keyboard shortcuts: `V` Select, `A` Arrow, `L` Line, `P` Pen, `K` Laser Pointer (when available), `T` Text, `H` Hand, `1`–`5` Graha Library pages, `I` Canvas Items (toggle open/close), `Ctrl+Z`/`Cmd+Z` undo, `Ctrl+Y`/`Ctrl+Shift+Z`/`Cmd+Shift+Z` redo, `+`/`-` zoom (when unlocked), `0` zoom to fit (other **Ctrl**/**Cmd**/**Alt** combinations are left to the browser), `Delete` remove selected Graha or delete selected drawing (Select tool), `?`/`/` Help, **Escape** close modal or exit Presentation View. No Heading shortcut. Ignored when a modal is open (except **Escape**/**Tab** for modal UX, and **I** to close Canvas Items when open) or any text field is focused.
+Keyboard shortcuts: `V` Select, `A` Arrow, `L` Line, `P` Pen, `K` Laser Pointer (when available), `T` Text, `H` Hand, `1`–`5` Graha Library pages, `I` Canvas Items (toggle open/close), `D` Show Aspect Lines on/off, `Ctrl+Z`/`Cmd+Z` undo, `Ctrl+Y`/`Ctrl+Shift+Z`/`Cmd+Shift+Z` redo, `+`/`-` zoom (when unlocked), `0` zoom to fit (other **Ctrl**/**Cmd**/**Alt** combinations are left to the browser), `Delete` remove selected Graha or delete selected drawing (Select tool), `?`/`/` Help, **Escape** close modal or exit Presentation View. No Heading shortcut. Ignored when a modal is open (except **Escape**/**Tab** for modal UX, and **I** to close Canvas Items when open) or any text field is focused.
 
 ### Loading (citrana-loading.js - ~132 lines)
 First visit only: shows Welcome before the program files have loaded, and fills its loading bar from files that have really arrived.

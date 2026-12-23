@@ -38,7 +38,7 @@ This codebase is developed using AI agents.
 - **Save and Open Session:** Download or restore `.citrana.json` files — chart, Grahas, Annotations, and Options; Save As dialog before download; **Open Session** dialog before the file picker; save to any cloud storage and **Open Session** on another device to resume where you left off
 - **Export PNG:** High-resolution images with optional transparency; Save As dialog before download
 - **Privacy:** Chart data stays in your browser — nothing is uploaded to our servers; refreshing starts a fresh session unless you save or export
-- **Keyboard shortcuts:** Tools (**K** laser, **I** Canvas Items), Graha Library pages **1**–**5**, undo/redo, zoom when unlocked, and **Delete** (selected Graha first, then selected Annotation) — press `?` or `/` in the app for the full list
+- **Keyboard shortcuts:** Tools (**K** laser, **I** Canvas Items, **D** Aspect Lines), Graha Library pages **1**–**5**, undo/redo, zoom when unlocked, and **Delete** (selected Graha first, then selected Annotation) — press `?` or `/` in the app for the full list
 
 ## Table of Contents
 
@@ -169,7 +169,7 @@ Only one chart per canvas. To start another chart, open a new browser tab or win
 Open **Options** from the gear icon in the toolbar (after Save).
 
 - **Zoom Step** — **Fine (1%)** is the default; **Small (~10%)**, **Medium (~20%)**, and **Large (~25%)** are also available. Applies to zoom buttons, keyboard **+**/**−**, and the scroll wheel when zoom is unlocked
-- **Show Aspect Lines** — select a Graha to see the Bhavas it aspects. Off by default
+- **Show Aspect Lines** — select a Graha to see the Bhavas it aspects. Off by default; press **D** (for Drishti) to turn it on or off
 - **Animate Aspect Lines** — the dots flow towards the aspected Bhavas, and lines glide to their new places when a Graha moves. On by default; always still in exported PNGs
 - **Which Grahas** — only the **Navagrahas** and **Maandi** have aspect lines, in English, Tamil, or Hindi. All other Grahas in the **Graha Library** do not
 - **Several Grahas at once** — pin a Graha to keep its lines up: **Shift-click** it, choose **Pin Aspect Lines** from its menu, or use the pin buttons under **Canvas Items**, which can also pin or unpin all of them. A Bhava aspected by several Grahas is divided into equal bands of their colours. Pins are saved in **Save Session**

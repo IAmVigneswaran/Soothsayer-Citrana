@@ -302,3 +302,57 @@ def test_focus_is_not_pulled_into_a_closed_window(app):
 def test_focus_moves_into_the_progress_window(app):
     app.js("app.showProgressModal('Exporting', 'Please wait')")
     app.page.wait_for_function("document.getElementById('export-progress-modal').contains(document.activeElement)", timeout=5000)
+
+
+@pytest.mark.parametrize("kind", ["south", "north"])
+def test_d_shows_and_hides_aspect_lines(app, kind):
+    lines = "app.layer.find((n) => (n.name() || '').startsWith('aspect-line-')).length"
+    app.create_chart(kind)
+    app.place("Sa", 7)
+    app.place("Ma", 2)
+    app.click(*app.graha_point("Sa"))
+    assert app.js(lines) == 0
+    for key in ("d", "D"):
+        app.page.keyboard.press(key)
+        app.settle()
+        assert app.js(lines) == 3
+        assert app.js("app.options.showAspectLines") is True
+        app.page.keyboard.press(key)
+        app.settle()
+        assert app.js(lines) == 0
+
+    # Pins are kept while the lines are hidden, and the choice is the one in Options
+    app.js("CitranaAspects.pinAll()")
+    app.page.keyboard.press("d")
+    app.settle()
+    assert app.js(lines) == 0
+    app.page.keyboard.press("d")
+    app.settle()
+    assert app.js(lines) == 6
+    app.page.locator("#options-btn").click()
+    assert app.page.locator("#show-aspect-lines-toggle").is_checked()
+    # Not while a window is open
+    app.page.keyboard.press("d")
+    assert app.js("app.options.showAspectLines") is True
+    app.page.locator("#options-modal-close").click()
+    app.reload()
+    assert app.js("app.options.showAspectLines") is True
+
+
+def test_d_is_left_alone_elsewhere(app):
+    """Typing, browser shortcuts, and holding the key down."""
+    state = "app.options.showAspectLines"
+    for combination in ("Control+d", "Meta+d", "Alt+d"):
+        app.page.keyboard.press(combination)
+        assert app.js(state) is False
+    app.create_chart("south")
+    app.place("Su", 7)
+    app.items("edit-graha")
+    app.page.wait_for_function("document.activeElement.id === 'text-edit-input'")
+    app.page.keyboard.type("d")
+    app.page.keyboard.press("Escape")
+    assert app.js(state) is False
+    for _ in range(5):
+        app.page.keyboard.down("d")  # repeats after the first
+    app.page.keyboard.up("d")
+    assert app.js(state) is True

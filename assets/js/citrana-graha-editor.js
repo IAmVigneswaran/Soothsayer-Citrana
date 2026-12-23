@@ -126,6 +126,7 @@ const CitranaGrahaEditor = (() => {
         close() {
             this.listeners.abort();
             CitranaColorPicker.setGrahaPickCallback(null);
+            this.bar.input.blur(); // or Firefox would still send it the next key
             this.bar.controls.style.display = 'none';
             this.bar.input.style.textDecoration = 'none';
             this.planetText.draggable(true);

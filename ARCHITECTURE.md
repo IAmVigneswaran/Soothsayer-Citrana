@@ -169,7 +169,7 @@ flowchart TB
 | `citrana-app-dialogs.js` | ~619 | Windows: opening, closing, keyboard focus, confirmations, Save As, progress, Welcome |
 | `citrana-app-export.js` | ~236 | PNG export: picture, watermark, progress, download |
 | `citrana-app-options.js` | ~263 | Options: every preference, its saved value, and its checkbox |
-| `citrana-app-shortcuts.js` | ~129 | Keyboard shortcuts |
+| `citrana-app-shortcuts.js` | ~132 | Keyboard shortcuts |
 | `citrana-app-pointer.js` | ~229 | Mouse, touch, and scroll wheel on the canvas |
 | `citrana-app-history.js` | ~264 | Undo, redo, and session files: capturing and restoring the canvas |
 | `citrana-app-screen.js` | ~289 | Presentation View, toolbar scrolling, mobile browser fixes |

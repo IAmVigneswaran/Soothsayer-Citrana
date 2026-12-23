@@ -87,7 +87,7 @@ const CitranaAppShortcuts = {
         }
     },
 
-    /** Single keys: tools, Graha Library pages, zoom, Delete, and Help. */
+    /** Single keys: tools, Graha Library pages, zoom, Aspect Lines, Delete, and Help. */
     handleCanvasKey(e) {
         const tools = { v: 'select', a: 'arrow', l: 'line', p: 'pen', k: 'laser', t: 'text', h: 'hand' };
         const key = e.key.toLowerCase();
@@ -110,6 +110,9 @@ const CitranaAppShortcuts = {
             }
         } else if (key === '0') {
             run(() => this.zoomToFit());
+        } else if (key === 'd') {
+            // D for Drishti. Holding the key down must not make the lines flicker.
+            run(() => !e.repeat && this.setShowAspectLines(!this.options.showAspectLines));
         } else if (key === 'delete') {
             this.handleDeleteKey(e);
         } else if (key === '?' || key === '/') {
