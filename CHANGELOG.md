@@ -49,7 +49,7 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 
 ### Under the hood
 
-- **Modular codebase** — the main app and each drawing tool are split into smaller files, which are easier to maintain and contribute to
+- **Modular codebase** — the main app and each drawing tool are split into smaller files, and both charts share one foundation, which makes them easier to maintain and contribute to
 - **Automated tests** — every update is checked in Chrome, Firefox, and Safari's engine, and at iPhone size
 
 ---

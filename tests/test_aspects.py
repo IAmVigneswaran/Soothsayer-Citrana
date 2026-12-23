@@ -85,7 +85,7 @@ def test_known_examples(lines, abbr, rashi, expected):
 def test_all_languages_and_nothing_else(app):
     """Tamil and Hindi follow the English Grahas; the other 30 library entries have no lines."""
     app.js("app.setAspectChoice('maandiAspects', [2, 7, 12])")  # none by default
-    pages = app.js("""[1, 2, 3, 4, 5].map((page) => Object.keys(app.planetSystem[`planetsPage${page}`])
+    pages = app.js("""[1, 2, 3, 4, 5].map((page) => Object.keys(app.planetSystem.pages[page - 1])
         .map((abbr) => [abbr, CitranaAspects.getAspects(abbr)]))""")
     english, karakas, tamil, hindi, upagrahas = pages
     assert {abbr: rule for abbr, rule in english if rule} == {**ASPECTS, "Ra": [3, 11], "Ke": [3, 11], "Md": [2, 7, 12]}
@@ -597,7 +597,7 @@ MAIN = ["Su", "Mo", "Me", "Ve", "Ma", "Ju", "Sa", "Ra", "Ke"]
 DRAW = """(charts) => charts.map(({ places, pins, selected }) => {
     const template = app.contextMenu.getActiveChartTemplate();
     template.clearAllPlanets();
-    places.forEach(([abbr, bhava], i) => template.addPlanetToHouse(abbr, bhava, null, `g${i}`, ...(template.houseDataNorth ? [null, false] : [false]), true));
+    places.forEach(([abbr, bhava], i) => template.addPlanetToHouse(abbr, bhava, null, `g${i}`, { skipSnapshot: true }));
     template.clearSelectedPlanet();
     CitranaAspects.setPins(pins.map((i) => `g${i}`));
     if (selected !== null) {

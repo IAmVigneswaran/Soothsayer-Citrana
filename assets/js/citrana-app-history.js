@@ -48,8 +48,7 @@ const CitranaAppHistory = {
         this.stage.position({ x: savedViewport.x, y: savedViewport.y });
         this.updateZoomLevel();
 
-        window.selectedBhavaSouth = null;
-        window.selectedBhavaNorth = null;
+        this.chartTemplates?.clearDropTarget();
         this.layer.batchDraw();
     },
 
@@ -249,8 +248,7 @@ const CitranaAppHistory = {
             this.updateZoomLevel();
         }
 
-        window.selectedBhavaSouth = null;
-        window.selectedBhavaNorth = null;
+        this.chartTemplates?.clearDropTarget();
         this.layer.batchDraw();
 
         const baseline = this.captureHistoryState();

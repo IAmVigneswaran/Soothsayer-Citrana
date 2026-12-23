@@ -14,6 +14,8 @@ class Citrana:
         """Wait until the canvas has drawn, including its hit areas, and short timers have run."""
         self.js("""async () => {
             await new Promise((done) => setTimeout(done, 40));
+            // Aspect lines are planned in the background
+            while (CitranaAspects.isPlanning()) await new Promise((done) => setTimeout(done, 10));
             app.layer.draw();
             await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         }""")

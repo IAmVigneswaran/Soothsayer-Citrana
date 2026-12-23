@@ -9,14 +9,47 @@ class ChartCoordinator {
         this.stage = stage;
         this.layer = layer;
         this.currentChartType = null;
-
-        // Initialize separate chart template instances
         this.southIndianTemplate = new SouthIndianChartTemplate(stage, layer);
         this.northIndianTemplate = new NorthIndianChartTemplate(stage, layer);
+        this.templates = [this.southIndianTemplate, this.northIndianTemplate];
+    }
 
-        if (stage && layer) {
-            citranaDebug('ChartCoordinator initialized with stage and layer');
+    /** The template of the chart on the canvas, or null. All work on a chart goes through this. */
+    getActiveTemplate() {
+        return this.templates.find((template) => template.settings.type === this.currentChartType) ?? null;
+    }
+
+    /** Remove the outline of a selected Graha. */
+    clearSelectedPlanet() {
+        this.templates.forEach((template) => template.clearSelectedPlanet());
+    }
+
+    /** Remove the highlight of a selected Bhava, which then no longer receives the next Graha. */
+    clearHighlight() {
+        this.templates.forEach((template) => template.clearHighlight());
+        this.clearDropTarget();
+    }
+
+    /** The Bhava that receives the next Graha from the library, wherever it is dropped. */
+    getDropTarget() {
+        return this.getActiveTemplate()?.dropTarget ?? null;
+    }
+
+    clearDropTarget() {
+        this.templates.forEach((template) => {
+            template.dropTarget = null;
+        });
+    }
+
+    /** Delete the selected Graha. @returns {boolean} False when none is selected */
+    removeSelectedPlanet() {
+        const template = this.getActiveTemplate();
+        const selected = template?.selectedPlanet;
+        if (!selected) {
+            return false;
         }
+        template.removePlanetFromHouseById(selected.houseNumber, selected.id);
+        return true;
     }
 
     getStage() {
@@ -43,12 +76,7 @@ class ChartCoordinator {
     }
 
     findHouseAtChartPoint(px, py) {
-        if (this.currentChartType === 'south-indian') {
-            return this.southIndianTemplate.findHouseAtChartPoint(px, py);
-        } else if (this.currentChartType === 'north-indian') {
-            return this.northIndianTemplate.findHouseAtChartPoint(px, py);
-        }
-        return null;
+        return this.getActiveTemplate()?.findHouseAtChartPoint(px, py) ?? null;
     }
 
     findHouseAtPointer(pointer) {
@@ -92,46 +120,32 @@ class ChartCoordinator {
         return null;
     }
 
-    createSouthIndianChart() {
+    /** @param {string} type - 'south-indian' or 'north-indian' */
+    createChart(type) {
         this.clearChart();
-        this.currentChartType = 'south-indian';
-        this.southIndianTemplate.createSouthIndianChart();
+        this.currentChartType = type;
+        this.getActiveTemplate().createChart();
         window.app?.notifyCanvasContentCreated?.();
+    }
+
+    createSouthIndianChart() {
+        this.createChart('south-indian');
     }
 
     createNorthIndianChart() {
-        this.clearChart();
-        this.currentChartType = 'north-indian';
-        this.northIndianTemplate.createNorthIndianChart();
-        window.app?.notifyCanvasContentCreated?.();
+        this.createChart('north-indian');
     }
 
     addPlanetToHouse(planetAbbr, houseNumber, label = null, id = null) {
-        if (this.currentChartType === 'south-indian') {
-            this.southIndianTemplate.addPlanetToHouse(planetAbbr, houseNumber, label, id);
-        } else if (this.currentChartType === 'north-indian') {
-            this.northIndianTemplate.addPlanetToHouse(planetAbbr, houseNumber, label, id);
-        }
+        this.getActiveTemplate()?.addPlanetToHouse(planetAbbr, houseNumber, label, id);
     }
 
     setLagnaHouse(houseNumber, options = {}) {
-        citranaDebug('ChartCoordinator - setLagnaHouse called with Bhava number:', houseNumber);
-        citranaDebug('Current chart type:', this.currentChartType);
-
-        if (this.currentChartType === 'south-indian') {
-            citranaDebug('Delegating to South Indian template');
-            this.southIndianTemplate.setLagnaHouse(houseNumber, options);
-        } else if (this.currentChartType === 'north-indian') {
-            citranaDebug('Delegating to North Indian template');
-            this.northIndianTemplate.setLagnaHouse(houseNumber, options);
-        } else {
-            citranaDebug('ERROR: Unknown chart type:', this.currentChartType);
-        }
+        this.getActiveTemplate()?.setLagnaHouse(houseNumber, options);
     }
 
     clearChart() {
-        this.southIndianTemplate.clearChart();
-        this.northIndianTemplate.clearChart();
+        this.templates.forEach((template) => template.clearChart());
         this.currentChartType = null;
     }
 
@@ -188,27 +202,14 @@ class ChartCoordinator {
     }
 
     zoomToFit() {
-        citranaDebug('zoomToFit called, currentChartType:', this.currentChartType);
-
-        if (this.currentChartType === 'south-indian' && this.southIndianTemplate?.chartGroupSouth) {
-            citranaDebug('Using South Indian zoomToFit');
-            this.southIndianTemplate.zoomToFit();
-        } else if (this.currentChartType === 'north-indian' && this.northIndianTemplate?.chartGroupNorth) {
-            citranaDebug('Using North Indian zoomToFit');
-            this.northIndianTemplate.zoomToFit();
+        const template = this.getActiveTemplate();
+        if (template?.getChartGroup()) {
+            template.zoomToFit();
         } else if (this.stage) {
-            citranaDebug('No active chart, using simple reset');
-            this.stage.scale({
-                x: 1,
-                y: 1
-            });
-            this.stage.position({
-                x: 0,
-                y: 0
-            });
+            this.stage.scale({ x: 1, y: 1 });
+            this.stage.position({ x: 0, y: 0 });
             this.stage.batchDraw();
         }
-
         this.updateZoomLevel();
     }
 
@@ -217,52 +218,26 @@ class ChartCoordinator {
     }
 
     getChartData() {
-        if (this.currentChartType === 'south-indian') {
-            return this.southIndianTemplate.getChartData();
-        } else if (this.currentChartType === 'north-indian') {
-            return this.northIndianTemplate.getChartData();
-        }
-        return {
-            chartType: null,
-            lagnaHouse: 1,
-            planetsByHouse: {}
-        };
+        return this.getActiveTemplate()?.getChartData() ?? { chartType: null, lagnaHouse: 1, planetsByHouse: {} };
     }
 
     loadChartData(data) {
-        if (!data) return;
-
-        this.clearChart();
-
-        if (!data.chartType) {
+        if (!data) {
             return;
         }
-
-        try {
+        this.clearChart();
+        if (data.chartType) {
             this.currentChartType = data.chartType;
-
-            if (data.chartType === 'south-indian') {
-                this.southIndianTemplate.loadChartData(data);
-            } else if (data.chartType === 'north-indian') {
-                this.northIndianTemplate.loadChartData(data);
-            }
-
-            citranaDebug('Chart data loaded successfully');
-        } catch (error) {
-            console.error('Error loading chart data:', error);
+            this.getActiveTemplate()?.loadChartData(data);
         }
     }
 
     clearAllPlanets() {
-        if (this.currentChartType === 'south-indian') {
-            this.southIndianTemplate.clearAllPlanets();
-        } else if (this.currentChartType === 'north-indian') {
-            this.northIndianTemplate.clearAllPlanets();
-        }
+        this.getActiveTemplate()?.clearAllPlanets();
     }
 
     hasActiveChart() {
-        return !!(this.southIndianTemplate?.chartGroupSouth || this.northIndianTemplate?.chartGroupNorth);
+        return Boolean(this.getActiveTemplate()?.getChartGroup());
     }
 
     /**
@@ -270,21 +245,8 @@ class ChartCoordinator {
      * @returns {{ x: number, y: number, width: number, height: number } | null}
      */
     getExportCropRect() {
-        const rects = [];
-
-        if (this.southIndianTemplate?.chartGroupSouth) {
-            rects.push(this.southIndianTemplate.chartGroupSouth.getClientRect());
-        } else if (this.northIndianTemplate?.chartGroupNorth) {
-            rects.push(this.northIndianTemplate.chartGroupNorth.getClientRect());
-            const tinyBoxes = this.northIndianTemplate.tinyBoxGroupNorth;
-            if (tinyBoxes && tinyBoxes.visible()) {
-                rects.push(tinyBoxes.getClientRect());
-            }
-        } else {
-            return null;
-        }
-
-        return this.unionClientRects(rects);
+        const parts = this.getActiveTemplate()?.getVisibleParts() ?? [];
+        return parts.length > 0 ? this.unionClientRects(parts.map((part) => part.getClientRect())) : null;
     }
 
     unionClientRects(rects) {

@@ -539,17 +539,25 @@ const CitranaAspectPaths = (() => {
     }
 
     /** Where it starts decides which knots it can untie, so try several orders and keep the best. */
-    function choose(options, effort) {
+    function* choose(options, effort) {
         const forwards = options.map((_, i) => i);
         const byFreedom = [...forwards].sort((a, b) => options[b][0].cost - options[a][0].cost);
         const orders = [forwards, [...forwards].reverse(), byFreedom, [...byFreedom].reverse()];
         const getTotal = (chosen) => chosen.reduce((sum, option, i) => (
             sum + option.cost + chosen.slice(0, i).reduce((shared, other) => shared + getCostTogether(option, other), 0)
         ), 0);
-        return orders.slice(0, effort.orders)
-            .map((order) => chooseInOrder(options, order))
-            .map((chosen) => ({ chosen, total: getTotal(chosen) }))
-            .reduce((a, b) => (b.total < a.total ? b : a)).chosen;
+        let best = null;
+        let bestTotal = Infinity;
+        for (const order of orders.slice(0, effort.orders)) {
+            const chosen = chooseInOrder(options, order);
+            const total = getTotal(chosen);
+            if (total < bestTotal) {
+                best = chosen;
+                bestTotal = total;
+            }
+            yield;
+        }
+        return best;
     }
 
     /**
@@ -564,6 +572,12 @@ const CitranaAspectPaths = (() => {
      * @param {boolean} [isQuick] - while dragging
      */
     function plan(arrows, scene, isQuick = false) {
+        const steps = planInSteps(arrows, scene, isQuick);
+        while (!steps.next().done);
+    }
+
+    /** The same, a few milliseconds at a time. The arrows get their curves with the last step. */
+    function* planInSteps(arrows, scene, isQuick = false) {
         const effort = isQuick ? EFFORT.quick : EFFORT.thorough;
         const corners = Object.values(scene.houses).flatMap((house) => getOutline(house));
         const xs = corners.filter((_, i) => i % 2 === 0);
@@ -583,6 +597,7 @@ const CitranaAspectPaths = (() => {
         });
 
         whole.origins = origins;
+        yield;
 
         const bundles = new Map();
         arrows.forEach((arrow) => {
@@ -591,7 +606,8 @@ const CitranaAspectPaths = (() => {
         });
         const sorted = [...bundles.values()].sort((a, b) => a[0].from - b[0].from || a[0].to - b[0].to);
 
-        const options = sorted.map((bundle) => {
+        const options = [];
+        for (const bundle of sorted) {
             const { from, to } = bundle[0];
             const target = getCentre(getOutline(scene.houses[to]));
             const centre = getCentre(getOutline(scene.houses[from]));
@@ -602,10 +618,11 @@ const CitranaAspectPaths = (() => {
             const order = ({ start }) => -(target.y - centre.y) * start.x + (target.x - centre.x) * start.y;
             bundle.sort((a, b) => order(a) - order(b));
             // Arrows coming back the other way take the other side
-            return getOptions(bundle, whole, bundles.has(`${to}-${from}`) ? bundle.length / 2 : 0, effort);
-        });
+            options.push(getOptions(bundle, whole, bundles.has(`${to}-${from}`) ? bundle.length / 2 : 0, effort));
+            yield;
+        }
 
-        const chosen = choose(options, effort);
+        const chosen = yield* choose(options, effort);
         sorted.forEach((bundle, i) => bundle.forEach((arrow, n) => {
             const { at, end } = chosen[i].lines[n];
             arrow.curve = getPoints(at, end, CURVE_STEPS);
@@ -620,5 +637,5 @@ const CitranaAspectPaths = (() => {
         }));
     }
 
-    return { HEAD_LENGTH, HEAD_WIDTH, getOutline, getCentre, getHead, plan, blend };
+    return { HEAD_LENGTH, HEAD_WIDTH, getOutline, getCentre, getHead, plan, planInSteps, blend };
 })();

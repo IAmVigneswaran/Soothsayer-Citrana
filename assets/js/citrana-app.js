@@ -182,15 +182,11 @@ class CitranaApp {
     }
 
     clearPlanetSelection() {
-        this.chartTemplates?.southIndianTemplate?.clearSelectedPlanet?.();
-        this.chartTemplates?.northIndianTemplate?.clearSelectedPlanet?.();
+        this.chartTemplates?.clearSelectedPlanet();
     }
 
     clearBhavaHighlight() {
-        this.chartTemplates?.southIndianTemplate?.clearHighlight?.();
-        this.chartTemplates?.northIndianTemplate?.clearHighlight?.();
-        window.selectedBhavaSouth = null;
-        window.selectedBhavaNorth = null;
+        this.chartTemplates?.clearHighlight();
     }
 
     /**
@@ -217,38 +213,14 @@ class CitranaApp {
      * @returns {{ type: 'graha'|'bhava'|'annotation', houseNumber?: number, planetId?: string, shapeIndex?: number }|null}
      */
     getCanvasSelection() {
-        const chartType = this.chartTemplates?.currentChartType;
-
-        if (chartType === 'south-indian') {
-            const template = this.chartTemplates.southIndianTemplate;
-            const selectedPlanet = template?.selectedPlanet;
-            if (selectedPlanet) {
-                return {
-                    type: 'graha',
-                    houseNumber: selectedPlanet.houseNumber,
-                    planetId: selectedPlanet.id
-                };
-            }
-
-            const houseNumber = template?.selectedHouse || window.selectedBhavaSouth;
-            if (houseNumber) {
-                return { type: 'bhava', houseNumber: parseInt(houseNumber, 10) };
-            }
-        } else if (chartType === 'north-indian') {
-            const template = this.chartTemplates.northIndianTemplate;
-            const selectedPlanet = template?.selectedPlanet;
-            if (selectedPlanet) {
-                return {
-                    type: 'graha',
-                    houseNumber: selectedPlanet.houseNumber,
-                    planetId: selectedPlanet.id
-                };
-            }
-
-            const houseNumber = template?.selectedHouse || window.selectedBhavaNorth;
-            if (houseNumber) {
-                return { type: 'bhava', houseNumber: parseInt(houseNumber, 10) };
-            }
+        const template = this.chartTemplates?.getActiveTemplate();
+        if (template?.selectedPlanet) {
+            const { houseNumber, id } = template.selectedPlanet;
+            return { type: 'graha', houseNumber, planetId: id };
+        }
+        const houseNumber = template?.selectedHouse || template?.dropTarget;
+        if (houseNumber) {
+            return { type: 'bhava', houseNumber };
         }
 
         const selectedShape = this.drawingTools?.selectedShape;
@@ -476,8 +448,7 @@ class CitranaApp {
         this.stage.batchDraw();
         this.chartTemplates.clearChart();
         localStorage.removeItem('citranaChartData');
-        window.selectedBhavaSouth = null;
-        window.selectedBhavaNorth = null;
+        this.chartTemplates?.clearDropTarget();
         this.recordHistory('Clear canvas');
         citranaDebug('Chart cleared');
     }
@@ -488,8 +459,7 @@ class CitranaApp {
         // Clear all annotations/drawings
         this.drawingTools.clearAll();
         // Clear bhava selection used as drop fallback
-        window.selectedBhavaSouth = null;
-        window.selectedBhavaNorth = null;
+        this.chartTemplates?.clearDropTarget();
         this.recordHistory('Reset chart');
         this.layer.batchDraw();
         citranaDebug('Chart reset: all Grahas and annotations cleared');

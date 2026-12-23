@@ -9,30 +9,8 @@
 const CitranaAppShortcuts = {
     setupKeyboardShortcuts() {
         document.addEventListener('keydown', (e) => {
-            // Check if we're in text editing mode
-            const textarea = document.querySelector('.konva-textarea');
-            const textEditInput = document.getElementById('text-edit-input');
-            if ((textarea && document.activeElement === textarea) ||
-                (textEditInput && document.activeElement === textEditInput)) {
-                // Only allow Enter and Escape in text editing mode
-                if (e.key === 'Enter' || e.key === 'Escape') {
-                    return; // Let the textarea handle these
-                }
-                return; // Ignore all other keyboard shortcuts during text editing
-            }
-
-            if (e.key === 'Escape' && this.dismissActiveModalOnEscape()) {
-                e.preventDefault();
-                return;
-            }
-
-            if (e.key === 'Escape' && this.presentationView && !e.defaultPrevented && !this.getActiveModal()) {
-                e.preventDefault();
-                this.togglePresentationView();
-                return;
-            }
-
-            if (e.key === 'Tab' && this.trapModalFocus(e)) {
+            // Some browsers send an event without a key when they fill in a field
+            if (!e.key || this.isEditingTextInPlace() || this.handleWindowKey(e)) {
                 return;
             }
 
@@ -41,121 +19,111 @@ const CitranaAppShortcuts = {
             if (isTyping && !this.isModalBlockingShortcuts()) {
                 return;
             }
-
-            if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                const itemsModal = document.getElementById('items-modal');
-                if (itemsModal?.classList.contains('active')) {
-                    e.preventDefault();
-                    this.itemsMenu?.close();
-                    return;
-                }
-                if (!this.isModalBlockingShortcuts()) {
-                    e.preventDefault();
-                    this.itemsMenu?.open();
-                }
+            if (this.handleItemsKey(e) || this.isModalBlockingShortcuts()) {
                 return;
             }
-
-            if (this.isModalBlockingShortcuts()) {
-                return;
-            }
-
             // Ctrl/Cmd/Alt combinations belong to the browser, except undo and redo
             if (e.ctrlKey || e.metaKey || e.altKey) {
-                const key = e.key.toLowerCase();
-                if (!e.altKey && key === 'z' && !e.shiftKey) {
-                    e.preventDefault();
-                    this.undo();
-                } else if (!e.altKey && (key === 'y' || (key === 'z' && e.shiftKey))) {
-                    e.preventDefault();
-                    this.redo();
-                }
+                this.handleUndoKey(e);
                 return;
             }
-
-            // Tool shortcuts
-            if (e.key === 'v' || e.key === 'V') {
-                e.preventDefault();
-                this.setTool('select');
-            } else if (e.key === 'a' || e.key === 'A') {
-                e.preventDefault();
-                this.setTool('arrow');
-            } else if (e.key === 'l' || e.key === 'L') {
-                e.preventDefault();
-                this.setTool('line');
-            } else if (e.key === 'p' || e.key === 'P') {
-                e.preventDefault();
-                this.setTool('pen');
-            } else if ((e.key === 'k' || e.key === 'K') && this.drawingTools?.isLaserToolAvailable()) {
-                e.preventDefault();
-                this.setTool('laser');
-            } else if (e.key === 't' || e.key === 'T') {
-                e.preventDefault();
-                this.setTool('text');
-            } else if (e.key === 'h' || e.key === 'H') {
-                e.preventDefault();
-                this.setTool('hand');
-            } else if (e.key >= '1' && e.key <= '5') {
-                const page = parseInt(e.key, 10);
-                if (this.planetSystem?.goToPage(page)) {
-                    e.preventDefault();
-                }
-            }
-
-            // Zoom shortcuts
-            if (e.key === '+' || e.key === '=') {
-                if (!this.zoomLocked) {
-                    e.preventDefault();
-                    this.zoomIn();
-                }
-            } else if (e.key === '-') {
-                if (!this.zoomLocked) {
-                    e.preventDefault();
-                    this.zoomOut();
-                }
-            } else if (e.key === '0') {
-                e.preventDefault();
-                this.zoomToFit();
-            }
-
-            // Delete: selected Graha first, else selected drawing (Select tool only)
-            if (e.key === 'Delete') {
-                const chartType = this.chartTemplates?.currentChartType;
-                if (chartType === 'south-indian') {
-                    const selected = this.chartTemplates.southIndianTemplate?.selectedPlanet;
-                    if (selected) {
-                        e.preventDefault();
-                        this.chartTemplates.southIndianTemplate.removePlanetFromHouseById(
-                            selected.houseNumber,
-                            selected.id
-                        );
-                        return;
-                    }
-                } else if (chartType === 'north-indian') {
-                    const selected = this.chartTemplates.northIndianTemplate?.selectedPlanet;
-                    if (selected) {
-                        e.preventDefault();
-                        this.chartTemplates.northIndianTemplate.removePlanetFromHouseById(
-                            selected.houseNumber,
-                            selected.id
-                        );
-                        return;
-                    }
-                }
-                if (this.currentTool === 'select') {
-                    e.preventDefault();
-                    this.drawingTools.deleteSelectedShape();
-                }
-            }
-
-            // Help modal shortcut
-            if (e.key === '?' || e.key === '/') {
-                e.preventDefault();
-                const helpModal = document.getElementById('help-modal');
-                if (helpModal) {
-                    this.openModal(helpModal);
-                }
-            }
+            this.handleCanvasKey(e);
         });
+    },
+
+    /** Text on the canvas and the Graha bar handle every key themselves. */
+    isEditingTextInPlace() {
+        const { activeElement } = document;
+        return Boolean(activeElement) && (activeElement === document.querySelector('.konva-textarea')
+            || activeElement === document.getElementById('text-edit-input'));
+    },
+
+    /** Escape and Tab in windows, and Escape in Presentation View. @returns {boolean} True when used */
+    handleWindowKey(e) {
+        if (e.key === 'Tab') {
+            return this.trapModalFocus(e);
+        }
+        if (e.key !== 'Escape') {
+            return false;
+        }
+        if (this.dismissActiveModalOnEscape()) {
+            e.preventDefault();
+            return true;
+        }
+        if (this.presentationView && !e.defaultPrevented && !this.getActiveModal()) {
+            e.preventDefault();
+            this.togglePresentationView();
+            return true;
+        }
+        return false;
+    },
+
+    /** I opens and closes Canvas Items. @returns {boolean} True for this key, used or not */
+    handleItemsKey(e) {
+        if (e.key.toLowerCase() !== 'i' || e.ctrlKey || e.metaKey || e.altKey) {
+            return false;
+        }
+        if (document.getElementById('items-modal')?.classList.contains('active')) {
+            e.preventDefault();
+            this.itemsMenu?.close();
+        } else if (!this.isModalBlockingShortcuts()) {
+            e.preventDefault();
+            this.itemsMenu?.open();
+        }
+        return true;
+    },
+
+    handleUndoKey(e) {
+        const key = e.key.toLowerCase();
+        if (e.altKey) {
+            return;
+        }
+        if (key === 'z' && !e.shiftKey) {
+            e.preventDefault();
+            this.undo();
+        } else if (key === 'y' || key === 'z') {
+            e.preventDefault();
+            this.redo();
+        }
+    },
+
+    /** Single keys: tools, Graha Library pages, zoom, Delete, and Help. */
+    handleCanvasKey(e) {
+        const tools = { v: 'select', a: 'arrow', l: 'line', p: 'pen', k: 'laser', t: 'text', h: 'hand' };
+        const key = e.key.toLowerCase();
+        const run = (action) => {
+            e.preventDefault();
+            action();
+        };
+
+        if (Object.hasOwn(tools, key)) {
+            if (key !== 'k' || this.drawingTools?.isLaserToolAvailable()) {
+                run(() => this.setTool(tools[key]));
+            }
+        } else if (key >= '1' && key <= '5') {
+            if (this.planetSystem?.goToPage(parseInt(key, 10))) {
+                e.preventDefault();
+            }
+        } else if (['+', '=', '-'].includes(key)) {
+            if (!this.zoomLocked) {
+                run(() => (key === '-' ? this.zoomOut() : this.zoomIn()));
+            }
+        } else if (key === '0') {
+            run(() => this.zoomToFit());
+        } else if (key === 'delete') {
+            this.handleDeleteKey(e);
+        } else if (key === '?' || key === '/') {
+            run(() => this.openModal(document.getElementById('help-modal')));
+        }
+    },
+
+    /** The selected Graha first, else the selected drawing (Select tool only). */
+    handleDeleteKey(e) {
+        if (this.chartTemplates?.removeSelectedPlanet()) {
+            e.preventDefault();
+        } else if (this.currentTool === 'select') {
+            e.preventDefault();
+            this.drawingTools.deleteSelectedShape();
+        }
     }
 };

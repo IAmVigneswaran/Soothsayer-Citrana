@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 
 
@@ -142,3 +144,27 @@ def test_centre_label_can_be_emptied(app):
     # One edit is one undo step
     app.undo()
     assert app.js(f"{label}.text()") == "Rashi Chart 1\nD1"
+
+
+@pytest.mark.parametrize("is_secure", [True, False])
+def test_every_graha_has_a_uuid(app, is_secure):
+    """Also on a page over plain http, where browsers do not offer randomUUID()."""
+    if not is_secure:
+        app.js("Object.defineProperty(crypto, 'randomUUID', { value: undefined })")
+    app.create_chart("north")
+    for bhava in (1, 1, 5):
+        app.place("Su", bhava)
+    ids = app.js("Object.values(app.chartTemplates.getChartData().planetsByHouse).flat().map((graha) => graha.id)")
+    assert len(set(ids)) == 3
+    assert all(str(uuid.UUID(value)) == value and uuid.UUID(value).version == 4 for value in ids)
+
+
+def test_an_older_id_is_kept(app):
+    """Grahas from earlier versions keep the ID they were saved with."""
+    app.create_chart("south")
+    app.js("app.chartTemplates.addPlanetToHouse('Su', 1, null, 'mb1x2y3zab4cd')")
+    session = app.js("JSON.parse(JSON.stringify(CitranaSession.capture(app)))")
+    app.js("app.clearChart()")
+    app.js("(session) => app.applyImportedSession(session)", session)
+    app.page.wait_for_function("app.chartTemplates.getChartData().planetsByHouse[1]")
+    assert app.js("app.chartTemplates.getChartData().planetsByHouse[1][0].id") == "mb1x2y3zab4cd"

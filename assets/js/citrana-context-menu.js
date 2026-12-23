@@ -49,109 +49,73 @@ class ContextMenu {
     }
 
     setupEventListeners() {
-        // Prevent default context menu on canvas
         const canvas = document.getElementById('canvas-container');
-
         if (canvas) {
-            // Desktop: Right-click context menu
             canvas.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
-                if (this.shouldBlockCanvasContextMenu()) {
-                    return;
-                }
-                this.openContextMenuAtClientPoint(e.clientX, e.clientY);
-            });
-
-            // Mobile: Long press for context menu (Select tool only)
-            let longPressTimer = null;
-            let longPressTriggered = false;
-
-            canvas.addEventListener('touchstart', (e) => {
-                if (e.touches.length !== 1) {
-                    return;
-                }
-
-                if (this.shouldBlockCanvasContextMenu()) {
-                    return;
-                }
-
-                longPressTriggered = false;
-                const clientX = e.touches[0].clientX;
-                const clientY = e.touches[0].clientY;
-                longPressTimer = setTimeout(() => {
-                    e.preventDefault();
-                    longPressTriggered = true;
-                    this.openContextMenuAtClientPoint(clientX, clientY);
-                }, 500);
-            }, { passive: false });
-
-            canvas.addEventListener('touchmove', (e) => {
-                // Cancel long press if user moves finger
-                if (longPressTimer) {
-                    clearTimeout(longPressTimer);
-                    longPressTimer = null;
+                if (!this.shouldBlockCanvasContextMenu()) {
+                    this.openContextMenuAtClientPoint(e.clientX, e.clientY);
                 }
             });
-
-            canvas.addEventListener('touchend', (e) => {
-                // Cancel long press if user lifts finger before threshold
-                if (longPressTimer) {
-                    clearTimeout(longPressTimer);
-                    longPressTimer = null;
-                }
-
-                // If long press was triggered, prevent the menu from being hidden
-                if (longPressTriggered) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    // Reset the flag after a short delay to allow normal touch behavior
-                    setTimeout(() => {
-                        longPressTriggered = false;
-                    }, 100);
-                }
-            });
-
-            canvas.addEventListener('touchcancel', (e) => {
-                // Cancel long press if touch is cancelled
-                if (longPressTimer) {
-                    clearTimeout(longPressTimer);
-                    longPressTimer = null;
-                }
-            });
+            this.setupLongPress(canvas);
         } else {
             console.error('Canvas container not found for context menu');
         }
+        this.setupHiding();
+    }
 
-        // Hide menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (this.menu && !this.menu.contains(e.target)) {
+    /** Touch: hold a finger still on the canvas to open the menu (Select tool only). */
+    setupLongPress(canvas) {
+        const HOLD_TIME = 500;
+        let timer = null;
+        let hasOpened = false;
+        const cancel = () => {
+            clearTimeout(timer);
+            timer = null;
+        };
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1 || this.shouldBlockCanvasContextMenu()) {
+                return;
+            }
+            hasOpened = false;
+            const { clientX, clientY } = e.touches[0];
+            timer = setTimeout(() => {
+                e.preventDefault();
+                hasOpened = true;
+                this.openContextMenuAtClientPoint(clientX, clientY);
+            }, HOLD_TIME);
+        }, { passive: false });
+        canvas.addEventListener('touchmove', cancel);
+        canvas.addEventListener('touchcancel', cancel);
+        canvas.addEventListener('touchend', (e) => {
+            cancel();
+            // Lifting the finger that opened the menu must not close it again
+            if (hasOpened) {
+                e.preventDefault();
+                e.stopPropagation();
+                setTimeout(() => {
+                    hasOpened = false;
+                }, 100);
+            }
+        });
+    }
+
+    /** Close the menu with a click or tap elsewhere, or with Escape. */
+    setupHiding() {
+        const hideIfOutside = (target) => {
+            if (this.menu && !this.menu.contains(target)) {
                 this.hide();
             }
-        });
-
-        // Hide menu when touching outside (mobile) - but not immediately after long press
-        document.addEventListener('touchend', (e) => {
-            // Add a small delay to prevent immediate hiding after long press
-            setTimeout(() => {
-                if (this.menu && !this.menu.contains(e.target)) {
-                    this.hide();
-                }
-            }, 150);
-        });
-
-        // Prevent immediate hiding when touching inside the menu
+        };
+        document.addEventListener('click', (e) => hideIfOutside(e.target));
+        // A little later, so that a long press does not close what it has just opened
+        document.addEventListener('touchend', (e) => setTimeout(() => hideIfOutside(e.target), 150));
         document.addEventListener('touchstart', (e) => {
-            citranaDebug('[CONTEXT MENU] Document touchstart, target:', e.target);
-            if (this.menu && this.menu.contains(e.target)) {
-                citranaDebug('[CONTEXT MENU] Touching inside menu, preventing propagation');
-                // Prevent the touchstart from triggering the hide logic
+            if (this.menu?.contains(e.target)) {
                 e.stopPropagation();
             }
-        }, {
-            passive: false
-        });
-
-        // Hide menu on escape key
+        }, { passive: false });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !this.menu.classList.contains('hidden')) {
                 // Marks the key as used, so Escape does not also exit Presentation View
@@ -311,13 +275,9 @@ class ContextMenu {
 
         if (target?.kind === 'house') {
             const template = this.getActiveChartTemplate();
-            if (template?.highlightHouse) {
+            if (template) {
                 template.highlightHouse(target.houseNumber);
-            }
-            if (window.app?.chartTemplates?.currentChartType === 'south-indian') {
-                window.selectedBhavaSouth = target.houseNumber;
-            } else if (window.app?.chartTemplates?.currentChartType === 'north-indian') {
-                window.selectedBhavaNorth = target.houseNumber;
+                template.dropTarget = target.houseNumber;
             }
             this.showHouseMenu(clientX, clientY, target.houseNumber);
             return;
@@ -415,13 +375,7 @@ class ContextMenu {
         const chartType = window.app?.chartTemplates?.currentChartType;
         const chartName = chartType === 'south-indian' ? 'South Indian' : 'North Indian';
 
-        let houseLabel = houseNumber;
-        if (chartType === 'south-indian') {
-            const template = window.app?.chartTemplates?.southIndianTemplate;
-            if (template) {
-                houseLabel = template.getBhavaNumberForHouse(parseInt(houseNumber, 10));
-            }
-        }
+        const houseLabel = this.getActiveChartTemplate()?.getBhavaNumberForHouse(parseInt(houseNumber, 10)) ?? houseNumber;
 
         const headerSuffix = `Bhava ${houseLabel}`;
 
@@ -567,14 +521,7 @@ class ContextMenu {
     }
 
     getActiveChartTemplate() {
-        const chartType = window.app?.chartTemplates?.currentChartType;
-        if (chartType === 'south-indian') {
-            return window.app.chartTemplates.southIndianTemplate;
-        }
-        if (chartType === 'north-indian') {
-            return window.app.chartTemplates.northIndianTemplate;
-        }
-        return null;
+        return window.app?.chartTemplates?.getActiveTemplate() ?? null;
     }
 
     findPlanetTextNode(houseNumber, planetId) {
@@ -692,7 +639,7 @@ class ContextMenu {
 
             case 'set-first-house':
                 if (houseNumber && window.app?.chartTemplates?.currentChartType === 'north-indian') {
-                    const template = window.app.chartTemplates.northIndianTemplate;
+                    const template = this.getActiveChartTemplate();
                     const visualHouse = parseInt(houseNumber, 10);
                     const rashiLagna = template.getRashiNumberForHouse(visualHouse);
                     window.app.chartTemplates.setLagnaHouse(rashiLagna);

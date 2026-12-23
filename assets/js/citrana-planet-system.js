@@ -29,332 +29,12 @@ class PlanetSystem {
         this.initialX = 0;
         this.initialY = 0;
 
-        // Graha data - Page 1 (Traditional Grahas)
-        // Contains the 12 traditional grahas used in Vedic astrology
-        // To add more Grahas to this page, simply add new entries to this object
-        // Structure: { abbreviation: { name, fullName, color } }
-        this.planetsPage1 = {
-            'Lg': {
-                name: 'Lagna',
-                fullName: 'Lagna',
-                color: '#000000'
-            },
-            'Su': {
-                name: 'Sun',
-                fullName: 'Sun',
-                color: '#e2792e'
-            },
-            'Mo': {
-                name: 'Moon',
-                fullName: 'Moon',
-                color: '#868484'
-            },
-            'Me': {
-                name: 'Mercury',
-                fullName: 'Mercury',
-                color: '#08b130'
-            },
-            'Ve': {
-                name: 'Venus',
-                fullName: 'Venus',
-                color: '#eb539f'
-            },
-            'Ma': {
-                name: 'Mars',
-                fullName: 'Mars',
-                color: '#da3b26'
-            },
-            'Ju': {
-                name: 'Jupiter',
-                fullName: 'Jupiter',
-                color: '#ffa200'
-            },
-            'Sa': {
-                name: 'Saturn',
-                fullName: 'Saturn',
-                color: '#3274b5'
-            },
-            'Ra': {
-                name: 'Rahu',
-                fullName: 'Rahu',
-                color: '#4c4b4b'
-            },
-            'Ke': {
-                name: 'Ketu',
-                fullName: 'Ketu',
-                color: '#4c4b4b'
-            },
-            'Md': {
-                name: 'Maandi',
-                fullName: 'Maandi',
-                color: '#000000'
-            },
-            'Cu': {
-                name: 'Custom',
-                fullName: 'Custom',
-                color: '#000000'
-            }
-        };
-
-        // Graha data - Page 2 (Jaimini Karakas)
-        this.planetsPage2 = {
-            'AK': {
-                name: 'AK',
-                fullName: 'AK',
-                color: '#000000'
-            },
-            'AmK': {
-                name: 'AmK',
-                fullName: 'AmK',
-                color: '#000000'
-            },
-            'BK': {
-                name: 'BK',
-                fullName: 'BK',
-                color: '#000000'
-            },
-            'MK': {
-                name: 'MK',
-                fullName: 'MK',
-                color: '#000000'
-            },
-            'PK': {
-                name: 'PK',
-                fullName: 'PK',
-                color: '#000000'
-            },
-            'GK': {
-                name: 'GK',
-                fullName: 'GK',
-                color: '#000000'
-            },
-            'DK': {
-                name: 'DK',
-                fullName: 'DK',
-                color: '#000000'
-            },
-            'AL': {
-                name: 'AL',
-                fullName: 'AL',
-                color: '#000000'
-            },
-            'UL': {
-                name: 'UL',
-                fullName: 'UL',
-                color: '#000000'
-            },
-            'KL': {
-                name: 'KL',
-                fullName: 'KL',
-                color: '#000000'
-            },
-            'HL': {
-                name: 'HL',
-                fullName: 'HL',
-                color: '#000000'
-            },
-            'SL': {
-                name: 'SL',
-                fullName: 'SL',
-                color: '#000000'
-            }
-        };
-
-        // Graha data - Page 3 (In Tamil)
-        this.planetsPage3 = {
-            'ல': {
-                name: 'லக்கினம்',
-                fullName: 'லக்கினம்',
-                color: '#000000'
-            },
-            'சூ': {
-                name: 'சூரியன்',
-                fullName: 'சூரியன்',
-                color: '#e2792e'
-            },
-            'சந்': {
-                name: 'சந்திரன்',
-                fullName: 'சந்திரன்',
-                color: '#868484'
-            },
-            'பு': {
-                name: 'புதன்',
-                fullName: 'புதன்',
-                color: '#08b130'
-            },
-            'சுக்': {
-                name: 'சுக்ரன்',
-                fullName: 'சுக்ரன்',
-                color: '#eb539f'
-            },
-            'செவ்': {
-                name: 'செவ்வாய்',
-                fullName: 'செவ்வாய்',
-                color: '#da3b26'
-            },
-            'குரு': {
-                name: 'குரு',
-                fullName: 'குரு',
-                color: '#ffa200'
-            },
-            'சனி': {
-                name: 'சனி',
-                fullName: 'சனி',
-                color: '#3274b5'
-            },
-            'ரா': {
-                name: 'ராகு',
-                fullName: 'ராகு',
-                color: '#4c4b4b'
-            },
-            'கே': {
-                name: 'கேது',
-                fullName: 'கேது',
-                color: '#4c4b4b'
-            },
-            'மா': {
-                name: 'மாந்தி',
-                fullName: 'மாந்தி',
-                color: '#000000'
-            },
-            'ப': {
-                name: 'பயன்',
-                fullName: 'பயன்',
-                color: '#000000'
-            }
-        };
-
-        // Graha data - Page 4 (In Hindi)
-        this.planetsPage4 = {
-            'लग्न': {
-                name: 'लग्न',
-                fullName: 'लग्न',
-                color: '#000000'
-            },
-            'सूर्य': {
-                name: 'सूर्य',
-                fullName: 'सूर्य',
-                color: '#e2792e'
-            },
-            'चंद्र': {
-                name: 'चंद्र',
-                fullName: 'चंद्र',
-                color: '#868484'
-            },
-            'बुद्ध': {
-                name: 'बुद्ध',
-                fullName: 'बुद्ध',
-                color: '#08b130'
-            },
-            'शुक्र': {
-                name: 'शुक्र',
-                fullName: 'शुक्र',
-                color: '#eb539f'
-            },
-            'मंगल': {
-                name: 'मंगल',
-                fullName: 'मंगल',
-                color: '#da3b26'
-            },
-            'गुरु': {
-                name: 'गुरु',
-                fullName: 'गुरु',
-                color: '#ffa200'
-            },
-            'शनि': {
-                name: 'शनि',
-                fullName: 'शनि',
-                color: '#3274b5'
-            },
-            'राहु': {
-                name: 'राहु',
-                fullName: 'राहु',
-                color: '#4c4b4b'
-            },
-            'केतु': {
-                name: 'केतु',
-                fullName: 'केतु',
-                color: '#4c4b4b'
-            },
-            'मांदी': {
-                name: 'मांदी',
-                fullName: 'मांदी',
-                color: '#000000'
-            },
-            'कस': {
-                name: 'कस्टम',
-                fullName: 'कस्टम',
-                color: '#000000'
-            }
-        };
-
-        // Graha data - Page 5 (Upagrahas & Outer Grahas)
-        this.planetsPage5 = {
-            'Dh': {
-                name: 'Dhuma',
-                fullName: 'Dhuma',
-                color: '#000000'
-            },
-            'Vy': {
-                name: 'Vyatipata',
-                fullName: 'Vyatipata',
-                color: '#000000'
-            },
-            'Pv': {
-                name: 'Parivesha',
-                fullName: 'Parivesha',
-                color: '#000000'
-            },
-            'Ic': {
-                name: 'Indra Chapa',
-                fullName: 'Indra Chapa',
-                color: '#000000'
-            },
-            'Uk': {
-                name: 'Upaketu',
-                fullName: 'Upaketu',
-                color: '#000000'
-            },
-            'Kl': {
-                name: 'Kala',
-                fullName: 'Kala',
-                color: '#000000'
-            },
-            'Mr': {
-                name: 'Mrityu',
-                fullName: 'Mrityu',
-                color: '#000000'
-            },
-            'Ap': {
-                name: 'Ardha Prahara',
-                fullName: 'Ardha Prahara',
-                color: '#000000'
-            },
-            'Yg': {
-                name: 'Yama Ghantaka',
-                fullName: 'Yama Ghantaka',
-                color: '#000000'
-            },
-            'Ur': {
-                name: 'Uranus',
-                fullName: 'Uranus',
-                color: '#000000'
-            },
-            'Ne': {
-                name: 'Neptune',
-                fullName: 'Neptune',
-                color: '#000000'
-            },
-            'Pl': {
-                name: 'Pluto',
-                fullName: 'Pluto',
-                color: '#000000'
-            }
-        };
+        // Grahas on each page: { abbreviation: { name, color } }
+        this.pages = CitranaGrahaData.PAGES;
 
         // Paging state
         this.currentPage = 1;
-        this.totalPages = 5;
+        this.totalPages = this.pages.length;
         this.swipeStartX = 0;
         this.swipeStartY = 0;
         this.isSwiping = false;
@@ -606,25 +286,10 @@ class PlanetSystem {
         // Clear existing content
         library.innerHTML = '';
 
-        // Get current page Grahas
-        let currentPlanets;
-        if (this.currentPage === 1) {
-            currentPlanets = this.planetsPage1;
-        } else if (this.currentPage === 2) {
-            currentPlanets = this.planetsPage2;
-        } else if (this.currentPage === 3) {
-            currentPlanets = this.planetsPage3;
-        } else if (this.currentPage === 4) {
-            currentPlanets = this.planetsPage4;
-        } else if (this.currentPage === 5) {
-            currentPlanets = this.planetsPage5;
-        }
-
-        // Create Graha items for current page
-        Object.entries(currentPlanets).forEach(([abbr, planet]) => {
+        Object.entries(this.pages[this.currentPage - 1]).forEach(([abbr, planet]) => {
             const planetItem = document.createElement('div');
             planetItem.className = 'planet-item';
-            planetItem.textContent = planet.fullName;
+            planetItem.textContent = planet.name;
             planetItem.draggable = true;
             planetItem.dataset.planet = abbr;
 
@@ -762,7 +427,7 @@ class PlanetSystem {
         // Create new preview
         this.dragPreview = document.createElement('div');
         this.dragPreview.className = 'planet-drag-preview';
-        this.dragPreview.textContent = planetInfo.fullName;
+        this.dragPreview.textContent = planetInfo.name;
         this.dragPreview.style.cssText = `
             position: fixed;
             left: ${x - 25}px;
@@ -795,23 +460,12 @@ class PlanetSystem {
     }
 
     clearSelectedBhavaDropTarget() {
-        const chartType = this.chartTemplates?.currentChartType;
-        if (chartType === 'south-indian') {
-            window.selectedBhavaSouth = null;
-        } else if (chartType === 'north-indian') {
-            window.selectedBhavaNorth = null;
-        }
+        this.chartTemplates?.clearDropTarget();
     }
 
     handleMobileDrop(x, y) {
         // Check for selected bhava first
-        let targetHouse = null;
-        const chartType = this.chartTemplates?.currentChartType;
-        if (chartType === 'south-indian') {
-            targetHouse = window.selectedBhavaSouth;
-        } else if (chartType === 'north-indian') {
-            targetHouse = window.selectedBhavaNorth;
-        }
+        let targetHouse = this.chartTemplates?.getDropTarget();
 
         if (!targetHouse) {
             // Find Bhava based on touch position
@@ -833,13 +487,7 @@ class PlanetSystem {
         e.preventDefault();
         if (!this.draggedPlanet) return;
         // Check for selected bhava (South or North Indian)
-        let targetHouse = null;
-        const chartType = this.chartTemplates?.currentChartType;
-        if (chartType === 'south-indian') {
-            targetHouse = window.selectedBhavaSouth;
-        } else if (chartType === 'north-indian') {
-            targetHouse = window.selectedBhavaNorth;
-        }
+        let targetHouse = this.chartTemplates?.getDropTarget();
         if (!targetHouse) {
             const stage = this.chartTemplates?.getStage();
             if (!stage) {
@@ -873,8 +521,7 @@ class PlanetSystem {
         window.app?.notifyCanvasContentCreated?.();
     }
     getPlanetInfo(abbr) {
-        // Check all five pages for Graha info
-        return this.planetsPage1[abbr] || this.planetsPage2[abbr] || this.planetsPage3[abbr] || this.planetsPage4[abbr] || this.planetsPage5[abbr] || null;
+        return this.pages.find((page) => Object.hasOwn(page, abbr))?.[abbr] ?? null;
     }
 
     // Paging methods

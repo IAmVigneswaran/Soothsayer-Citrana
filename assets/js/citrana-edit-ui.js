@@ -327,18 +327,6 @@ class EditUI {
     }
 
     /**
-     * @param {'left'|'center'|'right'} activeAlign
-     * @param {HTMLButtonElement} alignLeftBtn
-     * @param {HTMLButtonElement} alignCenterBtn
-     * @param {HTMLButtonElement} alignRightBtn
-     */
-    updateAlignButtonStates(activeAlign, alignLeftBtn, alignCenterBtn, alignRightBtn) {
-        alignLeftBtn.classList.toggle('active', activeAlign === 'left');
-        alignCenterBtn.classList.toggle('active', activeAlign === 'center');
-        alignRightBtn.classList.toggle('active', activeAlign === 'right');
-    }
-
-    /**
      * Setup touch outside to dismiss functionality for mobile
      */
     setupTouchOutsideToDismiss() {
@@ -540,16 +528,7 @@ class EditUI {
         controlsDiv.appendChild(widthValue);
         controlsDiv.appendChild(increaseWidth);
         controlsDiv.appendChild(colorInput);
-        // --- Add Delete button ---
-        const deleteBtn = document.createElement('button');
-        deleteBtn.innerHTML = '<i data-lucide="trash-2"></i>';
-        deleteBtn.className = 'edit-btn danger';
-        deleteBtn.title = 'Delete';
-        deleteBtn.addEventListener('click', () => {
-            this._skipHistoryOnHide = true;
-            if (this.onDelete) this.onDelete();
-        });
-        controlsDiv.appendChild(deleteBtn);
+        controlsDiv.appendChild(this.createDeleteButton());
         container.appendChild(controlsDiv);
 
         // Initialize Lucide icons
@@ -615,42 +594,7 @@ class EditUI {
         controlsDiv.appendChild(widthValue);
         controlsDiv.appendChild(increaseWidth);
         controlsDiv.appendChild(colorInput);
-        // --- Add Delete button ---
-        const deleteBtn = document.createElement('button');
-        deleteBtn.innerHTML = '<i data-lucide="trash-2"></i>';
-        deleteBtn.className = 'edit-btn danger';
-        deleteBtn.title = 'Delete';
-
-        // Enhanced delete functionality that works with both click and touch
-        const handleDelete = () => {
-            citranaDebug('[EDIT UI] Delete button pressed');
-            this._skipHistoryOnHide = true;
-
-            // Call the delete callback if it exists (to properly handle control points)
-            if (this.onDelete && typeof this.onDelete === 'function') {
-                this.onDelete(this.currentElement);
-            } else {
-                // Fallback: Delete the element directly
-                if (this.currentElement) {
-                    this.currentElement.destroy();
-                    this.currentElement.getLayer().batchDraw();
-                    citranaDebug('[EDIT UI] Element deleted (fallback)');
-                }
-            }
-
-            // Hide the Edit UI
-            this.hide();
-        };
-
-        // Add both click and touch listeners for better mobile support
-        deleteBtn.addEventListener('click', handleDelete);
-        deleteBtn.addEventListener('touchend', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            handleDelete();
-        });
-
-        controlsDiv.appendChild(deleteBtn);
+        controlsDiv.appendChild(this.createDeleteButton());
         container.appendChild(controlsDiv);
 
         // Initialize Lucide icons
@@ -662,275 +606,129 @@ class EditUI {
      * @param {HTMLElement} container - The container to add controls to
      */
     createTextControls(container) {
-        citranaDebug('[EDIT UI] Creating text controls for element:', this.currentElement);
-        citranaDebug('[EDIT UI] Element properties:', {
-            fontSize: this.currentElement.fontSize,
-            fontWeight: this.currentElement.fontWeight,
-            fontStyle: this.currentElement.fontStyle,
-            fill: this.currentElement.fill
-        });
-
-        // Get current values from the element with proper fallbacks
-        const currentFontSize = this.currentElement.fontSize ? this.currentElement.fontSize() : this.defaultProperties.text.fontSize;
-        const currentFill = this.currentElement.fill ? this.currentElement.fill() : this.defaultProperties.text.fill;
-        const isBold = this.isAnnotationBold(this.currentElement);
-        const isItalic = this.isAnnotationItalic(this.currentElement);
-        const isHandwritten = typeof CitranaAnnotationFonts !== 'undefined' &&
-            CitranaAnnotationFonts.isHandwritten(this.currentElement);
-        const currentAlign = this.getAnnotationAlign(this.currentElement);
-
-        // Create controls container
-        const controlsDiv = document.createElement('div');
-        controlsDiv.className = 'edit-controls-group';
-
-        // Font Size Control
-        const decreaseSize = document.createElement('button');
-        decreaseSize.innerHTML = '<i data-lucide="minus"></i>';
-        decreaseSize.className = 'edit-btn';
-        decreaseSize.title = 'Decrease font size';
-
-        const sizeValue = document.createElement('span');
-        sizeValue.textContent = currentFontSize;
-        sizeValue.className = 'edit-value';
-
-        const increaseSize = document.createElement('button');
-        increaseSize.innerHTML = '<i data-lucide="plus"></i>';
-        increaseSize.className = 'edit-btn';
-        increaseSize.title = 'Increase font size';
-
-        // Size event listeners
-        this.addTouchSupport(decreaseSize, () => {
-            // Get current font size from element
-            const currentSize = this.currentElement.fontSize ? this.currentElement.fontSize() : this.defaultProperties.text.fontSize;
-            const newSize = Math.max(8, currentSize - 2);
-
-            // Set font size safely
-            if (typeof this.currentElement.fontSize === 'function') {
-                this.currentElement.fontSize(newSize);
-            } else {
-                this.currentElement.attrs.fontSize = newSize;
-            }
-
-            this.currentElement.getLayer().batchDraw();
-            sizeValue.textContent = newSize;
-            this.markEditDirty();
-        });
-
-        this.addTouchSupport(increaseSize, () => {
-            // Get current font size from element
-            const currentSize = this.currentElement.fontSize ? this.currentElement.fontSize() : this.defaultProperties.text.fontSize;
-            const newSize = Math.min(72, currentSize + 2);
-
-            // Set font size safely
-            if (typeof this.currentElement.fontSize === 'function') {
-                this.currentElement.fontSize(newSize);
-            } else {
-                this.currentElement.attrs.fontSize = newSize;
-            }
-
-            this.currentElement.getLayer().batchDraw();
-            sizeValue.textContent = newSize;
-            this.markEditDirty();
-        });
-
-        // Font Style Controls
-        const boldBtn = document.createElement('button');
-        boldBtn.innerHTML = '<i data-lucide="bold"></i>';
-        boldBtn.className = `edit-btn ${isBold ? 'active' : ''}`;
-        boldBtn.title = 'Bold';
-
-        const italicBtn = document.createElement('button');
-        italicBtn.innerHTML = '<i data-lucide="italic"></i>';
-        italicBtn.className = `edit-btn ${isItalic ? 'active' : ''}`;
-        italicBtn.title = 'Italic';
-
-        // Style event listeners
-        this.addTouchSupport(boldBtn, () => {
-            const nextBold = !this.isAnnotationBold(this.currentElement);
-            citranaDebug('[EDIT UI] Bold button clicked - nextBold:', nextBold);
-
-            const applyBold = () => {
-                this.setAnnotationBold(this.currentElement, nextBold);
-                this.currentElement.getLayer().batchDraw();
-                boldBtn.classList.toggle('active', nextBold);
-                this.markEditDirty();
-            };
-
-            if (nextBold && CitranaAnnotationFonts?.isHandwritten?.(this.currentElement)) {
-                CitranaAnnotationFonts.ensureLoaded().then(applyBold);
-            } else {
-                applyBold();
-            }
-        });
-
-        this.addTouchSupport(italicBtn, () => {
-            const nextItalic = !this.isAnnotationItalic(this.currentElement);
-            citranaDebug('[EDIT UI] Italic button clicked - nextItalic:', nextItalic);
-
-            const applyItalic = () => {
-                this.setAnnotationItalic(this.currentElement, nextItalic);
-                this.currentElement.getLayer().batchDraw();
-                italicBtn.classList.toggle('active', nextItalic);
-                this.markEditDirty();
-            };
-
-            if (nextItalic && CitranaAnnotationFonts?.isHandwritten?.(this.currentElement)) {
-                CitranaAnnotationFonts.ensureLoaded().then(applyItalic);
-            } else {
-                applyItalic();
-            }
-        });
-
-        const normalFontBtn = document.createElement('button');
-        normalFontBtn.innerHTML = '<i data-lucide="case-sensitive"></i>';
-        normalFontBtn.className = `edit-btn ${isHandwritten ? '' : 'active'}`.trim();
-        normalFontBtn.title = 'Normal font';
-
-        const handFontBtn = document.createElement('button');
-        handFontBtn.innerHTML = '<i data-lucide="pen-line"></i>';
-        handFontBtn.className = `edit-btn ${isHandwritten ? 'active' : ''}`.trim();
-        handFontBtn.title = 'Hand-written font';
-
-        const applyFontMode = (mode) => {
-            const apply = () => {
-                CitranaAnnotationFonts.setMode(this.currentElement, mode);
-                this.currentElement.getLayer().batchDraw();
-                const handwritten = CitranaAnnotationFonts.isHandwritten(this.currentElement);
-                normalFontBtn.classList.toggle('active', !handwritten);
-                handFontBtn.classList.toggle('active', handwritten);
-                boldBtn.classList.toggle('active', this.isAnnotationBold(this.currentElement));
-                this.markEditDirty();
-            };
-
-            if (mode === CitranaAnnotationFonts.MODE_HANDWRITTEN) {
-                CitranaAnnotationFonts.ensureLoaded().then(apply);
-            } else {
-                apply();
-            }
-        };
-
-        this.addTouchSupport(normalFontBtn, () => {
-            applyFontMode(CitranaAnnotationFonts.MODE_NORMAL);
-        });
-
-        this.addTouchSupport(handFontBtn, () => {
-            applyFontMode(CitranaAnnotationFonts.MODE_HANDWRITTEN);
-        });
-
-        // Text Color Control
-        const colorInput = this.createColorControl(
-            currentFill,
-            'Text colour',
-            (hex) => this.updateTextColor(hex)
+        const controls = document.createElement('div');
+        controls.className = 'edit-controls-group';
+        const styleButtons = this.createTextStyleButtons();
+        controls.append(
+            ...this.createFontSizeControls(),
+            ...styleButtons,
+            this.createColorControl(this.currentElement.fill(), 'Text colour', (hex) => this.updateTextColor(hex)),
+            ...this.createAlignButtons(),
+            this.createDeleteButton()
         );
-
-        // Add all controls to container
-        controlsDiv.appendChild(decreaseSize);
-        controlsDiv.appendChild(sizeValue);
-        controlsDiv.appendChild(increaseSize);
-        controlsDiv.appendChild(boldBtn);
-        controlsDiv.appendChild(italicBtn);
-        controlsDiv.appendChild(normalFontBtn);
-        controlsDiv.appendChild(handFontBtn);
-        controlsDiv.appendChild(colorInput);
-        // --- Add text alignment buttons ---
-        const alignLeftBtn = document.createElement('button');
-        alignLeftBtn.innerHTML = '<i data-lucide="align-left"></i>';
-        alignLeftBtn.className = 'edit-btn';
-        alignLeftBtn.title = 'Align Left';
-        const alignCenterBtn = document.createElement('button');
-        alignCenterBtn.innerHTML = '<i data-lucide="align-center"></i>';
-        alignCenterBtn.className = 'edit-btn';
-        alignCenterBtn.title = 'Align Center';
-        const alignRightBtn = document.createElement('button');
-        alignRightBtn.innerHTML = '<i data-lucide="align-right"></i>';
-        alignRightBtn.className = 'edit-btn';
-        alignRightBtn.title = 'Align Right';
-
-        this.updateAlignButtonStates(currentAlign, alignLeftBtn, alignCenterBtn, alignRightBtn);
-
-        const applyAlign = (align) => {
-            this.setAnnotationAlign(this.currentElement, align);
-            this.currentElement.getLayer().batchDraw();
-            this.updateAlignButtonStates(align, alignLeftBtn, alignCenterBtn, alignRightBtn);
-            this.markEditDirty();
-        };
-
-        this.addTouchSupport(alignLeftBtn, () => applyAlign('left'));
-        this.addTouchSupport(alignCenterBtn, () => applyAlign('center'));
-        this.addTouchSupport(alignRightBtn, () => applyAlign('right'));
-
-        controlsDiv.appendChild(alignLeftBtn);
-        controlsDiv.appendChild(alignCenterBtn);
-        controlsDiv.appendChild(alignRightBtn);
-
-        // --- Add Retrograde button (only for planet text) ---
-        const retrogradeBtn = document.createElement('button');
-        retrogradeBtn.innerHTML = '<i data-lucide="rotate-ccw"></i>';
-        retrogradeBtn.className = 'edit-btn';
-        retrogradeBtn.title = 'Toggle Retrograde';
-
-        // Check if this is planet text (has _planetHouseNumber property)
-        const isPlanetText = this.currentElement._planetHouseNumber !== undefined;
-        const isRetrograde = this.currentElement.textDecoration ?
-            this.currentElement.textDecoration() === 'underline' :
-            false;
-
-        // Set initial active state
-        if (isRetrograde) {
-            retrogradeBtn.classList.add('active');
-        }
-
-        // Only show retrograde button for planet text
-        if (isPlanetText) {
-            retrogradeBtn.addEventListener('click', () => {
-                const nextRetrograde = this.currentElement.textDecoration() !== 'underline';
-                this.currentElement.textDecoration(nextRetrograde ? 'underline' : '');
-                retrogradeBtn.classList.toggle('active', nextRetrograde);
-                this.currentElement.getLayer().batchDraw();
-
-                if (window.app?.drawingTools?.setPlanetRetrogradeState) {
-                    window.app.drawingTools.setPlanetRetrogradeState(this.currentElement, nextRetrograde);
-                }
-            });
-
-            controlsDiv.appendChild(retrogradeBtn);
-        }
-
-        // --- Add Delete button ---
-        const deleteBtn = document.createElement('button');
-        deleteBtn.innerHTML = '<i data-lucide="trash-2"></i>';
-        deleteBtn.className = 'edit-btn danger';
-        deleteBtn.title = 'Delete';
-
-        // Enhanced delete functionality that works with both click and touch
-        const handleDelete = () => {
-            citranaDebug('[EDIT UI] Delete button pressed');
-            this._skipHistoryOnHide = true;
-
-            // Call the delete callback if it exists (to properly handle control points)
-            if (this.onDelete && typeof this.onDelete === 'function') {
-                this.onDelete(this.currentElement);
-            } else {
-                // Fallback: Delete the element directly
-                if (this.currentElement) {
-                    this.currentElement.destroy();
-                    this.currentElement.getLayer().batchDraw();
-                    citranaDebug('[EDIT UI] Element deleted (fallback)');
-                }
-            }
-
-            // Hide the Edit UI
-            this.hide();
-        };
-
-        this.addTouchSupport(deleteBtn, handleDelete);
-
-        controlsDiv.appendChild(deleteBtn);
-        container.appendChild(controlsDiv);
-
-        // Initialize Lucide icons
+        container.appendChild(controls);
         lucide.createIcons();
+    }
+
+    /**
+     * @param {string} icon - Lucide name
+     * @param {string} title
+     * @param {Function} onPress - for click and touch
+     */
+    createEditButton(icon, title, onPress) {
+        const button = document.createElement('button');
+        button.innerHTML = `<i data-lucide="${icon}"></i>`;
+        button.className = 'edit-btn';
+        button.title = title;
+        this.addTouchSupport(button, onPress);
+        return button;
+    }
+
+    /** Show a change to the selected text, and remember that there is one to undo. */
+    finishTextChange() {
+        this.currentElement.getLayer().batchDraw();
+        this.markEditDirty();
+    }
+
+    createFontSizeControls() {
+        const SMALLEST = 8;
+        const LARGEST = 72;
+        const value = document.createElement('span');
+        value.className = 'edit-value';
+        value.textContent = this.currentElement.fontSize();
+        const change = (difference) => {
+            const size = Math.min(LARGEST, Math.max(SMALLEST, this.currentElement.fontSize() + difference));
+            this.currentElement.fontSize(size);
+            value.textContent = size;
+            this.finishTextChange();
+        };
+        return [
+            this.createEditButton('minus', 'Decrease font size', () => change(-2)),
+            value,
+            this.createEditButton('plus', 'Increase font size', () => change(2))
+        ];
+    }
+
+    /** Bold, italic, and the two fonts. Changing one can change the others. */
+    createTextStyleButtons() {
+        const { MODE_NORMAL, MODE_HANDWRITTEN, isHandwritten, setMode, ensureLoaded } = CitranaAnnotationFonts;
+        const isBold = () => this.isAnnotationBold(this.currentElement);
+        const isItalic = () => this.isAnnotationItalic(this.currentElement);
+
+        const showStates = () => {
+            const isHand = isHandwritten(this.currentElement);
+            bold.classList.toggle('active', isBold());
+            italic.classList.toggle('active', isItalic());
+            normal.classList.toggle('active', !isHand);
+            hand.classList.toggle('active', isHand);
+        };
+        const apply = (change) => {
+            change();
+            showStates();
+            this.finishTextChange();
+        };
+        // The hand-written font has to be there before it is drawn
+        const applyWhenLoaded = (needsFont, change) => {
+            if (needsFont) {
+                ensureLoaded().then(() => apply(change));
+            } else {
+                apply(change);
+            }
+        };
+
+        const bold = this.createEditButton('bold', 'Bold', () => {
+            const next = !isBold();
+            applyWhenLoaded(next && isHandwritten(this.currentElement), () => this.setAnnotationBold(this.currentElement, next));
+        });
+        const italic = this.createEditButton('italic', 'Italic', () => {
+            const next = !isItalic();
+            applyWhenLoaded(next && isHandwritten(this.currentElement), () => this.setAnnotationItalic(this.currentElement, next));
+        });
+        const normal = this.createEditButton('case-sensitive', 'Normal font', () => {
+            apply(() => setMode(this.currentElement, MODE_NORMAL));
+        });
+        const hand = this.createEditButton('pen-line', 'Hand-written font', () => {
+            applyWhenLoaded(true, () => setMode(this.currentElement, MODE_HANDWRITTEN));
+        });
+        showStates();
+        return [bold, italic, normal, hand];
+    }
+
+    createAlignButtons() {
+        const choices = { left: 'Align Left', center: 'Align Center', right: 'Align Right' };
+        const buttons = {};
+        const showState = (active) => {
+            Object.entries(buttons).forEach(([align, button]) => button.classList.toggle('active', align === active));
+        };
+        Object.entries(choices).forEach(([align, title]) => {
+            buttons[align] = this.createEditButton(`align-${align}`, title, () => {
+                this.setAnnotationAlign(this.currentElement, align);
+                showState(align);
+                this.finishTextChange();
+            });
+        });
+        showState(this.getAnnotationAlign(this.currentElement));
+        return Object.values(buttons);
+    }
+
+    createDeleteButton() {
+        const button = this.createEditButton('trash-2', 'Delete', () => {
+            this._skipHistoryOnHide = true;
+            this.onDelete?.(this.currentElement);
+            this.hide();
+        });
+        button.classList.add('danger');
+        return button;
     }
 
     /**

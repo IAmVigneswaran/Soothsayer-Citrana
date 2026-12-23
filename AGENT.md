@@ -40,29 +40,31 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
 4. [Complete Project Structure](#complete-project-structure)
 5. [Script load order](#script-load-order-indexhtml)
 6. [Core Components Architecture](#core-components-architecture)
-   - [Main Application (citrana-app.js)](#main-application-citrana-appjs---523-lines)
+   - [Main Application (citrana-app.js)](#main-application-citrana-appjs---493-lines)
    - [Canvas Hints (citrana-canvas-hints.js)](#canvas-hints-citrana-canvas-hintsjs---396-lines)
    - [History Engine (citrana-history.js)](#history-engine-citrana-historyjs---94-lines)
-   - [Chart Coordinator](#chart-coordinator-citrana-chart-coordinatorjs---322-lines)
+   - [Chart Coordinator](#chart-coordinator-citrana-chart-coordinatorjs---284-lines)
    - [Citrana Zoom](#citrana-zoom-citrana-zoomjs---58-lines)
-   - [South Indian Chart Template](#south-indian-chart-template-citrana-chart-templates-southjs---959-lines)
-   - [North Indian Chart Template](#north-indian-chart-template-citrana-chart-templates-northjs---1023-lines)
-   - [Graha System](#graha-system-citrana-planet-systemjs---1004-lines)
+   - [Chart Template](#chart-template-citrana-chart-templatejs---554-lines)
+   - [South Indian Chart Template](#south-indian-chart-template-citrana-chart-templates-southjs---284-lines)
+   - [North Indian Chart Template](#north-indian-chart-template-citrana-chart-templates-northjs---222-lines)
+   - [Graha Data](#graha-data-citrana-graha-datajs---88-lines)
+   - [Graha System](#graha-system-citrana-planet-systemjs---651-lines)
    - [Citrana Arrow](#citrana-arrow-citrana-arrowjs---224-lines)
    - [Citrana Color Picker](#citrana-color-picker-citrana-colorpickerjs---388-lines)
    - [Citrana Device](#citrana-device-citrana-devicejs---39-lines)
    - [Citrana Rashis](#citrana-rashis-citrana-rashisjs---49-lines)
    - [Citrana Selection](#citrana-selection-citrana-selectionjs---99-lines)
    - [Citrana Inline Editor](#citrana-inline-editor-citrana-inline-editorjs---111-lines)
-   - [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---624-lines)
-   - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---639-lines)
+   - [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---641-lines)
+   - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---704-lines)
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---273-lines)
    - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1448-lines)
-   - [Context Menu](#context-menu-citrana-context-menujs---758-lines)
-   - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---887-lines)
+   - [Context Menu](#context-menu-citrana-context-menujs---705-lines)
+   - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---824-lines)
    - [Citrana Session](#citrana-session-citrana-sessionjs---342-lines)
-   - [Edit UI](#edit-ui-citrana-edit-uijs---1037-lines)
+   - [Edit UI](#edit-ui-citrana-edit-uijs---835-lines)
 7. [Core Features](#core-features)
    - [Undo / Redo](#undo--redo)
    - [Chart Types](#chart-types)
@@ -252,44 +254,46 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 
 | Path | Lines | Description |
 |------|-------|-------------|
-| `index.html` | ~672 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, loading bar that counts real files); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
+| `index.html` | ~674 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, loading bar that counts real files); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
 | `robots.txt` | — | Search engine rules |
 | `sitemap.xml` | — | Sitemap |
 | `assets/css/styles.css` | ~3401 | Complete styling; `@font-face` Shantell Sans (`assets/fonts/`); primary mobile block + post-base overrides; JSColorPicker `--cp-*` theme; `.items-*` panel; `#graha-library.graha-library-hidden`; `.graha-library-dragging`; `.page-dots-chevron`; `.confirmation-modal--*` / `.confirmation-filename-*`; `#items-modal` pinned layout; `.help-intro` / `.help-subsection-title`; `.citrana-laser-canvas`; `.citrana-canvas-hints` / `.citrana-canvas-hint--*`; `.welcome-modal-backdrop`; `body.welcome-modal-open`; `body.presentation-view`; `.toolbar-scroll-*` |
 | `assets/fonts/` | 5 files | Self-hosted Shantell Sans (Regular, Bold, Italic, BoldItalic) + `OFL.txt` |
 | `assets/js/citrana-annotation-fonts.js` | ~158 | Normal and hand-written annotation fonts (Shantell Sans) |
-| `assets/js/citrana-app.js` | ~523 | Main application coordinator |
+| `assets/js/citrana-app.js` | ~493 | Main application coordinator |
 | `assets/js/citrana-app-dialogs.js` | ~619 | Windows: opening, closing, keyboard focus, confirmations, Save As, progress, Welcome |
-| `assets/js/citrana-app-export.js` | ~372 | PNG export: picture, watermark, progress, download |
+| `assets/js/citrana-app-export.js` | ~236 | PNG export: picture, watermark, progress, download |
 | `assets/js/citrana-app-options.js` | ~263 | Options: every preference, its saved value, and its checkbox |
-| `assets/js/citrana-app-shortcuts.js` | ~161 | Keyboard shortcuts |
+| `assets/js/citrana-app-shortcuts.js` | ~129 | Keyboard shortcuts |
 | `assets/js/citrana-app-pointer.js` | ~229 | Mouse, touch, and scroll wheel on the canvas |
-| `assets/js/citrana-app-history.js` | ~266 | Undo, redo, and session files: capturing and restoring the canvas |
+| `assets/js/citrana-app-history.js` | ~264 | Undo, redo, and session files: capturing and restoring the canvas |
 | `assets/js/citrana-app-screen.js` | ~289 | Presentation View, toolbar scrolling, mobile browser fixes |
 | `assets/js/citrana-arrow.js` | ~224 | Arrow tool and unified filled-arrow geometry |
 | `assets/js/citrana-inline-editor.js` | ~111 | Text editing in place |
-| `assets/js/citrana-aspect-paths.js` | ~624 | Plans where the Aspect Lines run |
-| `assets/js/citrana-aspects.js` | ~639 | Graha aspect rules and Aspect Lines |
+| `assets/js/citrana-aspect-paths.js` | ~641 | Plans where the Aspect Lines run |
+| `assets/js/citrana-aspects.js` | ~704 | Graha aspect rules and Aspect Lines |
 | `assets/js/citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding hint overlay |
-| `assets/js/citrana-chart-coordinator.js` | ~322 | Chart type management |
-| `assets/js/citrana-chart-templates-north.js` | ~1023 | North Indian chart logic |
-| `assets/js/citrana-chart-templates-south.js` | ~959 | South Indian chart logic |
+| `assets/js/citrana-chart-coordinator.js` | ~284 | Chart type management |
+| `assets/js/citrana-chart-template.js` | ~554 | Everything both charts have in common |
+| `assets/js/citrana-chart-templates-north.js` | ~222 | North Indian chart logic |
+| `assets/js/citrana-chart-templates-south.js` | ~284 | South Indian chart logic |
 | `assets/js/citrana-colorpicker.js` | ~388 | JSColorPicker theme and helpers |
-| `assets/js/citrana-context-menu.js` | ~758 | Context menu system |
-| `assets/js/citrana-control-points.js` | ~419 | Draggable start/end handles for arrows and lines |
+| `assets/js/citrana-context-menu.js` | ~705 | Context menu system |
+| `assets/js/citrana-control-points.js` | ~342 | Draggable start/end handles for arrows and lines |
 | `assets/js/citrana-debug.js` | ~13 | Contributor debug logging (on by default) |
 | `assets/js/citrana-device.js` | ~39 | Touch, mobile UA, and viewport helpers |
 | `assets/js/citrana-drawing-tools.js` | ~1448 | Shared drawing core — tool dispatch, selection, pick rects, body drag, restore |
-| `assets/js/citrana-edit-ui.js` | ~1037 | Edit interface controls |
-| `assets/js/citrana-graha-editor.js` | ~332 | Graha edit bar (label, colour, retrograde, delete) |
+| `assets/js/citrana-edit-ui.js` | ~835 | Edit interface controls |
+| `assets/js/citrana-graha-data.js` | ~88 | Names and colours of the Grahas in the library |
+| `assets/js/citrana-graha-editor.js` | ~253 | Graha edit bar (label, colour, retrograde, delete) |
 | `assets/js/citrana-heading.js` | ~158 | Heading tool and its inline editor |
 | `assets/js/citrana-history.js` | ~94 | Unified undo/redo timeline |
-| `assets/js/citrana-items-menu.js` | ~887 | Canvas Items panel — chart/Bhava/Graha/Annotation actions; Section Anchors; Context Menu and Graha Library toggles; **Reset Graha Library Position**; list-only scroll; mobile anchor fades |
+| `assets/js/citrana-items-menu.js` | ~824 | Canvas Items panel — chart/Bhava/Graha/Annotation actions; Section Anchors; Context Menu and Graha Library toggles; **Reset Graha Library Position**; list-only scroll; mobile anchor fades |
 | `assets/js/citrana-laser.js` | ~273 | Laser tool — ephemeral Canvas overlay |
 | `assets/js/citrana-loading.js` | ~132 | Welcome loading bar on the first visit |
 | `assets/js/citrana-line.js` | ~56 | Line tool |
 | `assets/js/citrana-pen.js` | ~645 | Pen tool — tapered strokes, pick-rect repair, edit gestures |
-| `assets/js/citrana-planet-system.js` | ~1004 | Graha library and drag-drop; panel reposition and reset; `.graha-library-dragging`; visibility toggle; dots-bar swipe; chevron hints |
+| `assets/js/citrana-planet-system.js` | ~651 | Graha library and drag-drop; panel reposition and reset; `.graha-library-dragging`; visibility toggle; dots-bar swipe; chevron hints |
 | `assets/js/citrana-rashis.js` | ~49 | Rashi names, Lucide zodiac icons, grid numbers |
 | `assets/js/citrana-selection.js` | ~99 | Selection Pill |
 | `assets/js/citrana-session.js` | ~342 | Save/open `.citrana.json` session files; `normalizeDownloadFileName()`; optional `download(session, fileName)`; includes `zoomStep` in options |
@@ -335,28 +339,30 @@ Citrana uses classic `<script defer>` tags (no bundler): they load side by side 
 7. `citrana-inline-editor.js` — `CitranaInlineEditor` (used by the South template and the text tools)
 8. `citrana-aspect-paths.js` — `CitranaAspectPaths` (used by `CitranaAspects`)
 9. `citrana-aspects.js` — `CitranaAspects` (called by the templates, session, and app)
-10. `citrana-chart-templates-south.js` — uses `CitranaRashis`, `CitranaDevice`
-11. `citrana-chart-templates-north.js` — same
-12. `citrana-zoom.js` — `CitranaZoom` (before coordinator and session)
-13. `citrana-chart-coordinator.js` — templates + `CitranaZoom`
-14. `citrana-planet-system.js` — coordinator
-15. `citrana-arrow.js` — before color picker
-16. `citrana-colorpicker.js`
-17. `citrana-line.js` — `CitranaLine`
-18. `citrana-pen.js` — `CitranaPen`
-19. `citrana-laser.js` — `CitranaLaser`
-20. `citrana-text.js` — `CitranaText`
-21. `citrana-heading.js` — `CitranaHeading`
-22. `citrana-control-points.js` — `CitranaControlPoints`
-23. `citrana-graha-editor.js` — `CitranaGrahaEditor`
-24. `citrana-drawing-tools.js` — **after every tool module above**; mixes them into `DrawingTools`
-25. `citrana-edit-ui.js`
-26. `citrana-context-menu.js` — before Canvas Items menu
-27. `citrana-items-menu.js`
-28. `citrana-history.js`
-29. `citrana-session.js` — uses `CitranaZoom`
-30. `citrana-app-dialogs.js`, `-export`, `-options`, `-shortcuts`, `-pointer`, `-history`, `-screen` — parts of the app, in any order
-31. `citrana-app.js` — **always last**; mixes in the parts above and creates `window.app`
+10. `citrana-chart-template.js` — `ChartTemplate`, **before both charts**, which extend it
+11. `citrana-chart-templates-south.js` — uses `CitranaRashis`, `CitranaDevice`
+12. `citrana-chart-templates-north.js` — same
+13. `citrana-zoom.js` — `CitranaZoom` (before coordinator and session)
+14. `citrana-chart-coordinator.js` — templates + `CitranaZoom`
+15. `citrana-graha-data.js` — `CitranaGrahaData`
+16. `citrana-planet-system.js` — coordinator
+17. `citrana-arrow.js` — before color picker
+18. `citrana-colorpicker.js`
+19. `citrana-line.js` — `CitranaLine`
+20. `citrana-pen.js` — `CitranaPen`
+21. `citrana-laser.js` — `CitranaLaser`
+22. `citrana-text.js` — `CitranaText`
+23. `citrana-heading.js` — `CitranaHeading`
+24. `citrana-control-points.js` — `CitranaControlPoints`
+25. `citrana-graha-editor.js` — `CitranaGrahaEditor`
+26. `citrana-drawing-tools.js` — **after every tool module above**; mixes them into `DrawingTools`
+27. `citrana-edit-ui.js`
+28. `citrana-context-menu.js` — before Canvas Items menu
+29. `citrana-items-menu.js`
+30. `citrana-history.js`
+31. `citrana-session.js` — uses `CitranaZoom`
+32. `citrana-app-dialogs.js`, `-export`, `-options`, `-shortcuts`, `-pointer`, `-history`, `-screen` — parts of the app, in any order
+33. `citrana-app.js` — **always last**; mixes in the parts above and creates `window.app`
 
 **When adding a module:** insert it after everything it depends on and before anything that depends on it; update `index.html`, `.github/workflows/static.yml` (minify + `sed` rewrite), and this list. CI minifies files in alphabetical order for convenience — that order is **not** the browser load order.
 
@@ -366,7 +372,7 @@ See also [ARCHITECTURE.md](ARCHITECTURE.md) — Runtime Composition table.
 
 For system design, module boundaries, data flows, and extension points, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-### Main Application (citrana-app.js - ~523 lines)
+### Main Application (citrana-app.js - ~493 lines)
 The central coordinator that manages all application components and lifecycle.
 
 `citrana-app.js` holds the lifecycle, selection, tools, and zoom. Everything else is in a file of its own, a plain object of methods mixed into `CitranaApp.prototype` (`this` is the app), so call them all as `app.method()`:
@@ -480,10 +486,12 @@ Key Methods:
 
 Wired in `app.setupComponents()` with `captureState` → `captureHistoryState()` and `restoreState` → `restoreHistoryState()`.
 
-### Chart Coordinator (citrana-chart-coordinator.js - ~322 lines)
+### Chart Coordinator (citrana-chart-coordinator.js - ~284 lines)
 Manages the relationship between South Indian and North Indian chart templates.
 
 Key Responsibilities:
+- `getActiveTemplate()`: the chart on the canvas, or null. **Use this instead of asking whether it is South or North**
+- `removeSelectedPlanet()`, `getDropTarget()` / `clearDropTarget()`: the selected Graha, and the Bhava that receives the next one
 - Routes operations to appropriate chart template
 - Manages chart type switching
 - Provides unified interface for chart operations
@@ -492,7 +500,7 @@ Key Responsibilities:
 - Pointer-to-bhava hit-test for Graha library drops
 
 Key Methods:
-- `createSouthIndianChart()` / `createNorthIndianChart()`: Initialise layouts
+- `createChart(type)`, `createSouthIndianChart()` / `createNorthIndianChart()`: Initialise layouts
 - `setLagnaHouse(houseNumber, options?)`: Set ascendant; `options.skipSnapshot` suppresses undo step during `loadChartData()` restore (both templates)
 - `getChartData()` / `loadChartData()`: Serialise / restore chart (in-session)
 - `stagePointerToChartCoords()` / `clientToChartCoords()`: Map pointer to chart space
@@ -517,74 +525,45 @@ Key Methods:
 
 Wired from `citrana-app.js` (`handleWheel`, `setZoomStep`), `citrana-chart-coordinator.js` (`zoomIn`/`zoomOut`), and `citrana-session.js` (`options.zoomStep` on save/open).
 
-### South Indian Chart Template (citrana-chart-templates-south.js - ~959 lines)
-Handles the traditional South Indian chart layout with 4x4 grid structure.
+### Chart Template (citrana-chart-template.js - ~554 lines)
+`ChartTemplate`, the base class of both charts. Grahas, selection, dragging, saving, and zoom are the same for both and live here, so **fix anything about them once, here**.
 
-Key Responsibilities:
-- Creates 4x4 grid layout with centre empty space
-- Manages Bhava numbering and Lagna indicators
-- Handles Graha placement and text scaling
-- Provides Bhava highlighting and selection
-- Manages Rashi and Bhava number boxes
-- Handles Bhava and Graha right-clicks (`stopPropagation`) for context menus
+A chart only says what it looks like and how its Bhavas are numbered:
+- `settings`: type, name, hide option, sizes of Graha names, and zoom
+- `createChart(options)`: draws the Bhavas and fills `this.houses`; `options.skipZoomToFit` for undo
+- `renumberHouses()`, `setLagnaHouse(houseNumber, { skipSnapshot })`, `setIndicatorsVisible(isVisible)`
+- `containsPoint(house, x, y)`, `getCentre(house)`, `restoreLayerOrder()`
+- Optional: `getRashiOf()`, `serializePlanet()`, `placeSavedPlanet()`, `restoreExtras()`, `getVisibleParts()`, `getBhavaNumberForHouse()`
 
-Key Features:
-- Traditional square grid layout
-- Centre empty space for annotations
-- Lagna indicator with diagonal line
-- Dynamic Graha text sizing
-- Bhava renumbering based on Lagna position
-- Touch and mouse interaction support
+Shared state: `chartGroup`, `houses` (each with `shape` and `planets`), `lagnaHouse`, `selectedHouse`, `selectedPlanet`, `dropTarget`.
 
 Key Methods:
-- `createSouthIndianChart(options?)`: Build chart layout; `options.skipZoomToFit` skips fit on undo restore
-- `createHouse()`: Create individual Bhava elements
-- `addPlanetToHouse()`: Place Grahas in Bhavas
-- `setLagnaHouse(houseNumber, options?)`: Set ascendant with visual indicator; `skipSnapshot` for undo restore
-- `renumberHouses()`: Update Bhava numbering
-- `getBhavaNumberForHouse()`: Get Bhava number (1–12 from Lagna) for a fixed grid cell
-- `findHouseAtChartPoint()`: Rectangle hit-test (with nearest-Bhava fallback) for library drops
-- `highlightHouse()` / `clearHighlight()`: Visual Bhava selection (`#f3f4f6`)
-- `selectPlanet()` / `clearSelectedPlanet()`: Graha selection via `CitranaSelection`
-- Rashi number boxes use `CitranaRashis.getNumberForHouseIndex()`; mobile fit uses `CitranaDevice.isCompactViewport()` / `isMobileUA()`
-- `setSouthIndicatorsVisible(visible)` / `applySouthIndicatorsPreference()`: Show or hide lagna line and bhava/rashi boxes per `app.options`
-- `zoomToFit()`: Fit chart to viewport using **local bounds**; compact viewport (`≤600px`): fixed **65%** scale; desktop: computed fit (`scaleFactor=0.7`)
+- `addPlanetToHouse(abbr, houseNumber, label, id, { rashiNumber, retrograde, color, skipSnapshot })`, `removePlanetFromHouseById()`, `movePlanet()`, `clearAllPlanets()`
+- `createId()`: a UUID for each new Graha; one that is restored keeps its ID
+- `updatePlanetsInHouse()` draws a Bhava again; `drawPlanet()` one Graha, with `bindPlanetEditing()`, `bindPlanetSelection()`, and `bindPlanetDragging()`
+- `highlightHouse()` / `clearHighlight()`; `selectPlanet()` / `clearSelectedPlanet()` via `CitranaSelection`
+- `getChartData()` / `loadChartData()`, `zoomToFit()`, `applyIndicatorsPreference()`
 
-### North Indian Chart Template (citrana-chart-templates-north.js - ~1023 lines)
-Handles the diamond-shaped North Indian chart layout with polygon-based Bhavas.
+### South Indian Chart Template (citrana-chart-templates-south.js - ~284 lines)
+`SouthIndianChartTemplate extends ChartTemplate`. Rashis stay in place, and the Lagna moves.
 
-Key Responsibilities:
-- Creates diamond-shaped polygon layout
-- Manages complex Bhava positioning
-- Handles tiny Rashi number boxes
-- Provides advanced Rashi numbering logic (`lagnaHouseNorth` stores Rashi 1–12)
-- Manages Graha placement in polygon Bhavas with per-Graha `rashiNumber`
-- Handles Bhava and Graha right-clicks (`stopPropagation`) for context menus
+- `GRID`: column and row of each Bhava on the 4×4 grid
+- `createHouse()`, `createNumberBox()` (Rashi top right, Bhava bottom left), `drawLagnaLine()`
+- `getBhavaNumberForHouse()`: Bhava number counted from the Lagna
+- `createCentre()` / `editLabel()`: centre label, edited in place with `CitranaInlineEditor`, up to four lines; saved as `centerLabel`
 
-Key Features:
-- Diamond-shaped polygon layout
-- Precise Bhava positioning using SVG coordinates
-- Tiny Rashi number boxes with exact positioning
-- Advanced Rashi numbering system
-- Dynamic Bhava renumbering
-- Polygon-based hit detection
+### North Indian Chart Template (citrana-chart-templates-north.js - ~222 lines)
+`NorthIndianChartTemplate extends ChartTemplate`. Bhavas stay in place, and the Rashis move.
 
-Key Methods:
-- `createNorthIndianChart(options?)`: Build diamond layout; `options.skipZoomToFit` skips fit on undo restore
-- `addPlanetToHouse()`: Place Grahas in polygon Bhavas
-- `setLagnaHouse(houseNumber, options?)`: Set Lagna rashi; renumber and `repositionPlanetsForNewLagna()`; `skipSnapshot` for undo restore
-- `renumberHouses()`: Update Bhava numbering
-- `isPointInPolygon()`: Hit detection for polygon Bhavas
-- `getRashiNumberForHouse()`: Rashi calculation
-- `findHouseAtChartPoint()`: Polygon hit-test (with nearest-centroid fallback) for library drops
-- `highlightHouse()` / `clearHighlight()`: Visual Bhava selection (`#f3f4f6`)
-- `selectPlanet()` / `clearSelectedPlanet()`: Graha selection via `CitranaSelection`
-- `raiseDrawingsAboveChart()` / `syncNorthChartLayerOrder()`: Keep annotations above chart layer
-- Lagna logging uses `CitranaRashis.getName()`; mobile fit uses `CitranaDevice.isCompactViewport()`
-- `setNorthIndicatorsVisible(visible)` / `applyNorthIndicatorsPreference()`: Show or hide `tinyBoxGroupNorth` (bhava numbers in black corner boxes) per `app.options`
-- `zoomToFit()`: Fit chart to viewport using **local bounds**; compact viewport (`≤600px`): fixed **82%** scale; desktop: computed fit (`scaleFactor=0.7`, `extraTopMargin=-50`)
+- `HOUSES`: corners of each Bhava, and the centre of its number box
+- `numberGroup`: the number boxes, in a group of their own above the chart
+- `lagnaHouse` holds a **Rashi** (1–12), and each Graha keeps its `rashiNumber`: `getRashiNumberForHouse()`, `getHouseNumberForRashi()`, `repositionPlanetsForNewLagna()`
+- `isPointInPolygon()`: hit detection, also used by `CitranaAspectPaths`
 
-### Graha System (citrana-planet-system.js - ~1004 lines)
+### Graha Data (citrana-graha-data.js - ~88 lines)
+`CitranaGrahaData.PAGES`: the five pages of the Graha Library, twelve Grahas each, as `{ abbreviation: { name, color } }`.
+
+### Graha System (citrana-planet-system.js - ~651 lines)
 Manages the floating Graha library and drag-and-drop functionality with paging system.
 
 Key Responsibilities:
@@ -608,7 +587,7 @@ Key Features:
 - Touch and mouse support
 - Drop zone validation
 - Mobile-optimised interactions
-- Library cells render `fullName` labels; grid layout has no scroll (desktop auto-fit columns; mobile 6×2)
+- Library cells render full names; grid layout has no scroll (desktop auto-fit columns; mobile 6×2)
 
 Graha Library - Page 1 (Traditional Grahas):
 - Lg: Lagna (Ascendant)
@@ -695,7 +674,7 @@ Key Methods:
 - `handleDragStart/Move/End()`: Drag interaction handling
 - `handleTouchStart/Move/End()`: Touch interaction handling
 - `handleDrop()` / `handleMobileDrop()`: Place Graha on chart (one-shot selected bhava or pointer hit-test)
-- `clearSelectedBhavaDropTarget()`: Clear `window.selectedBhavaSouth` / `window.selectedBhavaNorth` after a successful library drop
+- `clearSelectedBhavaDropTarget()`: Clear the drop target after a successful library drop
 - `findHouseAtPosition()`: Delegates to `ChartCoordinator.findHouseAtClientPoint()` (viewport coords for touch / drop fallback)
 - `getPlanetInfo()`: Retrieve Graha data from paged structure
 
@@ -711,7 +690,7 @@ Shared core of the drawing system. Each tool lives in its own module, which expo
 | `citrana-text.js` | `startText()`, `makeTextEditable()`, `editText()` |
 | `citrana-heading.js` | `startHeading()`, `makeHeadingEditable()`, `editHeading()` |
 | `citrana-control-points.js` | `createControlPoints()`, `updateControlPointsPosition()`, `commitControlPointAdjust()`, … |
-| `citrana-graha-editor.js` | `makePlanetTextEditable()`, `editPlanetText()`, `dismissPlanetEditing()`, `cancelPlanetEditing()`, `setPlanetRetrogradeState()` |
+| `citrana-graha-editor.js` | `makePlanetTextEditable()`, `editPlanetText()`, `dismissPlanetEditing()`, `cancelPlanetEditing()`; `GrahaEditSession` is one edit, from opening the bar until it closes |
 
 **Adding a tool:** create `citrana-{tool}.js` with `toolMethods`, load it before `citrana-drawing-tools.js`, add it to the `Object.assign` list and the `startDrawing()` / `draw()` switches, then follow [Script load order](#script-load-order-indexhtml).
 
@@ -761,7 +740,6 @@ Key Methods:
 - `editText()` / `editHeading()`: Inline content editors with undo on commit; hide Edit UI before opening; **Shift+Enter** new line, **Enter** finish
 - `startInlineContentEdit()` / `focusInlineTextarea()`: Canvas Items **Edit text** and double-click path for Text/Heading
 - `showEditUIForShape()`: Edit interface integration
-- `setPlanetRetrogradeState()`: Persist retrograde underline on Graha text
 - `createControlPoints()` / `commitControlPointAdjust()` / `bindControlPointHover()`: Arrow/line endpoint handles
 - `updateControlPointsPosition()` / `clearControlPoints()`: Control point sync
 - `restorePersistedDrawings()`: Rebuild drawings from history snapshots; migrates legacy `Konva.Arrow` via `CitranaArrow.fromLegacyNode()`; restores tapered pen shapes; calls `bindRestoredDrawingInteractions()`
@@ -801,7 +779,7 @@ Key Methods:
 
 Wired from South/North `selectPlanet()` / `clearSelectedPlanet()`, annotation `selectShape()` (all drawings), and on Graha `dragmove`.
 
-### Citrana Aspects (citrana-aspects.js - ~639 lines)
+### Citrana Aspects (citrana-aspects.js - ~704 lines)
 Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the selected Graha when **Show Aspect Lines** is on.
 
 - `RULES`: Sun, Moon, Mercury, Venus 7 · Mars 4, 7, 8 · Jupiter 5, 7, 9 · Saturn 3, 7, 10. Counted from the Graha's own Bhava as 1; both charts number Bhavas along the Rashis, so one formula fits both (`countFrom()`)
@@ -811,7 +789,8 @@ Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the select
 - `sync()` rebuilds the lines from the current chart; nothing is stored. Called from `app.notifyCanvasSelectionChanged()` and `app.recordHistory()`, so new features that use either need no extra work
 - `previewDrag()` / `finishDrag()`: live lines while dragging, using the same `resolveDropHouse()` as the drop itself
 - **Pins** (`togglePin()`, `pinAll()`, `setPins()`, `getPins()`): Graha IDs whose lines stay up next to the selected Graha's. IDs survive moves, undo, and Lagna changes, so nothing else needs updating. Set by Shift-click (`toggleWithSelection()`, which also keeps the Graha selected before it), the Graha menu, or Canvas Items; pinning turns **Show Aspect Lines** on. Saved as `pinnedAspects` in sessions; not in undo or `localStorage`
-- Lines are planned by [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---624-lines); the result is kept in `lastLayout` until the chart changes, so selecting and pinning cost almost nothing
+- Lines are planned by [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---641-lines), **always in the background** (`placeArrows()`, `planInBackground()`), a few milliseconds at a time: nothing the user does may wait for it. Until the new lines are ready, the present ones stay, and then glide over. `isPlanning()` tells tests when to look
+- The result is kept in `lastLayout` until the chart changes, so selecting and pinning plan nothing. Its key must not depend on the order of nodes, which selecting changes
 - `createTints()` / `sliceEqually()`: an aspected Bhava is tinted in the Graha's colour. Several Grahas share it in vertical bands of equal area, ordered like their arrowheads, so colours never mix. The outline itself is cut, so squares, diamonds, and triangles all work
 - **Movement** (`animate()`, one loop that stops by itself), while **Animate Aspect Lines** (`options.animateAspectLines`, `localStorage.citrana_animate_aspect_lines` `'0'` when off) is on. Nothing else turns it off: by choice, `prefers-reduced-motion` (such as Windows **Animation effects**) is not followed here:
   - **Flowing dots**: moves `dashOffset` about 30 times a second
@@ -827,10 +806,10 @@ Editing text in place, shared by the Text and Heading tools and the South Indian
 - On touch devices the box is never set in less than 16 px, or iPhones would zoom the page in; smaller text is shrunk with `transform` instead
 - `getBaselineShift()`: the canvas centres a line on its letters and a text box on the whole font, so the box moves up by the difference
 
-### Citrana Aspect Paths (citrana-aspect-paths.js - ~624 lines)
+### Citrana Aspect Paths (citrana-aspect-paths.js - ~641 lines)
 Plans where the Aspect Lines run. Knows nothing about Grahas or Konva: it gets the arrows, Bhavas, names, and number boxes, and gives each arrow a `curve`.
 
-- `plan(arrows, scene, isQuick)`: plans the arrows of **every** Graha with aspects, shown or not, so selecting or pinning one never moves another's lines
+- `planInSteps(arrows, scene, isQuick)`: a generator, one short step at a time; `plan()` does all of them at once. Plans the arrows of **every** Graha with aspects, shown or not, so selecting or pinning one never moves another's lines
 - `getOptions()`: for each bundle (arrows from one Bhava to another), tries many layouts (`CANDIDATES`: spacing, lane, bow, and depth) and keeps the best. `COST` lists what is wrong with a line and how much it matters: wrong Bhava, over an edge, on or through a name or number, too near the edge, crossing another line
 - `choose()`: picks one option per bundle so that all are best **together**, going over the chart again until nothing can improve, from several starting orders
 - `EFFORT`: `quick` while dragging, `thorough` at rest. Always counted in work, never in time, so every device draws the same chart the same way. Never add randomness or a time limit here
@@ -894,7 +873,7 @@ Key Methods:
 
 Vendor: `assets/vendor/colorpicker.iife.min.js`, `colorpicker.min.css`. Theme overrides: `--cp-*` in `styles.css`.
 
-### Context Menu (citrana-context-menu.js - ~758 lines)
+### Context Menu (citrana-context-menu.js - ~705 lines)
 Provides right-click and long-press context menus for chart, bhava, and Graha interaction.
 
 Key Responsibilities:
@@ -929,7 +908,7 @@ Key Methods:
 - `getContextMenuItemsTitle()` / `getContextMenuItemsMeta()` / `getContextMenuToggleActionLabel()` — Canvas Items panel **Context Menu** row copy
 - `openPlanetEditor()`, `removePlanetFromHouse()`, `clearHousePlanets()`, `getActiveChartTemplate()`, `findPlanetTextNode()`
 
-### Citrana Items Menu (citrana-items-menu.js - ~887 lines)
+### Citrana Items Menu (citrana-items-menu.js - ~824 lines)
 Floating **Canvas Items** panel for chart, Bhava, Graha, and annotation actions — primary workflow on touch; also available on desktop.
 
 Key Responsibilities:
@@ -964,7 +943,7 @@ Key Methods:
 
 Wired from `app.saveSession()` → `showSaveAsDialog()` → `runSaveSession(fileName)` and `app.openSessionFromFile()` (after `showOpenSessionDialog()` + file picker); save/open show shared progress modal; import resets undo timeline via `history.resetToState()`.
 
-### Edit UI (citrana-edit-ui.js - ~1037 lines)
+### Edit UI (citrana-edit-ui.js - ~835 lines)
 Provides context-sensitive editing controls for drawing elements.
 
 Key Responsibilities:
@@ -980,7 +959,6 @@ Key Responsibilities:
 Edit Controls:
 - Stroke width and colour controls (pen, line, arrow) — defaults Pen **4px**, Line/Arrow **4px**; tapered pen width via `penBaseWidth`; colour via `CitranaColorPicker.createInput()` chips
 - Font size, bold, italic, **Normal** / **Hand-written**, alignment, and colour (text, heading)
-- Retrograde toggle (Graha text only — records via `setPlanetRetrogradeState`, not session close)
 - Delete functionality
 
 Key Features:
@@ -1030,12 +1008,12 @@ See [ARCHITECTURE.md — Undo / redo](ARCHITECTURE.md#undo--redo) for data flow 
 ### Chart Display Options
 - **Options modal**: `#options-btn` (gear icon in toolbar export group, after Save) opens `#options-modal`
 - **Zoom Step**: **Fine (1%)** default; **Small (~10%)**, **Medium (~20%)**, and **Large (~25%)** for zoom buttons, keyboard **+**/**−**, and scroll wheel when zoom is unlocked (`CitranaZoom.computeNextScale()`)
-- **Hide North Indian Chart Indicators**: Hides bhava numbers in black corner boxes (`tinyBoxGroupNorth`)
+- **Hide North Indian Chart Indicators**: Hides bhava numbers in black corner boxes (`numberGroup`)
 - **Hide South Indian Chart Indicators**: Hides lagna diagonal line, yellow bhava boxes, and black rashi boxes
 - **Save Chart Only**: Same `#export-btn` exports only the chart area — saves/restores zoom/pan, calls `zoomToFit()`, crops via `getExportCropRect()`, includes Grahas and on-chart Annotations, leaves out anything outside the chart boundary, transparent background, no padding or watermark; locks `#toggle-transparency-btn` on; turning the option off restores white-background export. Falls back to full viewport export when no chart is loaded
-- **Show Aspect Lines** / **Rahu and Ketu Aspects** / **Maandi Aspects**: see [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---639-lines); `app.setShowAspectLines()` / `setAspectChoice(option, aspects)`; `localStorage.citrana_show_aspect_lines` (`'1'` when on) and `citrana_rahu_ketu_aspects`, `citrana_maandi_aspects` (e.g. `'3,11'`)
+- **Show Aspect Lines** / **Rahu and Ketu Aspects** / **Maandi Aspects**: see [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---704-lines); `app.setShowAspectLines()` / `setAspectChoice(option, aspects)`; `localStorage.citrana_show_aspect_lines` (`'1'` when on) and `citrana_rahu_ketu_aspects`, `citrana_maandi_aspects` (e.g. `'3,11'`)
 - **Persistence**: `localStorage.citrana_north_hide_indicators`, `citrana_south_hide_indicators`, `citrana_save_chart_only`, and `citrana_zoom_step` (`'1'` when indicators hidden or Save Chart Only on; zoom step key removed when `fine`); defaults are indicators visible, full viewport export, and **Fine** zoom step
-- **Application**: `app.setNorthHideIndicators()` / `setSouthHideIndicators()` / `setSaveChartOnly()` / `setZoomStep()`; indicator prefs reapply on chart create and Lagna changes via `apply*IndicatorsPreference()`
+- **Application**: `app.setNorthHideIndicators()` / `setSouthHideIndicators()` / `setSaveChartOnly()` / `setZoomStep()`; indicator prefs reapply on chart create and Lagna changes via `applyIndicatorsPreference()`
 - **Undo**: Options preferences are not tracked in the undo timeline; included in `.citrana.json` session files
 
 ### Chart Management Actions
@@ -1046,10 +1024,10 @@ See [ARCHITECTURE.md — Undo / redo](ARCHITECTURE.md#undo--redo) for data flow 
 ### Graha Management
 - 60 Major Grahas: 12 traditional Grahas on Page 1, 12 Jaimini Karakas on Page 2, 12 Tamil Grahas on Page 3, 12 Hindi Grahas on Page 4, and 12 Upagrahas and outer Grahas on Page 5
 - Paging System: Five-page navigation — desktop dots and keyboard **1**–**5**; mobile swipe on dots bar with chevron hints
-- Library Labels: Graha library cells show `fullName` (e.g. Page 5 Upagrahas); chart placement still uses text abbreviations
+- Library Labels: Graha library cells show the full name (e.g. Page 5 Upagrahas); chart placement still uses text abbreviations
 - Library Layout: No grid scrolling — desktop auto-fit columns (80×40px cells); mobile 6×2 grid with 30px cells and word-wrap for long names
 - Text-based Display: Uses abbreviations on the chart instead of symbols for better compatibility
-- Drag & Drop: Grahas from the floating library land in the bhava under the pointer, or in a Bhava you clicked first (`window.selectedBhavaSouth` / `window.selectedBhavaNorth` — one-shot: cleared after the next successful drop or when you click empty canvas)
+- Drag & Drop: Grahas from the floating library land in the bhava under the pointer, or in a Bhava you clicked first (`dropTarget` of the chart — one-shot: cleared after the next successful drop or when you click empty canvas)
 - Multiple Instances: Same Graha can be placed multiple times
 - Dynamic Text Sizing: Graha text scales based on Bhava occupancy
 - Touch Support: Mobile-friendly touch interactions with visual feedback
@@ -1118,7 +1096,7 @@ Technical Implementation:
 
 ### Export & Sharing
 - **Full viewport export** (default): `stage.toDataURL({ pixelRatio: 2 })` on entire stage; **Save As** dialog first; 100px padding and watermark via `finalizeExportImage()`; respects current zoom/pan and `#toggle-transparency-btn`; progress dialog **Exporting Chart**
-- **Save Chart Only** (`options.saveChartOnly` + active chart): temporarily `zoomToFit()`, crop to `ChartCoordinator.getExportCropRect()` (chart group + visible North `tinyBoxGroupNorth`), transparent background, no padding or watermark; restores user's zoom/pan after capture
+- **Save Chart Only** (`options.saveChartOnly` + active chart): temporarily `zoomToFit()`, crop to `ChartCoordinator.getExportCropRect()` (chart group + visible North `numberGroup`), transparent background, no padding or watermark; restores user's zoom/pan after capture
 - **Save Session**: **Save As** dialog (default `citrana-session-{timestamp}.citrana.json`), then `.citrana.json` download with chart, Grahas, Annotations, and Options (including Zoom Step); progress dialog during save; save to any cloud storage to resume on another device
 - **Open Session**: **Open Session** intro dialog → file picker (`.citrana.json` only) → confirmation when replacing existing work → progress dialog during import; invalid files show in-app notice
 - High-Resolution PNG: `pixelRatio: 2` for both export modes
@@ -1199,333 +1177,9 @@ All JavaScript and CSS files use a standardised comment header format:
 ## Customisation Guidelines
 
 ### Adding New Grahas
-Edit the Graha data objects in assets/js/citrana-planet-system.js:
+Add a line to a page in `assets/js/citrana-graha-data.js`. The abbreviation is what the chart shows:
 ```javascript
-// Graha data - Page 1 (Traditional Grahas)
-        this.planetsPage1 = {
-            'Lg': {
-                name: 'Lagna',
-                fullName: 'Lagna',
-                color: '#000000'
-            },
-            'Su': {
-                name: 'Sun',
-                fullName: 'Sun',
-                color: '#e2792e'
-            },
-            'Mo': {
-                name: 'Moon',
-                fullName: 'Moon',
-                color: '#868484'
-            },
-            'Me': {
-                name: 'Mercury',
-                fullName: 'Mercury',
-                color: '#08b130'
-            },
-            'Ve': {
-                name: 'Venus',
-                fullName: 'Venus',
-                color: '#eb539f'
-            },
-            'Ma': {
-                name: 'Mars',
-                fullName: 'Mars',
-                color: '#da3b26'
-            },
-            'Ju': {
-                name: 'Jupiter',
-                fullName: 'Jupiter',
-                color: '#ffa200'
-            },
-            'Sa': {
-                name: 'Saturn',
-                fullName: 'Saturn',
-                color: '#3274b5'
-            },
-            'Ra': {
-                name: 'Rahu',
-                fullName: 'Rahu',
-                color: '#4c4b4b'
-            },
-            'Ke': {
-                name: 'Ketu',
-                fullName: 'Ketu',
-                color: '#4c4b4b'
-            },
-            'Md': {
-                name: 'Maandi',
-                fullName: 'Maandi',
-                color: '#000000'
-            },
-            'Cu': {
-                name: 'Custom',
-                fullName: 'Custom',
-                color: '#000000'
-            }
-        };
-
-        // Graha data - Page 2 (Jaimini Karakas)
-        this.planetsPage2 = {
-            'AK': {
-                name: 'AK',
-                fullName: 'AK',
-                color: '#000000'
-            },
-            'AmK': {
-                name: 'AmK',
-                fullName: 'AmK',
-                color: '#000000'
-            },
-            'BK': {
-                name: 'BK',
-                fullName: 'BK',
-                color: '#000000'
-            },
-            'MK': {
-                name: 'MK',
-                fullName: 'MK',
-                color: '#000000'
-            },
-            'PK': {
-                name: 'PK',
-                fullName: 'PK',
-                color: '#000000'
-            },
-            'GK': {
-                name: 'GK',
-                fullName: 'GK',
-                color: '#000000'
-            },
-            'DK': {
-                name: 'DK',
-                fullName: 'DK',
-                color: '#000000'
-            },
-            'AL': {
-                name: 'AL',
-                fullName: 'AL',
-                color: '#000000'
-            },
-            'UL': {
-                name: 'UL',
-                fullName: 'UL',
-                color: '#000000'
-            },
-            'KL': {
-                name: 'KL',
-                fullName: 'KL',
-                color: '#000000'
-            },
-            'HL': {
-                name: 'HL',
-                fullName: 'HL',
-                color: '#000000'
-            },
-            'SL': {
-                name: 'SL',
-                fullName: 'SL',
-                color: '#000000'
-            }
-        };
-
-        // Graha data - Page 3 (In Tamil)
-        this.planetsPage3 = {
-            'ல': {
-                name: 'லக்கினம்',
-                fullName: 'லக்கினம்',
-                color: '#000000'
-            },
-            'சூ': {
-                name: 'சூரியன்',
-                fullName: 'சூரியன்',
-                color: '#e2792e'
-            },
-            'சந்': {
-                name: 'சந்திரன்',
-                fullName: 'சந்திரன்',
-                color: '#868484'
-            },
-            'பு': {
-                name: 'புதன்',
-                fullName: 'புதன்',
-                color: '#08b130'
-            },
-            'சுக்': {
-                name: 'சுக்ரன்',
-                fullName: 'சுக்ரன்',
-                color: '#eb539f'
-            },
-            'செவ்': {
-                name: 'செவ்வாய்',
-                fullName: 'செவ்வாய்',
-                color: '#da3b26'
-            },
-            'குரு': {
-                name: 'குரு',
-                fullName: 'குரு',
-                color: '#ffa200'
-            },
-            'சனி': {
-                name: 'சனி',
-                fullName: 'சனி',
-                color: '#3274b5'
-            },
-            'ரா': {
-                name: 'ராகு',
-                fullName: 'ராகு',
-                color: '#4c4b4b'
-            },
-            'கே': {
-                name: 'கேது',
-                fullName: 'கேது',
-                color: '#4c4b4b'
-            },
-            'மா': {
-                name: 'மாந்தி',
-                fullName: 'மாந்தி',
-                color: '#000000'
-            },
-            'ப': {
-                name: 'பயன்',
-                fullName: 'பயன்',
-                color: '#000000'
-            }
-        };
-
-        // Graha data - Page 4 (In Hindi)
-        this.planetsPage4 = {
-            'लग्न': {
-                name: 'लग्न',
-                fullName: 'लग्न',
-                color: '#000000'
-            },
-            'सूर्य': {
-                name: 'सूर्य',
-                fullName: 'सूर्य',
-                color: '#e2792e'
-            },
-            'चंद्र': {
-                name: 'चंद्र',
-                fullName: 'चंद्र',
-                color: '#868484'
-            },
-            'बुद्ध': {
-                name: 'बुद्ध',
-                fullName: 'बुद्ध',
-                color: '#08b130'
-            },
-            'शुक्र': {
-                name: 'शुक्र',
-                fullName: 'शुक्र',
-                color: '#eb539f'
-            },
-            'मंगल': {
-                name: 'मंगल',
-                fullName: 'मंगल',
-                color: '#da3b26'
-            },
-            'गुरु': {
-                name: 'गुरु',
-                fullName: 'गुरु',
-                color: '#ffa200'
-            },
-            'शनि': {
-                name: 'शनि',
-                fullName: 'शनि',
-                color: '#3274b5'
-            },
-            'राहु': {
-                name: 'राहु',
-                fullName: 'राहु',
-                color: '#4c4b4b'
-            },
-            'केतु': {
-                name: 'केतु',
-                fullName: 'केतु',
-                color: '#4c4b4b'
-            },
-            'मांदी': {
-                name: 'मांदी',
-                fullName: 'मांदी',
-                color: '#000000'
-            },
-            'कस': {
-                name: 'कस्टम',
-                fullName: 'कस्टम',
-                color: '#000000'
-            }
-        };
-
-        // Graha data - Page 5 (Upagrahas & Outer Grahas)
-        this.planetsPage5 = {
-            'Dh': {
-                name: 'Dhuma',
-                fullName: 'Dhuma',
-                color: '#000000'
-            },
-            'Vy': {
-                name: 'Vyatipata',
-                fullName: 'Vyatipata',
-                color: '#000000'
-            },
-            'Pv': {
-                name: 'Parivesha',
-                fullName: 'Parivesha',
-                color: '#000000'
-            },
-            'Ic': {
-                name: 'Indra Chapa',
-                fullName: 'Indra Chapa',
-                color: '#000000'
-            },
-            'Uk': {
-                name: 'Upaketu',
-                fullName: 'Upaketu',
-                color: '#000000'
-            },
-            'Kl': {
-                name: 'Kala',
-                fullName: 'Kala',
-                color: '#000000'
-            },
-            'Mr': {
-                name: 'Mrityu',
-                fullName: 'Mrityu',
-                color: '#000000'
-            },
-            'Ap': {
-                name: 'Ardha Prahara',
-                fullName: 'Ardha Prahara',
-                color: '#000000'
-            },
-            'Yg': {
-                name: 'Yama Ghantaka',
-                fullName: 'Yama Ghantaka',
-                color: '#000000'
-            },
-            'Ur': {
-                name: 'Uranus',
-                fullName: 'Uranus',
-                color: '#000000'
-            },
-            'Ne': {
-                name: 'Neptune',
-                fullName: 'Neptune',
-                color: '#000000'
-            },
-            'Pl': {
-                name: 'Pluto',
-                fullName: 'Pluto',
-                color: '#000000'
-            }
-        };
-        
-        // Paging state
-        this.currentPage = 1;
-        this.totalPages = 5;
-        this.draggedPlanet = null;
-    }
+'Pl': { name: 'Pluto', color: '#000000' }
 ```
 
 ### Modifying Chart Styles
@@ -1581,7 +1235,7 @@ Edit the Graha data objects in assets/js/citrana-planet-system.js:
 - **Trigger:** push to `main` only (`if: github.ref == 'refs/heads/main'`), plus `workflow_dispatch`
 - **paths-ignore:** `**/*.md`, `LICENSE`, `.gitignore`, `scripts/**`, `tests/**` — doc, script, and test commits to `main` do not redeploy
 - **Steps:** checkout → Node 22 → `clean-css-cli` + `terser` → `styles.min.css` and `*.min.js` for all local JS → `sed` rewrites `index.html` script/link refs → configure-pages → upload artifact → deploy-pages
-- **Minified local JS:** all 38 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
+- **Minified local JS:** all 40 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
 - **Not minified in CI:** `assets/vendor/*` (Konva, Lucide, JSColorPicker — already minified)
 
 ### Tests

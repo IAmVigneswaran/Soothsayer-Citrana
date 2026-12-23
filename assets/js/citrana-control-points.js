@@ -173,138 +173,61 @@ const CitranaControlPoints = (() => {
                 : shape.points();
             if (points.length < 4) return;
 
-            const cpRadius = this.getControlPointBaseRadius();
-
-            // Clear existing control points
             this.clearControlPoints();
+            const radius = this.getControlPointBaseRadius();
+            const start = this.createControlPointCircle(points[0], points[1], 'control-point-start', radius);
+            const end = this.createControlPointCircle(points[2], points[3], 'control-point-end', radius);
+            this.controlPoints.startPoint = start;
+            this.controlPoints.endPoint = end;
+            this.bindControlPointDrag(start, 'start', shape);
+            this.bindControlPointDrag(end, 'end', shape);
 
-            // Create start control point
-            this.controlPoints.startPoint = this.createControlPointCircle(
-                points[0],
-                points[1],
-                'control-point-start',
-                cpRadius
-            );
-
-            // Create end control point
-            this.controlPoints.endPoint = this.createControlPointCircle(
-                points[2],
-                points[3],
-                'control-point-end',
-                cpRadius
-            );
-
-            // Add drag event handlers for start point
-            this.controlPoints.startPoint.on('dragstart', () => {
-                this.isDraggingControlPoint = true;
-                this.draggedControlPoint = 'start';
-                shape._cpDragStartPoints = CitranaArrow.isArrow(shape)
-                    ? CitranaArrow.getAnchors(shape).slice()
-                    : shape.points().slice();
-            });
-
-            this.controlPoints.startPoint.on('dragmove', () => {
-                if (this.isDraggingControlPoint && this.selectedShape) {
-                    // Get the control point position in stage coordinates
-                    const controlX = this.controlPoints.startPoint.x();
-                    const controlY = this.controlPoints.startPoint.y();
-
-                    // Convert to shape's local coordinates
-                    const shapeX = this.selectedShape.x();
-                    const shapeY = this.selectedShape.y();
-                    const scaleX = this.selectedShape.scaleX();
-                    const scaleY = this.selectedShape.scaleY();
-
-                    // Remove shape's position offset
-                    let localX = controlX - shapeX;
-                    let localY = controlY - shapeY;
-
-                    // Apply inverse scale
-                    localX = localX / scaleX;
-                    localY = localY / scaleY;
-
-                    // Update shape points
-                    if (CitranaArrow.isArrow(this.selectedShape)) {
-                        CitranaArrow.setAnchor(this.selectedShape, 'start', localX, localY);
-                    } else {
-                        const newPoints = this.selectedShape.points();
-                        newPoints[0] = localX;
-                        newPoints[1] = localY;
-                        this.selectedShape.points(newPoints);
-                    }
-
-                    // Update bounding box if it exists
-                    if (this.selectedShape.boundingBox) {
-                        this.updateBoundingBox(this.selectedShape.boundingBox, this.selectedShape);
-                    }
-
-                    this.syncAnnotationSelectionPill();
-                    this.layer.batchDraw();
-                }
-            });
-
-            this.controlPoints.startPoint.on('dragend', () => {
-                this.commitControlPointAdjust(shape);
-            });
-
-            // Add drag event handlers for end point
-            this.controlPoints.endPoint.on('dragstart', () => {
-                this.isDraggingControlPoint = true;
-                this.draggedControlPoint = 'end';
-                shape._cpDragStartPoints = CitranaArrow.isArrow(shape)
-                    ? CitranaArrow.getAnchors(shape).slice()
-                    : shape.points().slice();
-            });
-
-            this.controlPoints.endPoint.on('dragmove', () => {
-                if (this.isDraggingControlPoint && this.selectedShape) {
-                    // Get the control point position in stage coordinates
-                    const controlX = this.controlPoints.endPoint.x();
-                    const controlY = this.controlPoints.endPoint.y();
-
-                    // Convert to shape's local coordinates
-                    const shapeX = this.selectedShape.x();
-                    const shapeY = this.selectedShape.y();
-                    const scaleX = this.selectedShape.scaleX();
-                    const scaleY = this.selectedShape.scaleY();
-
-                    // Remove shape's position offset
-                    let localX = controlX - shapeX;
-                    let localY = controlY - shapeY;
-
-                    // Apply inverse scale
-                    localX = localX / scaleX;
-                    localY = localY / scaleY;
-
-                    // Update shape points
-                    if (CitranaArrow.isArrow(this.selectedShape)) {
-                        CitranaArrow.setAnchor(this.selectedShape, 'end', localX, localY);
-                    } else {
-                        const newPoints = this.selectedShape.points();
-                        newPoints[2] = localX;
-                        newPoints[3] = localY;
-                        this.selectedShape.points(newPoints);
-                    }
-
-                    // Update bounding box if it exists
-                    if (this.selectedShape.boundingBox) {
-                        this.updateBoundingBox(this.selectedShape.boundingBox, this.selectedShape);
-                    }
-
-                    this.syncAnnotationSelectionPill();
-                    this.layer.batchDraw();
-                }
-            });
-
-            this.controlPoints.endPoint.on('dragend', () => {
-                this.commitControlPointAdjust(shape);
-            });
-
-            // Add control points to layer
             this.updateControlPointsPosition(shape);
-            this.layer.add(this.controlPoints.startPoint);
-            this.layer.add(this.controlPoints.endPoint);
+            this.layer.add(start);
+            this.layer.add(end);
             this.syncBoundingBoxListening();
+            this.layer.batchDraw();
+        },
+
+        /**
+         * Move one end of an arrow or line with its handle.
+         * @param {Konva.Circle} circle
+         * @param {string} end - 'start' or 'end'
+         * @param {KonvaShape} shape
+         */
+        bindControlPointDrag(circle, end, shape) {
+            circle.on('dragstart', () => {
+                this.isDraggingControlPoint = true;
+                this.draggedControlPoint = end;
+                shape._cpDragStartPoints = CitranaArrow.isArrow(shape)
+                    ? CitranaArrow.getAnchors(shape).slice()
+                    : shape.points().slice();
+            });
+            circle.on('dragmove', () => {
+                if (this.isDraggingControlPoint && this.selectedShape) {
+                    this.moveShapeEnd(this.selectedShape, end, circle.position());
+                }
+            });
+            circle.on('dragend', () => this.commitControlPointAdjust(shape));
+        },
+
+        /** Put one end of a shape at a place on the canvas. */
+        moveShapeEnd(shape, end, place) {
+            // The points of a shape are relative to its own position
+            const x = (place.x - shape.x()) / shape.scaleX();
+            const y = (place.y - shape.y()) / shape.scaleY();
+            if (CitranaArrow.isArrow(shape)) {
+                CitranaArrow.setAnchor(shape, end, x, y);
+            } else {
+                const points = shape.points();
+                points.splice(end === 'start' ? 0 : 2, 2, x, y);
+                shape.points(points);
+            }
+
+            if (shape.boundingBox) {
+                this.updateBoundingBox(shape.boundingBox, shape);
+            }
+            this.syncAnnotationSelectionPill();
             this.layer.batchDraw();
         },
 

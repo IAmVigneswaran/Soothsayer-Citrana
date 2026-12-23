@@ -5,6 +5,160 @@
  * Graha edit bar — label, colour, retrograde, and delete for placed Grahas
  */
 const CitranaGrahaEditor = (() => {
+    const MAX_LABEL_LENGTH = 8;
+
+    /** The parts of the Graha bar, or null when the page does not have it. */
+    function getBar() {
+        const find = (name) => document.getElementById(`text-edit-${name}`);
+        const bar = {
+            controls: find('controls'),
+            input: find('input'),
+            color: find('color'),
+            save: find('save'),
+            cancel: find('cancel'),
+            remove: find('delete'),
+            retrograde: find('retrograde')
+        };
+        if (Object.values(bar).includes(null)) {
+            console.error('Text edit UI elements not found');
+            return null;
+        }
+        return bar;
+    }
+
+    /**
+     * Editing one Graha, from opening the bar until it closes. Changes show at once on the chart,
+     * and are only kept when the edit is saved.
+     */
+    class GrahaEditSession {
+        /**
+         * @param {DrawingTools} tools
+         * @param {Konva.Text} planetText
+         * @param {(label: string, color: string, retrograde: boolean) => void} onUpdate
+         * @param {object} bar - from getBar()
+         */
+        constructor(tools, planetText, onUpdate, bar) {
+            this.tools = tools;
+            this.planetText = planetText;
+            this.onUpdate = onUpdate;
+            this.bar = bar;
+            this.listeners = new AbortController(); // ends all of them at once
+            this.isDirty = false;
+            this.initial = {
+                // Older versions marked retrograde Grahas with a small letter in the label
+                label: planetText.text().replace(/ᵣ/g, ''),
+                color: planetText.fill() || '#000000',
+                isRetrograde: planetText.textDecoration() === 'underline' || planetText.text().includes('ᵣ')
+            };
+            this.isRetrograde = this.initial.isRetrograde;
+        }
+
+        start() {
+            const { bar, tools, planetText, initial } = this;
+            tools.isEditingPlanet = true;
+            tools.planetEditSession = this;
+            planetText.draggable(false);
+            planetText.text(initial.label);
+
+            bar.input.value = initial.label;
+            bar.input.removeAttribute('placeholder');
+            bar.remove.style.display = 'inline-flex';
+            this.showRetrograde();
+            CitranaColorPicker.initGrahaBar();
+            CitranaColorPicker.setValue(bar.color, initial.color, false);
+            this.bindEvents();
+            bar.controls.style.display = 'flex';
+
+            // The bar has to be on the screen first
+            setTimeout(() => {
+                bar.input.focus();
+                bar.input.value = this.isDirty ? bar.input.value : initial.label;
+                bar.input.setSelectionRange(bar.input.value.length, bar.input.value.length);
+            }, 100);
+        }
+
+        bindEvents() {
+            const { bar, tools } = this;
+            const { signal } = this.listeners;
+            bar.save.addEventListener('click', () => tools.dismissPlanetEditing(), { signal });
+            bar.cancel.addEventListener('click', () => tools.cancelPlanetEditing(), { signal });
+            bar.remove.addEventListener('click', () => this.deletePlanet(), { signal });
+            bar.retrograde.addEventListener('click', () => {
+                this.isRetrograde = !this.isRetrograde;
+                this.isDirty = true;
+                this.showRetrograde();
+            }, { signal });
+            bar.input.addEventListener('input', () => this.showLabel(), { signal });
+            bar.input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    tools.dismissPlanetEditing();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    tools.cancelPlanetEditing();
+                }
+            }, { signal });
+            CitranaColorPicker.setGrahaPickCallback((color) => {
+                this.planetText.fill(color);
+                this.isDirty = true;
+                tools.layer.batchDraw();
+            });
+        }
+
+        showLabel() {
+            const { input } = this.bar;
+            if (input.value.length > MAX_LABEL_LENGTH) {
+                input.value = input.value.substring(0, MAX_LABEL_LENGTH);
+            }
+            this.planetText.text(input.value);
+            this.isDirty = true;
+            this.tools.layer.batchDraw();
+        }
+
+        showRetrograde() {
+            this.planetText.textDecoration(this.isRetrograde ? 'underline' : '');
+            this.bar.input.style.textDecoration = this.isRetrograde ? 'underline' : 'none';
+            this.bar.retrograde.classList.toggle('active', this.isRetrograde);
+            this.tools.layer.batchDraw();
+        }
+
+        /** Close the bar and let go of the Graha. */
+        close() {
+            this.listeners.abort();
+            CitranaColorPicker.setGrahaPickCallback(null);
+            this.bar.controls.style.display = 'none';
+            this.bar.input.style.textDecoration = 'none';
+            this.planetText.draggable(true);
+            this.tools.planetEditSession = null;
+            this.tools.isEditingPlanet = false;
+        }
+
+        /** @param {boolean} isSaved - false puts everything back as it was */
+        finish(isSaved) {
+            const label = this.bar.input.value.trim();
+            const color = CitranaColorPicker.getValue(this.bar.color);
+            this.close();
+            if (isSaved && !this.isDirty) {
+                return;
+            }
+            if (isSaved && label && label.length <= MAX_LABEL_LENGTH) {
+                this.onUpdate?.(label, color, this.isRetrograde);
+                window.app?.recordHistory('Edit Graha');
+                return;
+            }
+            this.planetText.text(this.initial.label);
+            this.planetText.fill(this.initial.color);
+            this.planetText.textDecoration(this.initial.isRetrograde ? 'underline' : '');
+            this.tools.layer.batchDraw();
+        }
+
+        deletePlanet() {
+            this.close();
+            const { _planetHouseNumber: houseNumber, _planetId: id } = this.planetText;
+            window.app?.chartTemplates?.getActiveTemplate()?.removePlanetFromHouseById(houseNumber, id);
+        }
+    }
+
     /** Part of DrawingTools: these functions are added to it in citrana-drawing-tools.js. `this` is the DrawingTools. */
     const toolMethods = {
         /**
@@ -67,242 +221,9 @@ const CitranaGrahaEditor = (() => {
          * @param {Function} onUpdate - Callback function to update the Graha label
          */
         editPlanetText(planetText, onUpdate) {
-            const textEditControls = document.getElementById('text-edit-controls');
-            if (textEditControls && textEditControls.style.display === 'flex') {
-                citranaDebug('Text edit controls already visible, ignoring edit request');
-                return;
-            }
-
-            const textEditInput = document.getElementById('text-edit-input');
-            const textEditColor = document.getElementById('text-edit-color');
-            const saveButton = document.getElementById('text-edit-save');
-            const cancelButton = document.getElementById('text-edit-cancel');
-            const deleteButton = document.getElementById('text-edit-delete');
-            const retrogradeButton = document.getElementById('text-edit-retrograde');
-
-            if (!textEditControls || !textEditInput || !textEditColor || !saveButton || !cancelButton) {
-                console.error('Text edit UI elements not found');
-                return;
-            }
-
-            const initialText = planetText.text().replace(/ᵣ/g, '');
-            const initialColor = planetText.fill() || '#000000';
-            const initialRetrograde = planetText.textDecoration() === 'underline' || planetText.text().includes('ᵣ');
-            let retrogradeState = initialRetrograde;
-            let sessionDirty = false;
-
-            const editingPlanetText = planetText;
-
-            const markSessionDirty = () => {
-                sessionDirty = true;
-            };
-
-            const restoreInitialAppearance = () => {
-                editingPlanetText.text(initialText);
-                editingPlanetText.fill(initialColor);
-                editingPlanetText.textDecoration(initialRetrograde ? 'underline' : '');
-                this.layer.batchDraw();
-            };
-
-            const removeSessionListeners = () => {
-                saveButton.removeEventListener('click', handleSave);
-                cancelButton.removeEventListener('click', handleCancel);
-                textEditInput.removeEventListener('keydown', handleKeyDown);
-                textEditInput.removeEventListener('input', handleInput);
-                CitranaColorPicker.setGrahaPickCallback(null);
-                if (deleteButton) {
-                    deleteButton.removeEventListener('click', handleDelete);
-                }
-                if (retrogradeButton && handleRetrograde) {
-                    retrogradeButton.removeEventListener('click', handleRetrograde);
-                }
-            };
-
-            const teardownSession = () => {
-                removeSessionListeners();
-                textEditControls.style.display = 'none';
-                if (textEditInput) {
-                    textEditInput.style.textDecoration = 'none';
-                }
-                editingPlanetText.draggable(true);
-                this.isEditingPlanet = false;
-                this.planetEditSession = null;
-            };
-
-            const finishEditing = (save = false) => {
-                if (!this.planetEditSession) {
-                    return;
-                }
-
-                const wasDirty = sessionDirty;
-                removeSessionListeners();
-                this.planetEditSession = null;
-                textEditControls.style.display = 'none';
-
-                if (save && wasDirty) {
-                    const newText = textEditInput.value.trim();
-                    const newColor = CitranaColorPicker.getValue(textEditColor);
-                    if (newText && newText.length <= 8) {
-                        if (onUpdate) {
-                            onUpdate(newText, newColor, retrogradeState);
-                        }
-                        window.app?.recordHistory('Edit Graha');
-                    } else {
-                        restoreInitialAppearance();
-                    }
-                } else if (!save) {
-                    restoreInitialAppearance();
-                }
-
-                if (textEditInput) {
-                    textEditInput.style.textDecoration = 'none';
-                }
-
-                editingPlanetText.draggable(true);
-                this.isEditingPlanet = false;
-            };
-
-            const handleSave = () => this.dismissPlanetEditing();
-            const handleCancel = () => this.cancelPlanetEditing();
-
-            const handleDelete = () => {
-                teardownSession();
-
-                if (editingPlanetText._planetHouseNumber !== undefined && editingPlanetText._planetId !== undefined && window.app?.chartTemplates) {
-                    const chartType = window.app.chartTemplates.currentChartType;
-                    if (chartType === 'south-indian' && window.app.chartTemplates.southIndianTemplate) {
-                        window.app.chartTemplates.southIndianTemplate.removePlanetFromHouseById(
-                            editingPlanetText._planetHouseNumber,
-                            editingPlanetText._planetId
-                        );
-                    } else if (chartType === 'north-indian' && window.app.chartTemplates.northIndianTemplate) {
-                        window.app.chartTemplates.northIndianTemplate.removePlanetFromHouseById(
-                            editingPlanetText._planetHouseNumber,
-                            editingPlanetText._planetId
-                        );
-                    }
-                }
-            };
-
-            const handleKeyDown = (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    this.dismissPlanetEditing();
-                } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    this.cancelPlanetEditing();
-                }
-            };
-
-            const handleInput = () => {
-                let newText = textEditInput.value;
-                if (newText.length > 8) {
-                    newText = newText.substring(0, 8);
-                    textEditInput.value = newText;
-                }
-
-                editingPlanetText.text(newText);
-                editingPlanetText.textDecoration(retrogradeState ? 'underline' : '');
-                this.layer.batchDraw();
-                markSessionDirty();
-            };
-
-            const handleColorChange = (hex) => {
-                editingPlanetText.fill(hex);
-                this.layer.batchDraw();
-                markSessionDirty();
-            };
-
-            let handleRetrograde = null;
-            const applyRetrogradePreview = (isRetrograde) => {
-                editingPlanetText.textDecoration(isRetrograde ? 'underline' : '');
-                textEditInput.style.textDecoration = isRetrograde ? 'underline' : 'none';
-                if (retrogradeButton) {
-                    retrogradeButton.classList.toggle('active', isRetrograde);
-                }
-                this.layer.batchDraw();
-            };
-
-            this.isEditingPlanet = true;
-            this.planetEditSession = {
-                finish: finishEditing
-            };
-
-            if (retrogradeButton) {
-                applyRetrogradePreview(retrogradeState);
-                handleRetrograde = () => {
-                    retrogradeState = !retrogradeState;
-                    applyRetrogradePreview(retrogradeState);
-                    markSessionDirty();
-                };
-                retrogradeButton.addEventListener('click', handleRetrograde);
-            }
-
-            if (deleteButton) {
-                deleteButton.style.display = 'inline-flex';
-            }
-
-            textEditInput.value = initialText;
-            CitranaColorPicker.initGrahaBar();
-            CitranaColorPicker.setValue(textEditColor, initialColor, false);
-            CitranaColorPicker.setGrahaPickCallback(handleColorChange);
-            if (planetText.text().includes('ᵣ')) {
-                editingPlanetText.text(initialText);
-            }
-
-            textEditControls.style.display = 'flex';
-
-            setTimeout(() => {
-                textEditInput.focus();
-                if (textEditInput.value !== initialText) {
-                    textEditInput.value = initialText;
-                }
-                const length = textEditInput.value.length;
-                textEditInput.setSelectionRange(length, length);
-            }, 100);
-
-            editingPlanetText.draggable(false);
-
-            saveButton.addEventListener('click', handleSave);
-            cancelButton.addEventListener('click', handleCancel);
-            textEditInput.addEventListener('keydown', handleKeyDown);
-            textEditInput.addEventListener('input', handleInput);
-            if (deleteButton) {
-                deleteButton.addEventListener('click', handleDelete);
-            }
-
-            textEditInput.removeAttribute('placeholder');
-        },
-
-        /**
-         * Persist retrograde underline state for a Graha on the chart
-         * @param {KonvaText} planetText - The Graha text object
-         * @param {boolean} retrograde - Whether the Graha is retrograde
-         */
-        setPlanetRetrogradeState(planetText, retrograde) {
-            if (!planetText || planetText._planetHouseNumber === undefined || !window.app?.chartTemplates) {
-                return;
-            }
-
-            const chartType = window.app.chartTemplates.currentChartType;
-            const template = chartType === 'south-indian' ?
-                window.app.chartTemplates.southIndianTemplate :
-                window.app.chartTemplates.northIndianTemplate;
-            const houseData = chartType === 'south-indian' ?
-                template.houseDataSouth :
-                template.houseDataNorth;
-            const house = houseData[planetText._planetHouseNumber];
-            const planet = house?.planets?.find((p) => p.id === planetText._planetId);
-
-            if (planet) {
-                planet.retrograde = retrograde;
-            }
-
-            planetText.textDecoration(retrograde ? 'underline' : '');
-            planetText.getLayer()?.batchDraw();
-
-            if (window.app?.recordHistory) {
-                window.app.recordHistory('Edit Graha');
+            const bar = getBar();
+            if (bar && !this.planetEditSession && bar.controls.style.display !== 'flex') {
+                new GrahaEditSession(this, planetText, onUpdate, bar).start();
             }
         },
 

@@ -470,13 +470,7 @@ class CitranaItemsMenu {
     }
 
     getBhavaLabel(chartType, houseNumber) {
-        if (chartType === 'south-indian') {
-            const template = this.getChartTemplates()?.southIndianTemplate;
-            if (template?.getBhavaNumberForHouse) {
-                return template.getBhavaNumberForHouse(parseInt(houseNumber, 10));
-            }
-        }
-        return houseNumber;
+        return this.getChartTemplates()?.getActiveTemplate()?.getBhavaNumberForHouse(parseInt(houseNumber, 10)) ?? houseNumber;
     }
 
     /** South Indian grid cells have fixed Rashis; North Indian rows use Bhava numbers. */
@@ -651,120 +645,63 @@ class CitranaItemsMenu {
         const btn = e.target.closest('[data-action]');
         if (!btn || !this.bodyEl.contains(btn)) return;
 
-        const action = btn.dataset.action;
-        const houseNumber = btn.dataset.house;
-        const planetId = btn.dataset.planetId;
-        const shapeIndex = btn.dataset.shapeIndex;
-
-        const shape = shapeIndex !== undefined && shapeIndex !== ''
-            ? this._shapes[parseInt(shapeIndex, 10)]
-            : null;
-        const inlineTextEdit = action === 'edit-annotation-text' && shape;
-
-        if (!inlineTextEdit) {
+        const { action, house, planetId, shapeIndex, abbr } = btn.dataset;
+        const opensTextEditor = action === 'edit-annotation-text' && shapeIndex && this._shapes[parseInt(shapeIndex, 10)];
+        if (!opensTextEditor) {
             e.preventDefault();
         }
 
-        switch (action) {
-            case 'create-south-indian':
-            case 'create-north-indian':
-                this.getContextMenu()?.handleAction(action, houseNumber);
-                this.close();
-                break;
+        this.runChartAction(action, house);
+        this.runPanelAction(action, { house, planetId, shapeIndex, abbr });
+    }
 
-            case 'clear-chart':
-            case 'reset-chart':
-            case 'reset-drawings':
-                this.close();
-                this.getContextMenu()?.handleAction(action, houseNumber);
-                break;
+    /** Actions that this panel shares with the context menu. */
+    runChartAction(action, house) {
+        // These ask first, in a window that must not open below this panel
+        const closesFirst = ['clear-chart', 'reset-chart', 'reset-drawings'];
+        const closesAfter = [
+            'create-south-indian', 'create-north-indian', 'set-lagna', 'set-first-house', 'clear-house', 'toggle-presentation-view'
+        ];
+        if (closesFirst.includes(action)) {
+            this.close();
+            this.getContextMenu()?.handleAction(action, house);
+        } else if (closesAfter.includes(action)) {
+            this.getContextMenu()?.handleAction(action, house);
+            this.close();
+        }
+    }
 
-            case 'set-lagna':
-            case 'set-first-house':
-            case 'clear-house':
-            case 'toggle-presentation-view':
-                this.getContextMenu()?.handleAction(action, houseNumber);
-                this.close();
-                break;
-
-            case 'clear-selection':
-                window.app?.clearCanvasSelection?.();
-                this.close();
-                break;
-
-            case 'toggle-context-menu':
-                this.getContextMenu()?.toggleCanvasContextMenu();
-                this.render();
-                if (typeof lucide !== 'undefined') {
-                    lucide.createIcons();
-                }
-                break;
-
-            case 'toggle-graha-library':
-                this.getPlanetSystem()?.toggleGrahaLibrary();
-                this.render();
-                if (typeof lucide !== 'undefined') {
-                    lucide.createIcons();
-                }
-                break;
-
-            case 'reset-graha-library-position':
-                this.getPlanetSystem()?.resetGrahaLibraryPosition();
-                this.close();
-                break;
-
-            case 'select-bhava':
-                this.selectBhava(houseNumber);
-                break;
-
-            case 'select-graha':
-                this.selectGraha(houseNumber, planetId);
-                break;
-
-            case 'edit-graha':
-                this.editGraha(houseNumber, planetId);
-                break;
-
+    runPanelAction(action, { house, planetId, shapeIndex, abbr }) {
+        const andClose = (run) => {
+            run();
+            this.close();
+        };
+        const andRefresh = (run) => {
+            run();
+            this.render();
+            lucide.createIcons();
+        };
+        const actions = {
+            'clear-selection': () => andClose(() => window.app?.clearCanvasSelection?.()),
+            'toggle-context-menu': () => andRefresh(() => this.getContextMenu()?.toggleCanvasContextMenu()),
+            'toggle-graha-library': () => andRefresh(() => this.getPlanetSystem()?.toggleGrahaLibrary()),
+            'reset-graha-library-position': () => andClose(() => this.getPlanetSystem()?.resetGrahaLibraryPosition()),
+            'select-bhava': () => this.selectBhava(house),
+            'select-graha': () => this.selectGraha(house, planetId),
+            'edit-graha': () => this.editGraha(house, planetId),
+            'delete-graha': () => andClose(() => this.getContextMenu()?.handleAction('delete-planet', house, { planetId })),
             // Pinning keeps the panel open, so several Grahas can be pinned in a row
-            case 'toggle-aspect-pin':
-                CitranaAspects.togglePin({ id: planetId, abbr: btn.dataset.abbr });
-                break;
-
-            case 'pin-all-aspects':
-                CitranaAspects.pinAll();
-                break;
-
-            case 'unpin-all-aspects':
-                CitranaAspects.setPins([]);
-                break;
-
-            case 'delete-graha':
-                this.getContextMenu()?.handleAction('delete-planet', houseNumber, { planetId });
-                this.close();
-                break;
-
-            case 'select-annotation':
-                this.selectAnnotation(shapeIndex);
-                break;
-
-            case 'edit-annotation':
-                this.editAnnotation(shapeIndex);
-                break;
-
-            case 'edit-annotation-text':
-                this.editAnnotationText(shapeIndex);
-                break;
-
-            case 'style-annotation':
-                this.styleAnnotation(shapeIndex);
-                break;
-
-            case 'delete-annotation':
-                this.deleteAnnotation(shapeIndex);
-                break;
-
-            default:
-                break;
+            'toggle-aspect-pin': () => CitranaAspects.togglePin({ id: planetId, abbr }),
+            'pin-all-aspects': () => CitranaAspects.pinAll(),
+            'unpin-all-aspects': () => CitranaAspects.setPins([]),
+            'select-annotation': () => this.selectAnnotation(shapeIndex),
+            'edit-annotation': () => this.editAnnotation(shapeIndex),
+            'edit-annotation-text': () => this.editAnnotationText(shapeIndex),
+            'style-annotation': () => this.styleAnnotation(shapeIndex),
+            'delete-annotation': () => this.deleteAnnotation(shapeIndex)
+        };
+        if (Object.hasOwn(actions, action)) {
+            actions[action]();
         }
     }
 

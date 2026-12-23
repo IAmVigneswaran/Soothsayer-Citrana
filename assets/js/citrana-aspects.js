@@ -72,7 +72,9 @@ const CitranaAspects = (() => {
     let dragged = null;
 
     /** The latest arrows, and what they were worked out from. */
-    let lastLayout = { key: null, curves: [] };
+    let lastLayout = { key: null, curves: null };
+    /** Planning in the background: { steps, arrows, timer }, or null. */
+    let planning = null;
 
     /** IDs of Grahas whose lines stay up. IDs survive moves, undo, and Lagna changes. */
     const pinned = new Set();
@@ -198,7 +200,10 @@ const CitranaAspects = (() => {
         return { ...(graha === dragged || !text ? getCentre(outline) : text._textCentre), width, height };
     }
 
-    /** Boxes around every name, for lines to go around. The dragged one is off the chart for now. */
+    /**
+     * Boxes around every name, for lines to go around. The dragged one is off the chart for now.
+     * Always in the same order: selecting a Graha brings its name to the front.
+     */
     function getNameBoxes(chartGroup) {
         const texts = chartGroup.find((node) => node._textCentre && node._planetId && node._planetId !== dragged?.id);
         return texts.map((text) => {
@@ -212,7 +217,7 @@ const CitranaAspects = (() => {
                 top: y - halfHeight,
                 bottom: y + halfHeight
             };
-        });
+        }).sort((a, b) => (a.id < b.id ? -1 : 1));
     }
 
     /** Bhava and Rashi number boxes, which lines should not run through. */
@@ -330,6 +335,10 @@ const CitranaAspects = (() => {
 
     /** Every exported picture shows the lines in their place, with the dots right from the start. */
     function restForExport() {
+        if (planning) {
+            finishPlanning();
+            sync();
+        }
         changeQuietly(() => {
             if (glide) {
                 drawGlide(1);
@@ -415,6 +424,75 @@ const CitranaAspects = (() => {
         })).filter((graha) => graha.aspects.length > 0);
     }
 
+    // --- Planning ---
+
+    /**
+     * Give every arrow its curve. Working out the best ones takes a moment, so nobody waits for it:
+     * until they are ready, arrows stay where they are on the screen, and new ones are not drawn.
+     * Then they glide to their places.
+     */
+    function placeArrows(arrows, template) {
+        const chartGroup = template.getChartGroup();
+        const scene = {
+            boxes: getNumberBoxes(template.getLayer()),
+            names: getNameBoxes(chartGroup),
+            label: getLabelBox(chartGroup)
+        };
+        const houses = template.getHouseData();
+        // Selecting or pinning a Graha changes none of this, so the arrows can stay as they are
+        const key = JSON.stringify([
+            arrows.map(({ id, from, to, anchor }) => [id, from, to, anchor]), Object.values(houses).map(getOutline), scene,
+            dragged !== null
+        ]);
+        if (lastLayout.key !== key) {
+            stopPlanning();
+            lastLayout = { key, curves: null };
+            const plain = arrows.map(({ key: name, id, from, to, anchor }) => ({ key: name, id, from, to, anchor }));
+            planInBackground(plain, { ...scene, houses }, dragged !== null);
+        }
+        // Still lines must not move once they are there, so these are drawn in their final place
+        if (planning && !isAnimated() && arrows.some((arrow) => arrow.isShown)) {
+            finishPlanning();
+        }
+        const curves = lastLayout.curves ?? (displayed.template === template ? displayed.curves : new Map());
+        arrows.forEach((arrow) => {
+            arrow.curve = curves.get(arrow.key);
+        });
+    }
+
+    /** A few milliseconds at a time, so that everything else stays quick. */
+    function planInBackground(arrows, scene, isQuick) {
+        const SLICE = 5; // milliseconds
+        const steps = CitranaAspectPaths.planInSteps(arrows, scene, isQuick);
+        const work = () => {
+            const end = performance.now() + SLICE;
+            let isDone = false;
+            do {
+                isDone = steps.next().done;
+            } while (!isDone && performance.now() < end);
+            if (isDone) {
+                finishPlanning();
+                sync();
+            } else {
+                planning.timer = setTimeout(work, 0);
+            }
+        };
+        planning = { steps, arrows, timer: setTimeout(work, 0) };
+    }
+
+    function stopPlanning() {
+        clearTimeout(planning?.timer);
+        planning = null;
+    }
+
+    /** Do what is left of it at once. */
+    function finishPlanning() {
+        const { steps, arrows } = planning;
+        while (!steps.next().done);
+        lastLayout.curves = new Map(arrows.map((arrow) => [arrow.key, arrow.curve]));
+        stopPlanning();
+    }
+
     /**
      * Redraw the lines from the chart as it is now. Nothing about them is stored except which
      * Grahas are pinned, so they cannot go out of date: call this after anything that changes
@@ -431,54 +509,35 @@ const CitranaAspects = (() => {
         const previous = chartGroup.findOne(`.${GROUP_NAME}`);
         const grahas = app.options.showAspectLines ? getGrahasWithAspects(template) : [];
         const shown = grahas.filter((graha) => graha.isShown);
-        if (shown.length === 0) {
-            displayed = { template: null, curves: new Map() };
-            glide = null;
+        const houses = template.getHouseData();
+        const hasActive = shown.some((graha) => graha.isActive);
+        const arrows = grahas.flatMap((graha) => {
+            const anchor = getAnchor(graha, chartGroup, getOutline(houses[graha.houseNumber]));
+            return graha.aspects.map((aspect) => ({
+                id: graha.id,
+                key: `${graha.id}:${aspect}`,
+                color: graha.color,
+                isShown: graha.isShown,
+                // Pinned lines step back while another Graha is active
+                opacity: hasActive && !graha.isActive ? 0.7 : 1,
+                from: graha.houseNumber,
+                to: countFrom(graha.houseNumber, aspect),
+                anchor
+            }));
+        });
+        if (arrows.length > 0) {
+            placeArrows(arrows, template);
         }
-        if (!previous && shown.length === 0) {
-            return;
-        }
+        const visible = arrows.filter((arrow) => arrow.isShown && arrow.curve);
 
         previous?.destroy();
-        if (shown.length > 0) {
-            const houses = template.getHouseData();
+        if (visible.length === 0) {
+            displayed = { template: null, curves: new Map() };
+            glide = null;
+        } else {
             const group = new Konva.Group({ name: GROUP_NAME, listening: false });
-            const hasActive = shown.some((graha) => graha.isActive);
-
-            const arrows = grahas.flatMap((graha) => {
-                const anchor = getAnchor(graha, chartGroup, getOutline(houses[graha.houseNumber]));
-                return graha.aspects.map((aspect) => ({
-                    id: graha.id,
-                    key: `${graha.id}:${aspect}`,
-                    color: graha.color,
-                    isShown: graha.isShown,
-                    // Pinned lines step back while another Graha is active
-                    opacity: hasActive && !graha.isActive ? 0.7 : 1,
-                    from: graha.houseNumber,
-                    to: countFrom(graha.houseNumber, aspect),
-                    anchor
-                }));
-            });
-            const scene = {
-                boxes: getNumberBoxes(template.getLayer()),
-                names: getNameBoxes(chartGroup),
-                label: getLabelBox(chartGroup)
-            };
-            // Selecting or pinning a Graha changes none of this, so the arrows can stay as they are
-            const key = JSON.stringify([
-                arrows.map(({ id, from, to, anchor }) => [id, from, to, anchor]), Object.values(houses).map(getOutline), scene,
-                dragged !== null
-            ]);
-            if (lastLayout.key !== key) {
-                CitranaAspectPaths.plan(arrows, { ...scene, houses }, dragged !== null);
-                lastLayout = { key, curves: arrows.map((arrow) => arrow.curve) };
-            }
-            arrows.forEach((arrow, i) => {
-                arrow.curve = lastLayout.curves[i];
-            });
 
             // Every tint goes below every arrow
-            const visible = arrows.filter((arrow) => arrow.isShown);
             new Set(visible.map((arrow) => arrow.to)).forEach((to) => {
                 group.add(...createTints(getOutline(houses[to]), visible.filter((arrow) => arrow.to === to), to));
             });
@@ -486,6 +545,9 @@ const CitranaAspects = (() => {
             // The active Graha is drawn last, on top
             shown.sort((a, b) => a.isActive - b.isActive).forEach((graha) => {
                 const own = visible.filter((arrow) => arrow.id === graha.id);
+                if (own.length === 0) {
+                    return; // still being planned
+                }
                 const layer = new Konva.Group({
                     name: `aspects-of-${graha.id}`,
                     opacity: own[0].opacity,
@@ -500,7 +562,9 @@ const CitranaAspects = (() => {
             placeUnderText(chartGroup, group);
             startMoving(template, visible);
         }
-        template.getLayer().batchDraw();
+        if (previous || visible.length > 0) {
+            template.getLayer().batchDraw();
+        }
     }
 
     /** Above the Bhavas, but below every Graha, its outline, and the South Indian centre label. */
@@ -634,6 +698,7 @@ const CitranaAspects = (() => {
         setPins,
         getPins,
         restForExport,
+        isPlanning: () => planning !== null,
         sync
     };
 })();

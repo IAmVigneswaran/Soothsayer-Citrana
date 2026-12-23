@@ -82,9 +82,12 @@ def test_fewer_crossings_than_the_quick_plan(still, kind):
         const total = (arrows) => arrows.reduce((sum, a, i) => (
             sum + arrows.slice(0, i).reduce((more, b) => more + cross(a.curve, b.curve), 0)), 0);
         window.crossings = { quick: 0, thorough: 0 };
-        CitranaAspectPaths.plan = (arrows, scene, isQuick) => {
-            window.crossings.quick += (plan(arrows, scene, true), total(arrows));
-            window.crossings.thorough += (plan(arrows, scene, false), total(arrows));
+        const { planInSteps } = CitranaAspectPaths;
+        CitranaAspectPaths.planInSteps = (arrows, scene, isQuick) => {
+            const copy = arrows.map((arrow) => ({ ...arrow }));
+            window.crossings.quick += (plan(copy, scene, true), total(copy));
+            window.crossings.thorough += (plan(copy, scene, false), total(copy));
+            return planInSteps(arrows, scene, isQuick);
         };
     }""")
     for seed in range(8):
@@ -140,11 +143,11 @@ def test_planning_is_quick_enough(still, kind):
     """Generous limits, for slow test computers. On a laptop it takes about 15 and 40 ms."""
     still.create_chart(kind)
     still.js("""() => {
-        const { plan } = CitranaAspectPaths;
+        const { planInSteps } = CitranaAspectPaths;
         window.times = { quick: [], thorough: [] };
-        CitranaAspectPaths.plan = (arrows, scene, isQuick) => {
+        CitranaAspectPaths.planInSteps = function* (arrows, scene, isQuick) {
             const start = performance.now();
-            plan(arrows, scene, isQuick);
+            yield* planInSteps(arrows, scene, isQuick);
             window.times[isQuick ? 'quick' : 'thorough'].push(performance.now() - start);
         };
     }""")
@@ -160,3 +163,49 @@ def test_planning_is_quick_enough(still, kind):
     times = still.js("window.times")
     assert len(times["quick"]) == still.js("window.planned") == 12
     assert sorted(times["quick"])[6] < 250 and times["thorough"][0] < 800
+
+
+@KINDS
+def test_nothing_waits_for_the_lines(app, kind):
+    """Selecting plans nothing, and everything else plans in the background, in short slices."""
+    app.create_chart(kind)
+    app.js("app.setShowAspectLines(true)")
+    build(app, random_chart(1))
+    app.settle()
+    result = app.js("""async () => {
+        const template = app.contextMenu.getActiveChartTemplate();
+        const texts = () => app.layer.find((n) => n._textCentre && n._planetId);
+        const { planInSteps } = CitranaAspectPaths;
+        let plans = 0;
+        let steps = 0;
+        CitranaAspectPaths.planInSteps = function* (...args) {
+            plans += 1;
+            for (const step of planInSteps(...args)) { steps += 1; yield step; }
+        };
+        for (let i = 0; i < 9; i += 1) {
+            const text = texts().sort((a, b) => (a._planetId < b._planetId ? -1 : 1))[i];
+            template.selectPlanet(text, text._planetHouseNumber, 'x', text._planetId);
+        }
+        const selecting = { plans, isPlanning: CitranaAspects.isPlanning() };
+        template.addPlanetToHouse('Su', 3, null, 'new');
+        const placing = { steps, isPlanning: CitranaAspects.isPlanning() };
+        while (CitranaAspects.isPlanning()) await new Promise((done) => setTimeout(done, 5));
+        return { selecting, placing, plans, steps };
+    }""")
+    assert result["selecting"] == {"plans": 0, "isPlanning": False}
+    assert result["placing"] == {"steps": 0, "isPlanning": True}  # nothing done yet: it did not wait
+    assert result["plans"] == 1 and result["steps"] > 10
+
+
+@KINDS
+def test_background_and_still_lines_end_in_the_same_place(app, kind):
+    app.create_chart(kind)
+    app.js("app.setShowAspectLines(true)")
+    for seed in (5, 6, 7):
+        build(app, random_chart(seed))
+        app.settle()
+        app.page.wait_for_timeout(700)  # the glide
+        moving = rounded(app.js(LINES))
+        app.js("app.setAnimateAspectLines(false)")
+        assert rounded(app.js(LINES)) == moving
+        app.js("app.setAnimateAspectLines(true)")

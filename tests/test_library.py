@@ -66,7 +66,7 @@ def test_all_sixty_grahas_survive_undo(app):
     app.create_chart("south")
     app.js("""() => {
         const library = app.planetSystem;
-        const all = [1, 2, 3, 4, 5].flatMap((page) => Object.keys(library[`planetsPage${page}`]));
+        const all = [1, 2, 3, 4, 5].flatMap((page) => Object.keys(library.pages[page - 1]));
         all.forEach((abbr, i) => library.placePlanetInHouse(abbr, (i % 12) + 1));
         app.recordHistory('Test');
     }""")

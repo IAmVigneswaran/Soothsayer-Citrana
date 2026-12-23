@@ -105,7 +105,7 @@ const CitranaAppOptions = {
             localStorage.removeItem('citrana_south_hide_indicators');
         }
         if (this.chartTemplates?.currentChartType === 'south-indian') {
-            this.chartTemplates.southIndianTemplate.applySouthIndicatorsPreference();
+            this.chartTemplates.getActiveTemplate().applyIndicatorsPreference();
         }
     },
 
@@ -121,7 +121,7 @@ const CitranaAppOptions = {
             localStorage.removeItem('citrana_north_hide_indicators');
         }
         if (this.chartTemplates?.currentChartType === 'north-indian') {
-            this.chartTemplates.northIndianTemplate.applyNorthIndicatorsPreference();
+            this.chartTemplates.getActiveTemplate().applyIndicatorsPreference();
         }
     },
 
