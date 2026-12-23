@@ -6,7 +6,7 @@ All notable user-facing changes to Citrana are documented here.
 
 ## 2.1.0
 
-**🎉 Released:** TBC
+**🎉 Released:** 23rd December 2026
 
 Citrana 2.1.0 is built on a completely refactored codebase. It is now organised into smaller, focused files, backed by automated tests, and easier to maintain for both people and AI coding agents. This release introduces **Aspect Lines**: select a Graha and see at a glance which Bhavas it aspects, in both North and South Indian charts. Press **D** (for Drishti) to show or hide them.
 
