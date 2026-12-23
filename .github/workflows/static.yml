@@ -9,7 +9,9 @@ on:
       - '**/*.md'           # .md files anywhere in the repo
       - '**/LICENSE'        # LICENSE files anywhere in the repo
       - '**/.gitignore'     # .gitignore files anywhere in the repo
-      - '**/*.cursorrules'  # .cursorrules files anywhere in the repo
+      - 'scripts/**'        # local development scripts
+      - 'tests/**'          # browser tests
+      - 'skills/**'         # instructions for AI assistants
 
   # Manual redeploy from Actions tab (main branch only; see job `if`)
   workflow_dispatch:
@@ -54,25 +56,52 @@ jobs:
       - name: Minify local JavaScript files
         run: |
           terser assets/js/citrana-annotation-fonts.js -o assets/js/citrana-annotation-fonts.min.js --compress --mangle
+          terser assets/js/citrana-app-dialogs.js -o assets/js/citrana-app-dialogs.min.js --compress --mangle
+          terser assets/js/citrana-app-export.js -o assets/js/citrana-app-export.min.js --compress --mangle
+          terser assets/js/citrana-app-history.js -o assets/js/citrana-app-history.min.js --compress --mangle
+          terser assets/js/citrana-app-options.js -o assets/js/citrana-app-options.min.js --compress --mangle
+          terser assets/js/citrana-app-pointer.js -o assets/js/citrana-app-pointer.min.js --compress --mangle
+          terser assets/js/citrana-app-screen.js -o assets/js/citrana-app-screen.min.js --compress --mangle
+          terser assets/js/citrana-app-shortcuts.js -o assets/js/citrana-app-shortcuts.min.js --compress --mangle
           terser assets/js/citrana-app.js -o assets/js/citrana-app.min.js --compress --mangle
           terser assets/js/citrana-arrow.js -o assets/js/citrana-arrow.min.js --compress --mangle
+          terser assets/js/citrana-aspect-paths.js -o assets/js/citrana-aspect-paths.min.js --compress --mangle
+          terser assets/js/citrana-aspects.js -o assets/js/citrana-aspects.min.js --compress --mangle
           terser assets/js/citrana-canvas-hints.js -o assets/js/citrana-canvas-hints.min.js --compress --mangle
           terser assets/js/citrana-chart-coordinator.js -o assets/js/citrana-chart-coordinator.min.js --compress --mangle
+          terser assets/js/citrana-chart-grahas.js -o assets/js/citrana-chart-grahas.min.js --compress --mangle
+          terser assets/js/citrana-chart-links.js -o assets/js/citrana-chart-links.min.js --compress --mangle
+          terser assets/js/citrana-chart-saving.js -o assets/js/citrana-chart-saving.min.js --compress --mangle
+          terser assets/js/citrana-chart-commons.js -o assets/js/citrana-chart-commons.min.js --compress --mangle
           terser assets/js/citrana-chart-templates-north.js -o assets/js/citrana-chart-templates-north.min.js --compress --mangle
           terser assets/js/citrana-chart-templates-south.js -o assets/js/citrana-chart-templates-south.min.js --compress --mangle
           terser assets/js/citrana-colorpicker.js -o assets/js/citrana-colorpicker.min.js --compress --mangle
           terser assets/js/citrana-context-menu.js -o assets/js/citrana-context-menu.min.js --compress --mangle
+          terser assets/js/citrana-control-points.js -o assets/js/citrana-control-points.min.js --compress --mangle
           terser assets/js/citrana-debug.js -o assets/js/citrana-debug.min.js --compress --mangle
           terser assets/js/citrana-device.js -o assets/js/citrana-device.min.js --compress --mangle
-          terser assets/js/citrana-drawing-tools.js -o assets/js/citrana-drawing-tools.min.js --compress --mangle
+          terser assets/js/citrana-drawing-select.js -o assets/js/citrana-drawing-select.min.js --compress --mangle
+          terser assets/js/citrana-drawing-move.js -o assets/js/citrana-drawing-move.min.js --compress --mangle
+          terser assets/js/citrana-drawing-find.js -o assets/js/citrana-drawing-find.min.js --compress --mangle
+          terser assets/js/citrana-drawing-restore.js -o assets/js/citrana-drawing-restore.min.js --compress --mangle
+          terser assets/js/citrana-drawing-snap.js -o assets/js/citrana-drawing-snap.min.js --compress --mangle
+          terser assets/js/citrana-drawing-commons.js -o assets/js/citrana-drawing-commons.min.js --compress --mangle
           terser assets/js/citrana-edit-ui.js -o assets/js/citrana-edit-ui.min.js --compress --mangle
+          terser assets/js/citrana-graha-data.js -o assets/js/citrana-graha-data.min.js --compress --mangle
+          terser assets/js/citrana-graha-editor.js -o assets/js/citrana-graha-editor.min.js --compress --mangle
+          terser assets/js/citrana-heading.js -o assets/js/citrana-heading.min.js --compress --mangle
           terser assets/js/citrana-history.js -o assets/js/citrana-history.min.js --compress --mangle
+          terser assets/js/citrana-inline-editor.js -o assets/js/citrana-inline-editor.min.js --compress --mangle
           terser assets/js/citrana-items-menu.js -o assets/js/citrana-items-menu.min.js --compress --mangle
           terser assets/js/citrana-laser.js -o assets/js/citrana-laser.min.js --compress --mangle
+          terser assets/js/citrana-line.js -o assets/js/citrana-line.min.js --compress --mangle
+          terser assets/js/citrana-loading.js -o assets/js/citrana-loading.min.js --compress --mangle
+          terser assets/js/citrana-pen.js -o assets/js/citrana-pen.min.js --compress --mangle
           terser assets/js/citrana-planet-system.js -o assets/js/citrana-planet-system.min.js --compress --mangle
           terser assets/js/citrana-rashis.js -o assets/js/citrana-rashis.min.js --compress --mangle
           terser assets/js/citrana-selection.js -o assets/js/citrana-selection.min.js --compress --mangle
           terser assets/js/citrana-session.js -o assets/js/citrana-session.min.js --compress --mangle
+          terser assets/js/citrana-text.js -o assets/js/citrana-text.min.js --compress --mangle
           terser assets/js/citrana-zoom.js -o assets/js/citrana-zoom.min.js --compress --mangle
       
       - name: Update HTML to use minified local files only
@@ -82,25 +111,52 @@ jobs:
           
           # Update only local JS files (not CDN or Vendor files)
           sed -i 's|src="assets/js/citrana-annotation-fonts.js"|src="assets/js/citrana-annotation-fonts.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-dialogs.js"|src="assets/js/citrana-app-dialogs.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-export.js"|src="assets/js/citrana-app-export.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-history.js"|src="assets/js/citrana-app-history.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-options.js"|src="assets/js/citrana-app-options.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-pointer.js"|src="assets/js/citrana-app-pointer.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-screen.js"|src="assets/js/citrana-app-screen.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-app-shortcuts.js"|src="assets/js/citrana-app-shortcuts.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-app.js"|src="assets/js/citrana-app.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-arrow.js"|src="assets/js/citrana-arrow.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-aspect-paths.js"|src="assets/js/citrana-aspect-paths.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-aspects.js"|src="assets/js/citrana-aspects.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-canvas-hints.js"|src="assets/js/citrana-canvas-hints.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-chart-coordinator.js"|src="assets/js/citrana-chart-coordinator.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-chart-grahas.js"|src="assets/js/citrana-chart-grahas.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-chart-links.js"|src="assets/js/citrana-chart-links.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-chart-saving.js"|src="assets/js/citrana-chart-saving.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-chart-commons.js"|src="assets/js/citrana-chart-commons.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-chart-templates-north.js"|src="assets/js/citrana-chart-templates-north.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-chart-templates-south.js"|src="assets/js/citrana-chart-templates-south.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-colorpicker.js"|src="assets/js/citrana-colorpicker.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-context-menu.js"|src="assets/js/citrana-context-menu.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-control-points.js"|src="assets/js/citrana-control-points.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-debug.js"|src="assets/js/citrana-debug.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-device.js"|src="assets/js/citrana-device.min.js"|g' index.html
-          sed -i 's|src="assets/js/citrana-drawing-tools.js"|src="assets/js/citrana-drawing-tools.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-drawing-select.js"|src="assets/js/citrana-drawing-select.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-drawing-move.js"|src="assets/js/citrana-drawing-move.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-drawing-find.js"|src="assets/js/citrana-drawing-find.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-drawing-restore.js"|src="assets/js/citrana-drawing-restore.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-drawing-snap.js"|src="assets/js/citrana-drawing-snap.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-drawing-commons.js"|src="assets/js/citrana-drawing-commons.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-edit-ui.js"|src="assets/js/citrana-edit-ui.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-graha-data.js"|src="assets/js/citrana-graha-data.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-graha-editor.js"|src="assets/js/citrana-graha-editor.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-heading.js"|src="assets/js/citrana-heading.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-history.js"|src="assets/js/citrana-history.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-inline-editor.js"|src="assets/js/citrana-inline-editor.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-items-menu.js"|src="assets/js/citrana-items-menu.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-laser.js"|src="assets/js/citrana-laser.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-line.js"|src="assets/js/citrana-line.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-loading.js"|src="assets/js/citrana-loading.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-pen.js"|src="assets/js/citrana-pen.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-planet-system.js"|src="assets/js/citrana-planet-system.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-rashis.js"|src="assets/js/citrana-rashis.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-selection.js"|src="assets/js/citrana-selection.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-session.js"|src="assets/js/citrana-session.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-text.js"|src="assets/js/citrana-text.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-zoom.js"|src="assets/js/citrana-zoom.min.js"|g' index.html
       
       - name: Setup Pages

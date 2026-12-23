@@ -1,0 +1,145 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:21:16.959Z",
+  "chartData": {
+    "chartType": "north-indian",
+    "lagnaHouse": 8,
+    "planetsByHouse": {
+      "1": [
+        {
+          "abbr": "Sa",
+          "label": "Sa",
+          "id": "1b68f560-5e9b-47cf-bdfe-c994342628d4",
+          "color": "#3274b5",
+          "retrograde": false,
+          "rashiNumber": 8
+        }
+      ],
+      "2": [
+        {
+          "abbr": "Ke",
+          "label": "Ke",
+          "id": "20c3ea84-2906-403f-8914-03aea5491d82",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 9
+        }
+      ],
+      "3": [
+        {
+          "abbr": "Su",
+          "label": "Su",
+          "id": "46f817f8-6551-4b5c-ba0f-b29866f3e06c",
+          "color": "#e2792e",
+          "retrograde": false,
+          "rashiNumber": 10
+        }
+      ],
+      "4": [
+        {
+          "abbr": "Me",
+          "label": "Me",
+          "id": "186304e4-7dad-4f68-8002-e74feac28c96",
+          "color": "#08b130",
+          "retrograde": false,
+          "rashiNumber": 11
+        }
+      ],
+      "5": [
+        {
+          "abbr": "Ve",
+          "label": "Ve",
+          "id": "b44f8898-a7bc-42cc-83f6-6269ac10c68c",
+          "color": "#eb539f",
+          "retrograde": false,
+          "rashiNumber": 12
+        }
+      ],
+      "6": [
+        {
+          "abbr": "Ma",
+          "label": "Ma",
+          "id": "4644d2c4-2723-467d-ad5b-df4a31c52cfd",
+          "color": "#da3b26",
+          "retrograde": false,
+          "rashiNumber": 1
+        }
+      ],
+      "8": [
+        {
+          "abbr": "Ra",
+          "label": "Ra",
+          "id": "b7132750-8460-455f-b04d-65dcd1cf151e",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 3
+        }
+      ],
+      "9": [
+        {
+          "abbr": "Ju",
+          "label": "Ju",
+          "id": "86f23cf8-c5dc-43aa-b92e-6cd85a3b52d5",
+          "color": "#ffa200",
+          "retrograde": false,
+          "rashiNumber": 4
+        }
+      ],
+      "11": [
+        {
+          "abbr": "Mo",
+          "label": "Mo",
+          "id": "8cbcebfb-72b1-4008-9a02-ce95428fc0ad",
+          "color": "#868484",
+          "retrograde": false,
+          "rashiNumber": 6
+        }
+      ]
+    }
+  },
+  "drawingData": [
+    {
+      "attrs": {
+        "x": 179.29059781249998,
+        "y": -32.80952,
+        "text": "All Aspects",
+        "fontSize": 18,
+        "fontFamily": "Arial Black, Arial, sans-serif",
+        "fontWeight": "bold",
+        "fill": "#000000",
+        "draggable": true,
+        "name": "drawing-heading",
+        "align": "center",
+        "verticalAlign": "middle",
+        "padding": 4
+      },
+      "className": "Text"
+    }
+  ],
+  "pinnedAspects": [
+    "1b68f560-5e9b-47cf-bdfe-c994342628d4",
+    "20c3ea84-2906-403f-8914-03aea5491d82",
+    "46f817f8-6551-4b5c-ba0f-b29866f3e06c",
+    "186304e4-7dad-4f68-8002-e74feac28c96",
+    "b44f8898-a7bc-42cc-83f6-6269ac10c68c",
+    "4644d2c4-2723-467d-ad5b-df4a31c52cfd",
+    "b7132750-8460-455f-b04d-65dcd1cf151e",
+    "86f23cf8-c5dc-43aa-b92e-6cd85a3b52d5",
+    "8cbcebfb-72b1-4008-9a02-ce95428fc0ad"
+  ],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": true,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

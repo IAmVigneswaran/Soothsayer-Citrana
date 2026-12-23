@@ -1,0 +1,189 @@
+{
+ "format": "citrana-session",
+ "version": 1,
+ "exportedAt": "2026-12-22T13:08:38.198Z",
+ "chartData": {
+  "chartType": "south-indian",
+  "lagnaHouse": 4,
+  "planetsByHouse": {
+   "1": [
+    {
+     "abbr": "Lg",
+     "label": "Lg",
+     "id": "mxypzbyqabv5z",
+     "color": "#000000",
+     "retrograde": false
+    }
+   ],
+   "2": [
+    {
+     "abbr": "Su",
+     "label": "Su-20",
+     "id": "mxypzc0kfamb1",
+     "color": "#123456",
+     "retrograde": true
+    },
+    {
+     "abbr": "Mo",
+     "label": "Mo",
+     "id": "mxypzc2fjozsn",
+     "color": "#868484",
+     "retrograde": false
+    }
+   ],
+   "9": [
+    {
+     "abbr": "Ma",
+     "label": "Ma",
+     "id": "mxypzc4btgx5v",
+     "color": "#da3b26",
+     "retrograde": false
+    }
+   ]
+  },
+  "centerLabel": "Rashi Chart 1\nD1"
+ },
+ "drawingData": [
+  {
+   "attrs": {
+    "points": [
+     488.92530422886733,
+     240.6656525704423,
+     690.5157362357712,
+     301.1427821725135,
+     688.7916489223732,
+     306.8897398838404,
+     704.5,
+     303.25,
+     693.3892150914347,
+     291.56451932030194,
+     691.6651277780367,
+     297.31147703162884,
+     490.07469577113267,
+     236.8343474295577
+    ],
+    "closed": true,
+    "fill": "#FF0000",
+    "strokeEnabled": false,
+    "name": "drawing-arrow",
+    "perfectDrawEnabled": false,
+    "draggable": true,
+    "arrowAnchors": [
+     489.5,
+     238.75,
+     704.5,
+     303.25
+    ],
+    "arrowStrokeWidth": 4,
+    "arrowPointerLength": 14,
+    "arrowPointerWidth": 16,
+    "x": 0,
+    "y": 0
+   },
+   "className": "Line"
+  },
+  {
+   "attrs": {
+    "points": [
+     489.5,
+     303.25,
+     704.5,
+     367.75
+    ],
+    "stroke": "#FF0000",
+    "strokeWidth": 4,
+    "name": "drawing-line",
+    "draggable": true,
+    "hitStrokeWidth": 18,
+    "x": 0,
+    "y": 0
+   },
+   "className": "Line"
+  },
+  {
+   "attrs": {
+    "name": "drawing-pen",
+    "draggable": true,
+    "perfectDrawEnabled": false,
+    "penTaper": true,
+    "penTaperPoints": [
+     489.5,
+     367.75,
+     500.25,
+     370.975,
+     521.75,
+     377.42499999999995,
+     543.25,
+     383.87499999999994,
+     564.75,
+     390.32500000000005,
+     586.25,
+     396.77500000000003,
+     607.75,
+     403.225,
+     629.25,
+     409.67500000000007,
+     650.75,
+     416.12500000000006,
+     704.5,
+     432.25
+    ],
+    "penTaperWidths": [
+     0.48,
+     1.1225214627156552,
+     1.5570609764849366,
+     1.8557224828439884,
+     2.0322725135088273,
+     1.9218801884986882,
+     2.019195953530329,
+     2.349063648992477,
+     1.788385064666988,
+     0.48
+    ],
+    "penStrokeColor": "#FF0000",
+    "penBaseWidth": 4,
+    "x": 0,
+    "y": 0
+   },
+   "className": "Shape"
+  },
+  {
+   "attrs": {
+    "x": 1027,
+    "y": 582.75,
+    "text": "Old note",
+    "fontSize": 16,
+    "fontFamily": "\"Shantell Sans\", cursive",
+    "fontWeight": 400,
+    "fill": "#000000",
+    "draggable": true,
+    "name": "drawing-text",
+    "padding": 4
+   },
+   "className": "Text"
+  },
+  {
+   "attrs": {
+    "x": 1027,
+    "y": 647.25,
+    "text": "Rashi Chart 1\nD1",
+    "fontSize": 18,
+    "fontFamily": "Arial Black, Arial, sans-serif",
+    "fontWeight": "bold",
+    "fill": "#000000",
+    "draggable": true,
+    "name": "drawing-heading",
+    "align": "center",
+    "verticalAlign": "middle",
+    "padding": 4
+   },
+   "className": "Text"
+  }
+ ],
+ "options": {
+  "northHideIndicators": false,
+  "southHideIndicators": false,
+  "saveChartOnly": false,
+  "zoomStep": "fine"
+ }
+}

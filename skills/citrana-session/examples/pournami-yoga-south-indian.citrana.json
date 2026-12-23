@@ -1,0 +1,109 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:21:23.142Z",
+  "chartData": {
+    "chartType": "south-indian",
+    "lagnaHouse": 4,
+    "planetsByHouse": {
+      "2": [
+        {
+          "abbr": "Mo",
+          "label": "Mo",
+          "id": "aaa82587-6e67-47dd-81c4-396ae033b338",
+          "color": "#868484",
+          "retrograde": false
+        }
+      ],
+      "3": [
+        {
+          "abbr": "Ra",
+          "label": "Ra",
+          "id": "c502a35a-83f4-4dca-af3e-e92b6b4a9c03",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "5": [
+        {
+          "abbr": "Ju",
+          "label": "Ju",
+          "id": "0fc49714-59c2-4bc4-b453-d7e7fbd78c23",
+          "color": "#ffa200",
+          "retrograde": false
+        }
+      ],
+      "7": [
+        {
+          "abbr": "Me",
+          "label": "Me",
+          "id": "bb38d249-e988-40c6-8a77-64628a24b927",
+          "color": "#08b130",
+          "retrograde": false
+        }
+      ],
+      "8": [
+        {
+          "abbr": "Su",
+          "label": "Su",
+          "id": "43469572-2789-4194-af34-c57100ea7278",
+          "color": "#e2792e",
+          "retrograde": false
+        }
+      ],
+      "9": [
+        {
+          "abbr": "Ve",
+          "label": "Ve",
+          "id": "bbe3dbbc-25ca-4d9d-b12c-f2572b4498de",
+          "color": "#eb539f",
+          "retrograde": false
+        },
+        {
+          "abbr": "Ke",
+          "label": "Ke",
+          "id": "e2f17a45-c64a-43d3-97b7-a2f19ab5fc83",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "11": [
+        {
+          "abbr": "Ma",
+          "label": "Ma",
+          "id": "935cee9f-d34d-48bf-8df8-c265cd033d8a",
+          "color": "#da3b26",
+          "retrograde": false
+        }
+      ],
+      "12": [
+        {
+          "abbr": "Sa",
+          "label": "Sa",
+          "id": "cfd677d9-0881-4765-82cd-046d9f268748",
+          "color": "#3274b5",
+          "retrograde": false
+        }
+      ]
+    },
+    "centerLabel": "Pournami Yoga"
+  },
+  "drawingData": [],
+  "pinnedAspects": [
+    "aaa82587-6e67-47dd-81c4-396ae033b338"
+  ],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": true,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

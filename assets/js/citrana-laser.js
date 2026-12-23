@@ -9,7 +9,7 @@ const CitranaLaser = (() => {
     const STROKE_WIDTH = 4;
     /** Sample spacing along the stroke in chart coordinates (px) */
     const SAMPLE_STEP = 1;
-    /** Min mouse movement before extending (drawing-tools uses this too) */
+    /** Min mouse movement before extending (citrana-drawing-commons.js uses this too) */
     const MIN_POINT_DISTANCE = 1;
     const FADE_DURATION_MS = 3000;
 
@@ -25,9 +25,7 @@ const CitranaLaser = (() => {
     let lastTime = 0;
 
     function isAvailable() {
-        return typeof CitranaDevice !== 'undefined'
-            ? CitranaDevice.isLaserViewport()
-            : window.matchMedia('(min-width: 769px)').matches;
+        return CitranaDevice.isLaserViewport();
     }
 
     function hasVisibleStrokes() {
@@ -235,6 +233,26 @@ const CitranaLaser = (() => {
         }
     }
 
+    /** Part of DrawingTools: these functions are added to it in citrana-drawing-commons.js. `this` is the DrawingTools. */
+    const toolMethods = {
+        /** Laser pointer — ephemeral overlay; available on desktop and mobile. */
+        isLaserToolAvailable() {
+            return CitranaLaser.isAvailable();
+        },
+
+        startLaser(pos) {
+            CitranaLaser.startStroke(pos);
+        },
+
+        updateLaser(pos) {
+            CitranaLaser.extendStroke(pos);
+        },
+
+        clearLaser() {
+            CitranaLaser.clear();
+        }
+    };
+
     return {
         MIN_POINT_DISTANCE,
         init,
@@ -243,6 +261,7 @@ const CitranaLaser = (() => {
         extendStroke,
         endStroke,
         clear,
-        resize: syncCanvasSize
+        resize: syncCanvasSize,
+        toolMethods
     };
 })();

@@ -10,6 +10,8 @@ const CitranaSession = (() => {
     const FILE_EXTENSION = '.citrana.json';
 
     const CHART_TYPES = new Set([null, 'south-indian', 'north-indian']);
+    const DRAWING_CLASSES = new Set(['Arrow', 'Line', 'Shape', 'Text']);
+    const SAFE_ID = /^[\w-]+$/;
 
     function isValidFileName(fileName) {
         return typeof fileName === 'string'
@@ -18,6 +20,42 @@ const CitranaSession = (() => {
 
     function isBoolean(value) {
         return value === true || value === false;
+    }
+
+    function isPlainObject(value) {
+        return !!value && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    function isOptional(value, check) {
+        return value == null || check(value);
+    }
+
+    const isString = (value) => typeof value === 'string';
+
+    function isValidGraha(planet) {
+        return isPlainObject(planet)
+            && isString(planet.abbr) && planet.abbr !== ''
+            && isOptional(planet.label, isString)
+            && isOptional(planet.color, isString)
+            && isOptional(planet.id, (id) => isString(id) && SAFE_ID.test(id))
+            && isOptional(planet.rashiNumber, (rashi) => Number.isInteger(rashi) && rashi >= 1 && rashi <= 12);
+    }
+
+    function validateGrahas(planetsByHouse) {
+        for (const [houseNumber, planets] of Object.entries(planetsByHouse)) {
+            const isHouse = /^([1-9]|1[0-2])$/.test(houseNumber);
+            if (!isHouse || !Array.isArray(planets) || !planets.every(isValidGraha)) {
+                throw new Error('Session file contains invalid Graha data.');
+            }
+        }
+    }
+
+    function isValidDrawing(drawing) {
+        return isPlainObject(drawing)
+            && DRAWING_CLASSES.has(drawing.className)
+            && isPlainObject(drawing.attrs)
+            && isString(drawing.attrs.name)
+            && drawing.attrs.name.startsWith('drawing-');
     }
 
     function validateChartData(chartData) {
@@ -38,7 +76,23 @@ const CitranaSession = (() => {
             throw new Error('Session file contains invalid Graha data.');
         }
 
+        validateGrahas(chartData.planetsByHouse || {});
+
+        if (!isOptional(chartData.centerLabel, isString)) {
+            throw new Error('Session file contains an invalid centre label.');
+        }
+
+        const isPlace = (value) => isPlainObject(value) && Number.isFinite(value.x) && Number.isFinite(value.y);
+        if (!isOptional(chartData.origin, isPlace)) {
+            throw new Error('Session file contains an invalid chart position.');
+        }
+
         return true;
+    }
+
+    /** One value for each choosable set of aspects, e.g. { rahuKetuAspects, maandiAspects }. */
+    function mapAspectChoices(getValue) {
+        return Object.fromEntries(Object.keys(CitranaAspects.CHOICES).map((key) => [key, getValue(key)]));
     }
 
     function validateOptions(options) {
@@ -48,7 +102,11 @@ const CitranaSession = (() => {
 
         if (!isBoolean(options.northHideIndicators)
             || !isBoolean(options.southHideIndicators)
-            || !isBoolean(options.saveChartOnly)) {
+            || !isBoolean(options.saveChartOnly)
+            || !isOptional(options.showAspectLines, isBoolean)
+            || !isOptional(options.animateAspectLines, isBoolean)
+            || !isOptional(options.linkRahuKetu, isBoolean)
+            || !Object.keys(CitranaAspects.CHOICES).every((key) => isOptional(options[key], Array.isArray))) {
             throw new Error('Session file contains invalid options.');
         }
 
@@ -80,8 +138,14 @@ const CitranaSession = (() => {
         validateChartData(data.chartData);
         validateOptions(data.options);
 
-        if (data.drawingData != null && !Array.isArray(data.drawingData)) {
+        if (data.drawingData != null
+            && !(Array.isArray(data.drawingData) && data.drawingData.every(isValidDrawing))) {
             throw new Error('Session file contains invalid annotation data.');
+        }
+
+        const isIdList = (value) => Array.isArray(value) && value.every((id) => isString(id) && SAFE_ID.test(id));
+        if (!isOptional(data.pinnedAspects, isIdList)) {
+            throw new Error('Session file contains invalid Aspect Line data.');
         }
 
         return {
@@ -90,10 +154,16 @@ const CitranaSession = (() => {
             exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : null,
             chartData: data.chartData,
             drawingData: Array.isArray(data.drawingData) ? data.drawingData : [],
+            pinnedAspects: data.pinnedAspects ?? [],
             options: {
                 northHideIndicators: data.options.northHideIndicators,
                 southHideIndicators: data.options.southHideIndicators,
                 saveChartOnly: data.options.saveChartOnly,
+                // Missing in sessions saved before Aspect Lines existed
+                showAspectLines: data.options.showAspectLines ?? null,
+                animateAspectLines: data.options.animateAspectLines ?? null,
+                linkRahuKetu: data.options.linkRahuKetu ?? null,
+                ...mapAspectChoices((key) => data.options[key] ?? null),
                 zoomStep: CitranaZoom.resolveZoomStep(data.options.zoomStep)
             }
         };
@@ -115,10 +185,15 @@ const CitranaSession = (() => {
             exportedAt: new Date().toISOString(),
             chartData,
             drawingData,
+            pinnedAspects: CitranaAspects.getPins(),
             options: {
                 northHideIndicators: !!app.options?.northHideIndicators,
                 southHideIndicators: !!app.options?.southHideIndicators,
                 saveChartOnly: !!app.options?.saveChartOnly,
+                showAspectLines: !!app.options?.showAspectLines,
+                animateAspectLines: app.options?.animateAspectLines !== false,
+                linkRahuKetu: app.options?.linkRahuKetu !== false,
+                ...mapAspectChoices((key) => CitranaAspects.resolveChoice(key, app.options?.[key])),
                 zoomStep: CitranaZoom.resolveZoomStep(app.options?.zoomStep)
             }
         };
@@ -140,6 +215,20 @@ const CitranaSession = (() => {
         if (typeof app.setSaveChartOnly === 'function') {
             app.setSaveChartOnly(!!options.saveChartOnly);
         }
+        if (typeof app.setShowAspectLines === 'function' && isBoolean(options.showAspectLines)) {
+            app.setShowAspectLines(options.showAspectLines);
+        }
+        if (typeof app.setLinkRahuKetu === 'function' && isBoolean(options.linkRahuKetu)) {
+            app.setLinkRahuKetu(options.linkRahuKetu);
+        }
+        if (typeof app.setAnimateAspectLines === 'function' && isBoolean(options.animateAspectLines)) {
+            app.setAnimateAspectLines(options.animateAspectLines);
+        }
+        Object.keys(CitranaAspects.CHOICES).forEach((key) => {
+            if (typeof app.setAspectChoice === 'function' && Array.isArray(options[key])) {
+                app.setAspectChoice(key, options[key]);
+            }
+        });
         if (typeof app.setZoomStep === 'function') {
             app.setZoomStep(CitranaZoom.resolveZoomStep(options.zoomStep));
         }
@@ -170,30 +259,25 @@ const CitranaSession = (() => {
         const extension = typeof requiredExtension === 'string' ? requiredExtension : FILE_EXTENSION;
         let name = String(fileName ?? '').trim();
 
+        // Take off the ending first, so that a name of only ".citrana.json" counts as empty
+        if (name.toLowerCase().endsWith(extension.toLowerCase())) {
+            name = name.slice(0, -extension.length);
+        }
+        // Only known file types: "Ravi 12.05.1990" must keep its year
+        name = name.replace(/\.(citrana\.json|citrana|json|png|jpe?g|gif|webp|svg|pdf|txt)$/i, '');
+
+        name = name
+            .replace(/[\\/:|]/g, '-') // dates and times such as 12/05/1990 10:30
+            .replace(/[<>"?*\x00-\x1f]/g, '')
+            .replace(/^[.\s-]+|[.\s]+$/g, ''); // a leading dot would hide the file
+
         if (!name) {
             return { ok: false, error: 'Enter a file name.' };
         }
 
-        name = name.replace(/^.*[\\/]/, '');
-        name = name.replace(/[<>:"|?*\x00-\x1f]/g, '').trim();
-
-        if (!name) {
-            return { ok: false, error: 'Enter a valid file name.' };
-        }
-
-        const lowerExtension = extension.toLowerCase();
-        if (!name.toLowerCase().endsWith(lowerExtension)) {
-            name = name.replace(/\.[^./\\]+$/i, '');
-            name += extension;
-        }
-
-        if (name.length > 200) {
-            name = name.slice(0, 200);
-            if (!name.toLowerCase().endsWith(lowerExtension)) {
-                name = name.replace(/\.[^./\\]+$/i, '');
-                name += extension;
-            }
-        }
+        // Computers allow about 255 bytes, and Tamil and Hindi letters take three each. Counting
+        // whole characters never cuts one in half.
+        name = [...name].slice(0, 80).join('').trim() + extension;
 
         return { ok: true, fileName: name };
     }

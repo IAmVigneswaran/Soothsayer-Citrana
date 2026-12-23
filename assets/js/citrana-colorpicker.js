@@ -224,6 +224,7 @@ const CitranaColorPicker = (() => {
         if (element.tagName === 'BUTTON') {
             const input = document.createElement('input');
             input.type = 'color';
+            input.id = element.id;
             input.className = element.className;
             input.title = element.title || '';
             input.setAttribute('aria-label', element.getAttribute('aria-label') || '');
@@ -235,6 +236,7 @@ const CitranaColorPicker = (() => {
         if (color) {
             target.value = color;
         }
+        target.dataset.citranaPickerInit = '1';
         if (onPick) {
             const handler = (e) => onPick(e.target.value);
             target.addEventListener('input', handler);
@@ -341,7 +343,8 @@ const CitranaColorPicker = (() => {
     }
 
     function createInput({ color, title, context = 'drawing', onPick, className = 'edit-color-input' }) {
-        const toggle = document.createElement('button');
+        // Without JSColorPicker, attach() turns an input into the browser's own colour field
+        const toggle = document.createElement(isAvailable() ? 'button' : 'input');
         toggle.type = 'button';
         toggle.className = className;
         toggle.title = title;

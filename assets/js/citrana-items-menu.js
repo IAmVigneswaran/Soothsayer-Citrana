@@ -55,9 +55,7 @@ class CitranaItemsMenu {
         if (this._sectionNav.length > 0) {
             this.setActiveSectionChip(this._sectionNav[0].id);
         }
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        lucide.createIcons();
     }
 
     close() {
@@ -371,10 +369,6 @@ class CitranaItemsMenu {
         return window.app?.presentationView ? 'Exit Presentation View' : 'Presentation View';
     }
 
-    getPresentationIcon() {
-        return 'presentation';
-    }
-
     isRowSelected(kind, data = {}) {
         const selection = window.app?.getCanvasSelection?.();
         if (!selection || selection.type !== kind) {
@@ -402,10 +396,7 @@ class CitranaItemsMenu {
             return;
         }
 
-        this.render();
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        this.refresh();
     }
 
     renderUtilitySection() {
@@ -470,13 +461,7 @@ class CitranaItemsMenu {
     }
 
     getBhavaLabel(chartType, houseNumber) {
-        if (chartType === 'south-indian') {
-            const template = this.getChartTemplates()?.southIndianTemplate;
-            if (template?.getBhavaNumberForHouse) {
-                return template.getBhavaNumberForHouse(parseInt(houseNumber, 10));
-            }
-        }
-        return houseNumber;
+        return this.getChartTemplates()?.getActiveTemplate()?.getBhavaNumberForHouse(parseInt(houseNumber, 10)) ?? houseNumber;
     }
 
     /** South Indian grid cells have fixed Rashis; North Indian rows use Bhava numbers. */
@@ -555,10 +540,14 @@ class CitranaItemsMenu {
 
             planets.forEach((planet) => {
                 const label = this.escapeHtml(planet.label || planet.abbr || 'Graha');
+                const isPinned = CitranaAspects.isPinned(planet.id);
+                const pinLabel = isPinned ? 'Unpin Aspect Lines' : 'Pin Aspect Lines';
+                const pinAttrs = `data-planet-id="${this.escapeHtml(planet.id)}" data-abbr="${this.escapeHtml(planet.abbr)}" aria-pressed="${isPinned}"`;
                 const actions = [
-                    this.actionButton('select-graha', 'Select Graha', 'mouse-pointer', `data-house="${houseNumber}" data-planet-id="${planet.id}"`),
-                    this.actionButton('edit-graha', 'Edit Graha', 'pencil', `data-house="${houseNumber}" data-planet-id="${planet.id}"`),
-                    this.actionButton('delete-graha', 'Delete Graha', 'trash-2', `data-house="${houseNumber}" data-planet-id="${planet.id}"`)
+                    CitranaAspects.canPin(planet.abbr) ? this.actionButton('toggle-aspect-pin', pinLabel, 'pin', pinAttrs) : '',
+                    this.actionButton('select-graha', 'Select Graha', 'mouse-pointer', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`),
+                    this.actionButton('edit-graha', 'Edit Graha', 'pencil', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`),
+                    this.actionButton('delete-graha', 'Delete Graha', 'trash-2', `data-house="${houseNumber}" data-planet-id="${this.escapeHtml(planet.id)}"`)
                 ].join('');
 
                 rows.push(this.renderRow(
@@ -574,6 +563,15 @@ class CitranaItemsMenu {
         if (rows.length === 0) {
             return this.renderSection('Grahas', '<p class="items-empty">No Grahas placed yet.</p>', 'grahas');
         }
+
+        const pinCount = CitranaAspects.getPins().length;
+        rows.unshift(this.renderRow(
+            'Aspect Lines',
+            pinCount === 0 ? 'None pinned' : `${pinCount} pinned`,
+            this.actionButton('pin-all-aspects', 'Pin All Aspect Lines', 'pin')
+                + this.actionButton('unpin-all-aspects', 'Unpin All Aspect Lines', 'pin-off', pinCount === 0 ? 'disabled' : ''),
+            'waypoints'
+        ));
 
         return this.renderSection('Grahas', rows.join(''), 'grahas');
     }
@@ -638,107 +636,86 @@ class CitranaItemsMenu {
         const btn = e.target.closest('[data-action]');
         if (!btn || !this.bodyEl.contains(btn)) return;
 
-        const action = btn.dataset.action;
-        const houseNumber = btn.dataset.house;
-        const planetId = btn.dataset.planetId;
-        const shapeIndex = btn.dataset.shapeIndex;
-
-        const shape = shapeIndex !== undefined && shapeIndex !== ''
-            ? this._shapes[parseInt(shapeIndex, 10)]
-            : null;
-        const inlineTextEdit = action === 'edit-annotation-text' && shape;
-
-        if (!inlineTextEdit) {
+        const { action, house, planetId, shapeIndex, abbr } = btn.dataset;
+        const opensTextEditor = action === 'edit-annotation-text' && shapeIndex && this._shapes[parseInt(shapeIndex, 10)];
+        if (!opensTextEditor) {
             e.preventDefault();
         }
 
-        switch (action) {
-            case 'create-south-indian':
-            case 'create-north-indian':
-                this.getContextMenu()?.handleAction(action, houseNumber);
-                this.close();
-                break;
+        this.runChartAction(action, house);
+        this.runPanelAction(action, { house, planetId, shapeIndex, abbr });
+    }
 
-            case 'clear-chart':
-            case 'reset-chart':
-            case 'reset-drawings':
-                this.close();
-                this.getContextMenu()?.handleAction(action, houseNumber);
-                break;
+    /** Actions that this panel shares with the context menu. */
+    runChartAction(action, house) {
+        // These ask first, in a window that must not open below this panel
+        const closesFirst = ['clear-chart', 'reset-chart', 'reset-drawings'];
+        // The next step is on the canvas
+        const closesAfter = ['create-south-indian', 'create-north-indian', 'toggle-presentation-view'];
+        const staysOpen = ['set-lagna', 'set-first-house', 'clear-house'];
+        if (closesFirst.includes(action)) {
+            this.close();
+            this.getContextMenu()?.handleAction(action, house);
+        } else if (closesAfter.includes(action)) {
+            this.getContextMenu()?.handleAction(action, house);
+            this.close();
+        } else if (staysOpen.includes(action)) {
+            this.getContextMenu()?.handleAction(action, house);
+            this.refresh();
+        }
+    }
 
-            case 'set-lagna':
-            case 'set-first-house':
-            case 'clear-house':
-            case 'toggle-presentation-view':
-                this.getContextMenu()?.handleAction(action, houseNumber);
-                this.close();
-                break;
+    /** Draw the list again after a change, at the same place and with the keyboard on the same button. */
+    refresh() {
+        const { action } = document.activeElement?.dataset ?? {};
+        const getButtons = () => [...this.bodyEl.querySelectorAll(`[data-action="${action}"]`)];
+        const getChips = () => this.navEl?.querySelector('.items-section-nav');
+        const focused = getButtons().indexOf(document.activeElement);
+        const top = this.scrollContainer?.scrollTop ?? 0;
+        const left = getChips()?.scrollLeft ?? 0;
 
-            case 'clear-selection':
-                window.app?.clearCanvasSelection?.();
-                this.close();
-                break;
+        this.render();
+        lucide.createIcons();
 
-            case 'toggle-context-menu':
-                this.getContextMenu()?.toggleCanvasContextMenu();
-                this.render();
-                if (typeof lucide !== 'undefined') {
-                    lucide.createIcons();
-                }
-                break;
+        if (this.scrollContainer) {
+            this.scrollContainer.scrollTop = top;
+        }
+        if (getChips()) {
+            getChips().scrollLeft = left;
+        }
+        if (focused >= 0) {
+            // Counted among buttons that do the same: after a row was deleted, this is the one in the next row
+            const buttons = getButtons();
+            buttons[Math.min(focused, buttons.length - 1)]?.focus({ preventScroll: true });
+        }
+    }
 
-            case 'toggle-graha-library':
-                this.getPlanetSystem()?.toggleGrahaLibrary();
-                this.render();
-                if (typeof lucide !== 'undefined') {
-                    lucide.createIcons();
-                }
-                break;
-
-            case 'reset-graha-library-position':
-                this.getPlanetSystem()?.resetGrahaLibraryPosition();
-                this.close();
-                break;
-
-            case 'select-bhava':
-                this.selectBhava(houseNumber);
-                break;
-
-            case 'select-graha':
-                this.selectGraha(houseNumber, planetId);
-                break;
-
-            case 'edit-graha':
-                this.editGraha(houseNumber, planetId);
-                break;
-
-            case 'delete-graha':
-                this.getContextMenu()?.handleAction('delete-planet', houseNumber, { planetId });
-                this.close();
-                break;
-
-            case 'select-annotation':
-                this.selectAnnotation(shapeIndex);
-                break;
-
-            case 'edit-annotation':
-                this.editAnnotation(shapeIndex);
-                break;
-
-            case 'edit-annotation-text':
-                this.editAnnotationText(shapeIndex);
-                break;
-
-            case 'style-annotation':
-                this.styleAnnotation(shapeIndex);
-                break;
-
-            case 'delete-annotation':
-                this.deleteAnnotation(shapeIndex);
-                break;
-
-            default:
-                break;
+    runPanelAction(action, { house, planetId, shapeIndex, abbr }) {
+        const andRefresh = (run) => {
+            run();
+            this.refresh();
+        };
+        const actions = {
+            'clear-selection': () => andRefresh(() => window.app?.clearCanvasSelection?.()),
+            'toggle-context-menu': () => andRefresh(() => this.getContextMenu()?.toggleCanvasContextMenu()),
+            'toggle-graha-library': () => andRefresh(() => this.getPlanetSystem()?.toggleGrahaLibrary()),
+            'reset-graha-library-position': () => andRefresh(() => this.getPlanetSystem()?.resetGrahaLibraryPosition()),
+            'select-bhava': () => this.selectBhava(house),
+            'select-graha': () => this.selectGraha(house, planetId),
+            'edit-graha': () => this.editGraha(house, planetId),
+            'delete-graha': () => andRefresh(() => this.getContextMenu()?.handleAction('delete-planet', house, { planetId })),
+            // Pinning keeps the panel open, so several Grahas can be pinned in a row
+            'toggle-aspect-pin': () => CitranaAspects.togglePin({ id: planetId, abbr }),
+            'pin-all-aspects': () => CitranaAspects.pinAll(),
+            'unpin-all-aspects': () => CitranaAspects.setPins([]),
+            'select-annotation': () => this.selectAnnotation(shapeIndex),
+            'edit-annotation': () => this.editAnnotation(shapeIndex),
+            'edit-annotation-text': () => this.editAnnotationText(shapeIndex),
+            'style-annotation': () => this.styleAnnotation(shapeIndex),
+            'delete-annotation': () => this.deleteAnnotation(shapeIndex)
+        };
+        if (Object.hasOwn(actions, action)) {
+            actions[action]();
         }
     }
 
@@ -853,9 +830,6 @@ class CitranaItemsMenu {
         window.app?.setTool('select');
         window.app?.drawingTools?.selectShape(shape);
         window.app?.drawingTools?.deleteSelectedShape();
-        this.render();
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        this.refresh();
     }
 }

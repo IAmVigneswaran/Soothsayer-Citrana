@@ -10,7 +10,7 @@ const CitranaSelection = (() => {
     const PADDING_MOBILE = 7;
 
     function getPadding() {
-        return typeof CitranaDevice !== 'undefined' && CitranaDevice.isMobileUA()
+        return CitranaDevice.isMobileUA()
             ? PADDING_MOBILE
             : PADDING_DESKTOP;
     }
@@ -22,7 +22,7 @@ const CitranaSelection = (() => {
      * @returns {Konva.Rect|null}
      */
     function attach(targetNode, parentContainer, extraPadding = 0) {
-        if (!targetNode || !parentContainer || typeof Konva === 'undefined') {
+        if (!targetNode || !parentContainer) {
             return null;
         }
 

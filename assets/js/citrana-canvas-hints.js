@@ -310,24 +310,8 @@ const CitranaCanvasHints = {
         };
     },
 
-    placeCentered(cfg, dims) {
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const offsetX = cfg.offsetX ?? 0;
-        const offsetY = cfg.offsetY ?? 0;
-        return {
-            left: (vw - dims.width) / 2 + offsetX,
-            top: (vh - dims.height) / 2 + offsetY,
-            width: dims.width,
-            height: dims.height
-        };
-    },
-
     resolvePlacement(cfg) {
         const dims = this.getHintDimensions(cfg);
-        if (cfg.centered) {
-            return this.placeCentered(cfg, dims);
-        }
         return this.placeFromAnchor(cfg, dims);
     },
 

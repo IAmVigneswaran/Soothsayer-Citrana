@@ -24,7 +24,6 @@ on:
       - '**/*.gif'          # .gif image files anywhere in the repo
       - '**/*.svg'          # .svg image files anywhere in the repo
       - '**/*.ico'          # .ico favicon files anywhere in the repo
-      - '**/*.cursorrules'  # .cursorrules files anywhere in the repo
   pull_request:
     branches: ["main"]
     paths-ignore:
@@ -37,7 +36,6 @@ on:
       - '**/*.gif'          # .gif image files anywhere in the repo
       - '**/*.svg'          # .svg image files anywhere in the repo
       - '**/*.ico'          # .ico favicon files anywhere in the repo
-      - '**/*.cursorrules'  # .cursorrules files anywhere in the repo
   schedule:
     - cron: '0 0 * * 6'     # Runs at 8 AM Singapore time (00:00 UTC) every Saturday
 

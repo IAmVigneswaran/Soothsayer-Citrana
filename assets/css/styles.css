@@ -137,6 +137,40 @@ body.presentation-view .about-btn {
   display: none !important;
 }
 
+/* Exit button for touch devices — fades out while idle, any tap brings it back */
+.presentation-exit-btn {
+  position: fixed;
+  top: calc(var(--ui-inset-sm) + var(--sat));
+  right: calc(var(--ui-inset-sm) + var(--sar));
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #000000;
+  border-radius: 8px;
+  background: white;
+  color: #000000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  z-index: 1001;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.presentation-exit-btn[hidden] {
+  display: none;
+}
+
+.presentation-exit-btn.is-visible,
+.presentation-exit-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* Floating Top Toolbar */
 .floating-top-toolbar {
   position: absolute;
@@ -969,18 +1003,6 @@ body.presentation-view .about-btn {
     -webkit-transform: translate3d(0, 0, 0);
     transform: translate3d(0, 0, 0);
   }
-  .floating-edit-ui {
-    top: calc(72px + var(--sat));
-    bottom: auto;
-    flex-wrap: nowrap;
-    width: var(--mobile-toolbar-width);
-    max-width: var(--mobile-toolbar-width);
-    box-sizing: border-box;
-    overflow: hidden;
-    gap: 2px;
-    padding: 4px;
-    height: 40px;
-  }
 
   .floating-edit-ui .toolbar-scroll-btn {
     display: flex;
@@ -1000,20 +1022,6 @@ body.presentation-view .about-btn {
   .floating-edit-ui .edit-ui-content.toolbar-scroll-track {
     gap: 4px;
     width: max-content;
-  }
-
-  .edit-btn {
-    width: 28px;
-    height: 28px;
-    /* Touch-friendly improvements */
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    -webkit-touch-action: manipulation;
-    /* Prevent text selection */
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
   }
 
   .edit-ui-content,
@@ -1075,47 +1083,7 @@ body.presentation-view .about-btn {
     -webkit-transform: scale(1) !important;
     transform: scale(1) !important;
   }
-  .help-modal-content,
-  .options-modal-content {
-    width: 90%;
-    max-width: 90%;
-    max-height: 70vh;
-    padding: 20px;
-    padding-right: 30px;
-    margin-right: 6px;
-  }
-
-  #items-modal .options-modal-content {
-    --items-scrollbar-gutter: 10px;
-  }
-  .options-toggle-row {
-    align-items: center;
-    padding: 14px 0;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-
-  .options-toggle-input {
-    width: 22px;
-    height: 22px;
-    margin-top: 0;
-    flex-shrink: 0;
-  }
-
-  .options-select-row {
-    align-items: center;
-    padding: 14px 0;
-  }
-
-  .options-select-input {
-    min-width: 118px;
-    max-width: 46%;
-    min-height: 36px;
-    font-size: 14px;
-  }
 }
-
-
 
 /* Safari-specific zoom controls fix */
 @supports (-webkit-touch-callout: none) {
@@ -1623,32 +1591,55 @@ body.presentation-view .about-btn {
 }
 
 .help-modal-content,
+.options-modal-content,
+.about-modal-content,
+.welcome-modal-content {
+  --window-pad: 32px;
+  --scrollbar-space: 0px;
+  padding: var(--window-pad) calc(var(--window-pad) - var(--scrollbar-space));
+  /* Room for the scrollbar on both sides, so that left and right are always equal */
+  scrollbar-gutter: stable both-edges;
+}
+
+/* With a mouse, the scrollbar below takes 8px: part of the padding, not on top of it */
+@supports selector(::-webkit-scrollbar) and (scrollbar-gutter: stable) {
+  @media (hover: hover) and (pointer: fine) {
+    .help-modal-content,
+    .options-modal-content,
+    .about-modal-content,
+    .welcome-modal-content {
+      --scrollbar-space: 8px;
+      overflow-y: scroll !important; /* Safari keeps the room only then; invisible until needed */
+    }
+  }
+}
+
+.help-modal-content,
 .options-modal-content {
   background: white;
   border: 1px solid #000000;
   border-radius: 8px;
-  padding: 32px;
   width: min(600px, 90vw);
   max-width: 600px;
   max-height: 80vh;
   overflow-y: auto;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   position: relative;
-  padding-right: 40px;
-  margin-right: 8px;
 }
-
-/* Mobile: Smaller help/options modal */
 
 /* Custom scrollbar styling for help/options modal */
 .help-modal-content::-webkit-scrollbar,
 .options-modal-content::-webkit-scrollbar,
+.about-modal-content::-webkit-scrollbar,
+.welcome-modal-content::-webkit-scrollbar,
 #items-modal .items-modal-body::-webkit-scrollbar {
   width: 8px;
 }
 
 .help-modal-content::-webkit-scrollbar-button,
 .options-modal-content::-webkit-scrollbar-button,
+.about-modal-content::-webkit-scrollbar-button,
+.welcome-modal-content::-webkit-scrollbar-button,
 #items-modal .items-modal-body::-webkit-scrollbar-button {
   display: none;
   height: 0;
@@ -1657,6 +1648,8 @@ body.presentation-view .about-btn {
 
 .help-modal-content::-webkit-scrollbar-track,
 .options-modal-content::-webkit-scrollbar-track,
+.about-modal-content::-webkit-scrollbar-track,
+.welcome-modal-content::-webkit-scrollbar-track,
 #items-modal .items-modal-body::-webkit-scrollbar-track {
   background: transparent;
   border-radius: 4px;
@@ -1664,6 +1657,8 @@ body.presentation-view .about-btn {
 
 .help-modal-content::-webkit-scrollbar-thumb,
 .options-modal-content::-webkit-scrollbar-thumb,
+.about-modal-content::-webkit-scrollbar-thumb,
+.welcome-modal-content::-webkit-scrollbar-thumb,
 #items-modal .items-modal-body::-webkit-scrollbar-thumb {
   background: #c1c1c1;
   border-radius: 4px;
@@ -1672,6 +1667,8 @@ body.presentation-view .about-btn {
 
 .help-modal-content::-webkit-scrollbar-thumb:hover,
 .options-modal-content::-webkit-scrollbar-thumb:hover,
+.about-modal-content::-webkit-scrollbar-thumb:hover,
+.welcome-modal-content::-webkit-scrollbar-thumb:hover,
 #items-modal .items-modal-body::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
 }
@@ -1787,6 +1784,61 @@ body.presentation-view .about-btn {
   padding-top: 0;
 }
 
+.options-choices-row {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  padding: 12px 0;
+  min-width: 0;
+}
+
+/* A bordered fieldset would otherwise draw its line through the legend */
+.options-choices-row legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.options-choices {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.options-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #000000;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.options-choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: #000000;
+  cursor: inherit;
+}
+
+.options-choices-row:disabled,
+.options-toggle-row:has(.options-toggle-input:disabled) {
+  opacity: 0.4;
+}
+
+.options-toggle-row:has(.options-toggle-input:disabled) {
+  cursor: not-allowed;
+}
+
+.options-choices-row:disabled .options-choice {
+  cursor: not-allowed;
+}
+
 .options-select-text {
   display: flex;
   flex-direction: column;
@@ -1828,7 +1880,9 @@ body.presentation-view .about-btn {
 #items-modal .options-modal-content {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden !important;
+  scrollbar-gutter: auto; /* only the list inside scrolls */
+  --scrollbar-space: 0px;
   --items-scrollbar-gutter: 8px;
 }
 
@@ -2118,6 +2172,17 @@ body.presentation-view .about-btn {
   border-color: #000000;
 }
 
+.items-action-btn[aria-pressed="true"] {
+  background: #000000;
+  color: white;
+  border-color: #000000;
+}
+
+.items-action-btn:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
 .items-action-btn i {
   width: 16px;
   height: 16px;
@@ -2273,6 +2338,74 @@ body.presentation-view .about-btn {
   margin-bottom: 0;
 }
 
+/* Mobile overrides for the Edit UI, Help, Options, and Canvas Items — must stay after their base rules */
+@media (max-width: 768px) {
+  .floating-edit-ui {
+    top: calc(72px + var(--sat));
+    bottom: auto;
+    flex-wrap: nowrap;
+    width: var(--mobile-toolbar-width);
+    max-width: var(--mobile-toolbar-width);
+    box-sizing: border-box;
+    overflow: hidden;
+    gap: 2px;
+    padding: 4px;
+    height: 40px;
+  }
+
+  .edit-btn {
+    width: 28px;
+    height: 28px;
+    /* Touch-friendly improvements */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-touch-action: manipulation;
+    /* Prevent text selection */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  .help-modal-content,
+  .options-modal-content {
+    width: 90%;
+    max-width: 90%;
+    max-height: 70vh;
+    --window-pad: 20px;
+  }
+
+  #items-modal .options-modal-content {
+    --items-scrollbar-gutter: 10px;
+  }
+
+  .options-toggle-row {
+    align-items: center;
+    padding: 14px 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .options-toggle-input {
+    width: 22px;
+    height: 22px;
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .options-select-row {
+    align-items: center;
+    padding: 14px 0;
+  }
+
+  .options-select-input {
+    min-width: 118px;
+    max-width: 46%;
+    min-height: 36px;
+    font-size: 14px;
+  }
+}
+
 /* About Modal */
 .about-modal {
   position: fixed;
@@ -2295,11 +2428,13 @@ body.presentation-view .about-btn {
   background: white;
   border: 1px solid #000000;
   border-radius: 8px;
-  padding: 32px;
   max-width: 500px;
   width: 90%;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   position: relative;
+  /* Fit any screen height — long content scrolls instead of running off screen */
+  max-height: calc(100% - var(--sat) - var(--sab) - 16px);
+  overflow-y: auto;
 }
 
 .about-modal-header {
@@ -2449,9 +2584,7 @@ body.presentation-view .about-btn {
 @media (max-width: 768px) {
   .about-modal-content {
     max-width: 90%;
-    max-height: calc(100vh - var(--sat) - var(--sab) - 16px);
-    padding: 20px;
-    overflow: hidden;
+    --window-pad: 20px;
   }
 
   .about-modal-header {
@@ -2571,12 +2704,14 @@ body.welcome-modal-open .floating-edit-ui {
   background: white;
   border: 1px solid #000000;
   border-radius: 8px;
-  padding: 32px;
   max-width: 500px;
   width: 90%;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   position: relative;
   pointer-events: auto;
+  /* Fit any screen height — long content scrolls instead of running off screen */
+  max-height: calc(100% - var(--sat) - var(--sab) - 16px);
+  overflow-y: auto;
 }
 
 .welcome-modal-header {
@@ -2735,9 +2870,7 @@ body.welcome-modal-open .floating-edit-ui {
 @media (max-width: 768px) {
   .welcome-modal-content {
     max-width: 90%;
-    max-height: calc(100vh - var(--sat) - var(--sab) - 16px);
-    padding: 20px;
-    overflow: hidden;
+    --window-pad: 20px;
   }
 
   .welcome-modal-header {
@@ -3133,11 +3266,10 @@ body.welcome-modal-open .floating-edit-ui {
 @media (max-width: 768px) {
   .export-progress-modal-content {
     max-width: 90%;
-    margin: 0 1rem;
   }
 
   .export-progress-modal-header {
-    padding: 1rem 1rem 0.5rem 1rem;
+    padding: 20px 20px 8px 20px;
   }
 
   .export-progress-modal-title {
@@ -3145,7 +3277,7 @@ body.welcome-modal-open .floating-edit-ui {
   }
 
   .export-progress-modal-body {
-    padding: 1rem;
+    padding: 20px;
   }
 
   .export-progress-text {
@@ -3277,4 +3409,21 @@ body.presentation-view .citrana-canvas-hints {
   }
 }
 
-/* Arrow/line control points are Konva circles — hover and drag styles in citrana-drawing-tools.js */
+/* Arrow/line control points are Konva circles — hover and drag styles in citrana-control-points.js */
+
+/* Editing text in place: nothing of its own, only the text (citrana-inline-editor.js sets the rest) */
+.konva-textarea {
+  position: absolute;
+  z-index: 10000;
+  box-sizing: border-box;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  transform-origin: 0 0;
+  touch-action: manipulation;
+}

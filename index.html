@@ -33,7 +33,8 @@
       <meta name="apple-mobile-web-app-title" content="Citrana">
       <meta name="mobile-web-app-capable" content="yes">
       <meta name="theme-color" content="#ffffff">
-      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+      <!-- Not black-translucent: iOS then leaves an unusable strip at the bottom (bugs.webkit.org/313800). Read only when the icon is added -->
+      <meta name="apple-mobile-web-app-status-bar-style" content="default">
       <!-- stylesheets -->
       <link rel="stylesheet" href="assets/css/styles.css">
       <link rel="stylesheet" href="assets/vendor/colorpicker.min.css">
@@ -56,9 +57,10 @@
       <link rel="manifest" href="/assets/favicon/manifest.json">
       <meta name="msapplication-TileColor" content="#ffffff">
       <meta name="msapplication-TileImage" content="/assets/favicon/ms-icon-144x144.png">
+      <meta name="msapplication-config" content="/assets/favicon/browserconfig.xml">
       <!-- Scripts -->
       <!-- Vendor scripts (pinned; self-hosted — Konva 9.3.20, Lucide 0.576.0) -->
-      <script src="assets/vendor/konva.min.js"></script>
+      <script defer src="assets/vendor/konva.min.js"></script>
       <!-- Google tag (gtag.js) -->
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-HSXDGXST4D"></script>
       <script>
@@ -83,7 +85,7 @@
          height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- End Google Tag Manager (noscript) -->
       <div class="app-container">
-         <!-- Help Button (Desktop Only) -->
+         <!-- Help Button -->
          <button id="help-btn" class="help-btn" type="button" title="Help (?)" aria-label="Help">
          <i data-lucide="help-circle"></i>
          </button>
@@ -91,6 +93,10 @@
          <button id="about-btn" class="about-btn" type="button" title="About Citrana" aria-label="About Citrana">
          <img src="assets/images/Soothsayer-Logo-Black.png" alt="About" class="about-btn-icon about-btn-icon-black" fetchpriority="high">
          <img src="assets/images/Soothsayer-Logo-White.png" alt="About" class="about-btn-icon about-btn-icon-white" fetchpriority="high">
+         </button>
+         <!-- Exit Presentation View (touch devices; hidden until Presentation View is on) -->
+         <button id="presentation-exit-btn" class="presentation-exit-btn" type="button" title="Exit Presentation View" aria-label="Exit Presentation View" hidden>
+         <i data-lucide="x"></i>
          </button>
          <!-- Floating Top Toolbar -->
          <div class="floating-top-toolbar">
@@ -235,6 +241,52 @@
                      <option value="large">Large (~25%)</option>
                   </select>
                </div>
+               <label class="options-toggle-row" for="link-rahu-ketu-toggle">
+                  <span class="options-toggle-text">
+                     <span class="options-toggle-label">Link Rahu and Ketu</span>
+                     <span class="options-toggle-hint">Always opposite each other, and they move together</span>
+                  </span>
+                  <input type="checkbox" id="link-rahu-ketu-toggle" class="options-toggle-input">
+               </label>
+               <label class="options-toggle-row" for="show-aspect-lines-toggle">
+                  <span class="options-toggle-text">
+                     <span class="options-toggle-label">Show Aspect Lines</span>
+                     <span class="options-toggle-hint">Select a Graha to see the Bhavas it aspects, Shift-click to pin it</span>
+                  </span>
+                  <input type="checkbox" id="show-aspect-lines-toggle" class="options-toggle-input">
+               </label>
+               <label class="options-toggle-row" for="animate-aspect-lines-toggle">
+                  <span class="options-toggle-text">
+                     <span class="options-toggle-label">Animate Aspect Lines</span>
+                     <span class="options-toggle-hint">The dots flow towards the aspected Bhavas</span>
+                  </span>
+                  <input type="checkbox" id="animate-aspect-lines-toggle" class="options-toggle-input">
+               </label>
+               <fieldset class="options-choices-row" id="rahu-ketu-aspects" data-aspect-choice="rahuKetuAspects">
+                  <legend class="options-toggle-text">
+                     <span class="options-toggle-label">Rahu and Ketu Aspects</span>
+                     <span class="options-toggle-hint">Select your preferred tradition</span>
+                  </legend>
+                  <div class="options-choices">
+                     <label class="options-choice"><input type="checkbox" value="3">3rd</label>
+                     <label class="options-choice"><input type="checkbox" value="5">5th</label>
+                     <label class="options-choice"><input type="checkbox" value="7">7th</label>
+                     <label class="options-choice"><input type="checkbox" value="9">9th</label>
+                     <label class="options-choice"><input type="checkbox" value="11">11th</label>
+                     <label class="options-choice"><input type="checkbox" value="12">12th</label>
+                  </div>
+               </fieldset>
+               <fieldset class="options-choices-row" id="maandi-aspects" data-aspect-choice="maandiAspects">
+                  <legend class="options-toggle-text">
+                     <span class="options-toggle-label">Maandi Aspects</span>
+                     <span class="options-toggle-hint">Select your preferred tradition</span>
+                  </legend>
+                  <div class="options-choices">
+                     <label class="options-choice"><input type="checkbox" value="2">2nd</label>
+                     <label class="options-choice"><input type="checkbox" value="7">7th</label>
+                     <label class="options-choice"><input type="checkbox" value="12">12th</label>
+                  </div>
+               </fieldset>
                <label class="options-toggle-row" for="north-hide-indicators-toggle">
                   <span class="options-toggle-text">
                      <span class="options-toggle-label">Hide North Indian Chart Indicators</span>
@@ -331,12 +383,20 @@
                      <span class="help-shortcut-key">0</span>
                   </div>
                   <div class="help-shortcut">
+                     <span class="help-shortcut-desc">Show or Hide Aspect Lines</span>
+                     <span class="help-shortcut-key">D</span>
+                  </div>
+                  <div class="help-shortcut">
                      <span class="help-shortcut-desc">Open Canvas Items</span>
                      <span class="help-shortcut-key">I</span>
                   </div>
                   <div class="help-shortcut">
                      <span class="help-shortcut-desc">Open Help</span>
                      <span class="help-shortcut-key">? or /</span>
+                  </div>
+                  <div class="help-shortcut">
+                     <span class="help-shortcut-desc">Snap Arrow and Line to 15°</span>
+                     <span class="help-shortcut-key">Hold Shift</span>
                   </div>
                   <div class="help-shortcut">
                      <span class="help-shortcut-desc">Delete Selected</span>
@@ -373,6 +433,13 @@
                   <p>Open <strong>Options</strong> from the gear icon in the toolbar (after Save).</p>
                   <ul class="help-sublist">
                      <li><strong>Zoom Step</strong> — <strong>Fine (1%)</strong> is the default; <strong>Small (~10%)</strong>, <strong>Medium (~20%)</strong>, and <strong>Large (~25%)</strong> are also available. Applies to zoom buttons, keyboard <strong>+</strong>/<strong>−</strong>, and the scroll wheel when zoom is unlocked.</li>
+                     <li><strong>Link Rahu and Ketu</strong> — always opposite each other: place or move one, and the other follows. On by default.</li>
+                     <li><strong>Show Aspect Lines</strong> — select a Graha to see the Bhavas it aspects. Off by default. Press <strong>D</strong> to turn it on or off.</li>
+                     <li><strong>Animate Aspect Lines</strong> — the dots flow towards the aspected Bhavas, and lines glide when a Graha moves. On by default.</li>
+                     <li><strong>Which Grahas</strong> — only the Navagrahas and Maandi have aspect lines, in English, Tamil, or Hindi. All other Grahas in the Graha Library do not.</li>
+                     <li><strong>Several Grahas at once</strong> — pin a Graha to keep its lines up: <strong>Shift-click</strong> it, choose <strong>Pin Aspect Lines</strong> from its menu, or use the pin buttons under <strong>Canvas Items</strong>, which can also pin or unpin all of them. A Bhava aspected by several Grahas is divided into equal bands of their colours. Pins are saved in <strong>Save Session</strong>.</li>
+                     <li><strong>Rahu and Ketu Aspects</strong> — choose any of the 3rd, 5th, 7th, 9th, 11th, and 12th. The 3rd and 11th are the default.</li>
+                     <li><strong>Maandi Aspects</strong> — choose any of the 2nd, 7th, and 12th. None are chosen by default.</li>
                      <li><strong>Hide North Indian Chart Indicators</strong> — hides bhava numbers in the black corner boxes.</li>
                      <li><strong>Hide South Indian Chart Indicators</strong> — hides the Lagna line, yellow bhava numbers, and black rashi numbers.</li>
                      <li><strong>Save Chart Only</strong> — the Save button exports only the chart area (fitted, transparent, no watermark). Turning this off restores a white-background full-canvas export.</li>
@@ -396,7 +463,7 @@
                   <h4 class="help-subsection-title">Annotations</h4>
                   <p>Use the toolbar to add arrows, lines, pen strokes, text, and headings on the canvas. After you create an arrow, line, text box, or heading, the Select tool activates automatically; the Pen tool and Laser Pointer stay active for continuous use.</p>
                   <ul class="help-sublist">
-                     <li><strong>Select</strong> — click or tap an Annotation to select it (Selection Pill). Drag to move pen strokes. Double-click text or headings to edit wording; use the Edit UI for colour, stroke, font size, bold, italic, alignment, and <strong>Normal</strong> or <strong>Hand-written</strong> style. Text and headings support multiple lines (<strong>Shift+Enter</strong> for a new line, <strong>Enter</strong> to finish).</li>
+                     <li><strong>Select</strong> — click or tap an Annotation to select it (Selection Pill). Drag any Annotation to move it; arrows and lines also have handles at each end to adjust them. Double-click text or headings to edit wording; use the Edit UI for colour, stroke, font size, bold, italic, alignment, and <strong>Normal</strong> or <strong>Hand-written</strong> style. Text and headings support multiple lines (<strong>Shift+Enter</strong> for a new line, <strong>Enter</strong> to finish).</li>
                      <li><strong>Hand</strong> — pan around the chart.</li>
                      <li><strong>Laser Pointer</strong> (<strong>K</strong>) — temporary highlight that fades away; not saved, exported, or undoable.</li>
                   </ul>
@@ -414,7 +481,7 @@
                   <p>Right-click and long-press menus work in Select and Hand when the Context Menu is enabled. They are suppressed while annotation tools are active so drawing is not interrupted.</p>
 
                   <h4 class="help-subsection-title">Presentation View</h4>
-                  <p>Hide the toolbar, zoom bar, Graha library, Help, and About for a clean on-screen chart. Turn it on from the chart context menu or under <strong>Canvas Items</strong> in the <strong>Chart</strong> section. Choose <strong>Exit Presentation View</strong> to restore the interface. To hide only the Graha Library, use the <strong>Graha Library</strong> toggle under <strong>Canvas Items</strong> in the <strong>Canvas</strong> section instead.</p>
+                  <p>Hide the toolbar, zoom bar, Graha library, Help, and About for a clean on-screen chart. Turn it on from the chart context menu or under <strong>Canvas Items</strong> in the <strong>Chart</strong> section. To restore the interface, press <strong>Escape</strong> or choose <strong>Exit Presentation View</strong>; on touch devices, tap the screen and use the <strong>X</strong> button in the top-right corner. To hide only the Graha Library, use the <strong>Graha Library</strong> toggle under <strong>Canvas Items</strong> in the <strong>Canvas</strong> section instead.</p>
 
                   <h4 class="help-subsection-title">Zoom and Pan</h4>
                   <ul class="help-sublist">
@@ -521,8 +588,8 @@
                      <a href="https://github.com/IAmVigneswaran/Soothsayer-Citrana" target="_blank" rel="noopener noreferrer" class="about-link">GitHub</a>
                      <a href="https://bsky.app/profile/soothsayer.life" target="_blank" rel="noopener noreferrer" class="about-link">Bluesky</a>
                   </div>
-                  <p class="about-version">Version 2.0.0</p>
-                  <p class="about-copyright">© 2026 Soothsayer. All Rights Reserved</p>
+                  <p class="about-version">Version 2.1.0</p>
+                  <p class="about-copyright">© 2027 Soothsayer. All Rights Reserved</p>
                </div>
             </div>
          </div>
@@ -534,7 +601,8 @@
             <div class="welcome-modal-header">
                <h2 id="welcome-modal-title" class="welcome-modal-title">Welcome</h2>
                <button class="welcome-modal-close" id="welcome-modal-close" type="button" aria-label="Close welcome">
-               <i data-lucide="x"></i>
+               <!-- Built in, as this window opens before the icons have loaded -->
+                  <svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                </button>
             </div>
             <div class="welcome-modal-body">
@@ -559,9 +627,9 @@
                      <p class="welcome-help-note">Please click on the Help button to learn more.</p>
                      <p class="welcome-browser-note">System Requirements: Citrana is optimised for desktop browsers (Brave 1.80+, Chrome 138+, Firefox 128+, Safari 18+, Edge 138+). On mobile and touch devices, use <strong>Canvas Items</strong> (layers icon in the zoom bar) for chart, Bhava, Graha, and Annotation actions.</p>
                   </div>
-                  <p class="welcome-copyright">© 2026 Soothsayer. All Rights Reserved</p>
+                  <p class="welcome-copyright">© 2027 Soothsayer. All Rights Reserved</p>
                   <div class="welcome-loading-container">
-                     <div class="welcome-loading-bar">
+                     <div class="welcome-loading-bar" role="progressbar" aria-label="Loading Citrana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div class="welcome-loading-fill"></div>
                      </div>
                      <p class="welcome-loading-text">Loading Citrana...</p>
@@ -570,36 +638,63 @@
             </div>
          </div>
       </div>
+      <!-- Runs at once, before the files it counts. The others are deferred: they load side by side,
+           then run in this order once the page is complete. -->
+      <script src="assets/js/citrana-loading.js"></script>
       <!-- Scripts -->
-      <script src="assets/vendor/lucide.min.js"></script>
-      <script src="assets/vendor/colorpicker.iife.min.js"></script>
-      <script src="assets/js/citrana-debug.js"></script>
-      <script src="assets/js/citrana-device.js"></script>
-      <script src="assets/js/citrana-canvas-hints.js"></script>
-      <script src="assets/js/citrana-rashis.js"></script>
-      <script src="assets/js/citrana-selection.js"></script>
-      <script src="assets/js/citrana-annotation-fonts.js"></script>
-      <script src="assets/js/citrana-chart-templates-south.js"></script>
-      <script src="assets/js/citrana-chart-templates-north.js"></script>
-      <script src="assets/js/citrana-zoom.js"></script>
-      <script src="assets/js/citrana-chart-coordinator.js"></script>
-      <script src="assets/js/citrana-planet-system.js"></script>
-      <script src="assets/js/citrana-arrow.js"></script>
-      <script src="assets/js/citrana-colorpicker.js"></script>
-      <script src="assets/js/citrana-laser.js"></script>
-      <script src="assets/js/citrana-drawing-tools.js"></script>
-      <script src="assets/js/citrana-edit-ui.js"></script>
-      <script src="assets/js/citrana-context-menu.js"></script>
-      <script src="assets/js/citrana-items-menu.js"></script>
-      <script src="assets/js/citrana-history.js"></script>
-      <script src="assets/js/citrana-session.js"></script>
-      <script src="assets/js/citrana-app.js"></script>
+      <script defer src="assets/vendor/lucide.min.js"></script>
+      <script defer src="assets/vendor/colorpicker.iife.min.js"></script>
+      <script defer src="assets/js/citrana-debug.js"></script>
+      <script defer src="assets/js/citrana-device.js"></script>
+      <script defer src="assets/js/citrana-canvas-hints.js"></script>
+      <script defer src="assets/js/citrana-rashis.js"></script>
+      <script defer src="assets/js/citrana-selection.js"></script>
+      <script defer src="assets/js/citrana-annotation-fonts.js"></script>
+      <script defer src="assets/js/citrana-inline-editor.js"></script>
+      <script defer src="assets/js/citrana-aspect-paths.js"></script>
+      <script defer src="assets/js/citrana-aspects.js"></script>
+      <script defer src="assets/js/citrana-chart-grahas.js"></script>
+      <script defer src="assets/js/citrana-chart-links.js"></script>
+      <script defer src="assets/js/citrana-chart-saving.js"></script>
+      <script defer src="assets/js/citrana-chart-commons.js"></script>
+      <script defer src="assets/js/citrana-chart-templates-south.js"></script>
+      <script defer src="assets/js/citrana-chart-templates-north.js"></script>
+      <script defer src="assets/js/citrana-zoom.js"></script>
+      <script defer src="assets/js/citrana-chart-coordinator.js"></script>
+      <script defer src="assets/js/citrana-graha-data.js"></script>
+      <script defer src="assets/js/citrana-planet-system.js"></script>
+      <script defer src="assets/js/citrana-arrow.js"></script>
+      <script defer src="assets/js/citrana-colorpicker.js"></script>
+      <script defer src="assets/js/citrana-line.js"></script>
+      <script defer src="assets/js/citrana-pen.js"></script>
+      <script defer src="assets/js/citrana-laser.js"></script>
+      <script defer src="assets/js/citrana-text.js"></script>
+      <script defer src="assets/js/citrana-heading.js"></script>
+      <script defer src="assets/js/citrana-control-points.js"></script>
+      <script defer src="assets/js/citrana-graha-editor.js"></script>
+      <script defer src="assets/js/citrana-drawing-select.js"></script>
+      <script defer src="assets/js/citrana-drawing-move.js"></script>
+      <script defer src="assets/js/citrana-drawing-find.js"></script>
+      <script defer src="assets/js/citrana-drawing-restore.js"></script>
+      <script defer src="assets/js/citrana-drawing-snap.js"></script>
+      <script defer src="assets/js/citrana-drawing-commons.js"></script>
+      <script defer src="assets/js/citrana-edit-ui.js"></script>
+      <script defer src="assets/js/citrana-context-menu.js"></script>
+      <script defer src="assets/js/citrana-items-menu.js"></script>
+      <script defer src="assets/js/citrana-history.js"></script>
+      <script defer src="assets/js/citrana-session.js"></script>
+      <script defer src="assets/js/citrana-app-dialogs.js"></script>
+      <script defer src="assets/js/citrana-app-export.js"></script>
+      <script defer src="assets/js/citrana-app-options.js"></script>
+      <script defer src="assets/js/citrana-app-shortcuts.js"></script>
+      <script defer src="assets/js/citrana-app-pointer.js"></script>
+      <script defer src="assets/js/citrana-app-history.js"></script>
+      <script defer src="assets/js/citrana-app-screen.js"></script>
+      <script defer src="assets/js/citrana-app.js"></script>
       <script>
-         // Initialize Lucide icons
-         lucide.createIcons();
-         
-         // Initialize the app
+         // After every deferred script above has run
          document.addEventListener('DOMContentLoaded', function() {
+             lucide.createIcons();
              citranaDebug('DOM loaded, initializing Citrana...');
              window.app = new CitranaApp();
          });

@@ -1,0 +1,131 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:17:15.485Z",
+  "chartData": {
+    "chartType": "north-indian",
+    "lagnaHouse": 4,
+    "planetsByHouse": {
+      "1": [
+        {
+          "abbr": "குரு",
+          "label": "குரு",
+          "id": "c4369e12-69e9-4fee-856a-2001e9dd5459",
+          "color": "#ffa200",
+          "retrograde": false,
+          "rashiNumber": 4
+        },
+        {
+          "abbr": "சந்",
+          "label": "சந்",
+          "id": "d126324a-b8aa-4186-a078-7a5c6355d31c",
+          "color": "#868484",
+          "retrograde": false,
+          "rashiNumber": 4
+        }
+      ],
+      "4": [
+        {
+          "abbr": "சனி",
+          "label": "சனி",
+          "id": "f1e8af86-89a1-49e8-a421-fb97a49a4a10",
+          "color": "#3274b5",
+          "retrograde": false,
+          "rashiNumber": 7
+        }
+      ],
+      "6": [
+        {
+          "abbr": "ரா",
+          "label": "ரா",
+          "id": "088f71e2-870e-4883-a7cd-f7a07fc9ef10",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 9
+        }
+      ],
+      "7": [
+        {
+          "abbr": "செவ்",
+          "label": "செவ்",
+          "id": "9aa180b4-766f-4563-9a32-ee7294eb98bf",
+          "color": "#da3b26",
+          "retrograde": false,
+          "rashiNumber": 10
+        }
+      ],
+      "9": [
+        {
+          "abbr": "சூ",
+          "label": "சூ",
+          "id": "5eb80c03-1df7-4009-8ff1-7a4d193b8056",
+          "color": "#e2792e",
+          "retrograde": false,
+          "rashiNumber": 12
+        },
+        {
+          "abbr": "சுக்",
+          "label": "சுக்",
+          "id": "5c71936b-c033-4fa7-9e94-d8ee2e40a2c7",
+          "color": "#eb539f",
+          "retrograde": false,
+          "rashiNumber": 12
+        }
+      ],
+      "10": [
+        {
+          "abbr": "பு",
+          "label": "பு",
+          "id": "a9447b85-70f2-4b97-ae35-91fc68c4dbe5",
+          "color": "#08b130",
+          "retrograde": false,
+          "rashiNumber": 1
+        }
+      ],
+      "12": [
+        {
+          "abbr": "கே",
+          "label": "கே",
+          "id": "0ea49298-748e-43d0-a7a4-ad2d84866284",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 3
+        }
+      ]
+    }
+  },
+  "drawingData": [
+    {
+      "attrs": {
+        "x": 196.78962124999998,
+        "y": -50.80952,
+        "text": "Sri Ram\nD1",
+        "fontSize": 18,
+        "fontFamily": "Arial Black, Arial, sans-serif",
+        "fontWeight": "bold",
+        "fill": "#000000",
+        "draggable": true,
+        "name": "drawing-heading",
+        "align": "center",
+        "verticalAlign": "middle",
+        "padding": 4
+      },
+      "className": "Text"
+    }
+  ],
+  "pinnedAspects": [],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": false,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

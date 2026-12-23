@@ -22,7 +22,7 @@ class ContextMenu {
 
     /** Touch-primary devices default off; desktop mouse/trackpad defaults on. */
     static resolveDefaultCanvasContextMenuEnabled() {
-        if (typeof CitranaDevice !== 'undefined' && !CitranaDevice.hasFinePointer()) {
+        if (!CitranaDevice.hasFinePointer()) {
             return false;
         }
         return true;
@@ -49,111 +49,72 @@ class ContextMenu {
     }
 
     setupEventListeners() {
-        // Prevent default context menu on canvas
         const canvas = document.getElementById('canvas-container');
-
         if (canvas) {
-            // Desktop: Right-click context menu
             canvas.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
-                if (this.shouldBlockCanvasContextMenu()) {
-                    return;
-                }
-                this.openContextMenuAtClientPoint(e.clientX, e.clientY);
-            });
-
-            // Mobile: Long press for context menu (Select tool only)
-            let longPressTimer = null;
-            let longPressTriggered = false;
-
-            canvas.addEventListener('touchstart', (e) => {
-                if (e.touches.length !== 1) {
-                    return;
-                }
-
-                if (this.shouldBlockCanvasContextMenu()) {
-                    return;
-                }
-
-                longPressTriggered = false;
-                const clientX = e.touches[0].clientX;
-                const clientY = e.touches[0].clientY;
-                longPressTimer = setTimeout(() => {
-                    e.preventDefault();
-                    longPressTriggered = true;
-                    this.openContextMenuAtClientPoint(clientX, clientY);
-                }, 500);
-            }, { passive: false });
-
-            canvas.addEventListener('touchmove', (e) => {
-                // Cancel long press if user moves finger
-                if (longPressTimer) {
-                    clearTimeout(longPressTimer);
-                    longPressTimer = null;
+                if (!this.shouldBlockCanvasContextMenu()) {
+                    this.openContextMenuAtClientPoint(e.clientX, e.clientY);
                 }
             });
-
-            canvas.addEventListener('touchend', (e) => {
-                // Cancel long press if user lifts finger before threshold
-                if (longPressTimer) {
-                    clearTimeout(longPressTimer);
-                    longPressTimer = null;
-                }
-
-                // If long press was triggered, prevent the menu from being hidden
-                if (longPressTriggered) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    // Reset the flag after a short delay to allow normal touch behavior
-                    setTimeout(() => {
-                        longPressTriggered = false;
-                    }, 100);
-                }
-            });
-
-            canvas.addEventListener('touchcancel', (e) => {
-                // Cancel long press if touch is cancelled
-                if (longPressTimer) {
-                    clearTimeout(longPressTimer);
-                    longPressTimer = null;
-                }
-            });
+            this.setupLongPress(canvas);
         } else {
             console.error('Canvas container not found for context menu');
         }
+        this.setupHiding();
+    }
 
-        // Hide menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (this.menu && !this.menu.contains(e.target)) {
+    /** Touch: hold a finger still on the canvas to open the menu (Select tool only). */
+    setupLongPress(canvas) {
+        const HOLD_TIME = 500;
+        let timer = null;
+        let hasOpened = false;
+        const cancel = () => {
+            clearTimeout(timer);
+            timer = null;
+        };
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1 || this.shouldBlockCanvasContextMenu()) {
+                return;
+            }
+            hasOpened = false;
+            const { clientX, clientY } = e.touches[0];
+            timer = setTimeout(() => {
+                e.preventDefault();
+                hasOpened = true;
+                this.openContextMenuAtClientPoint(clientX, clientY);
+            }, HOLD_TIME);
+        }, { passive: false });
+        canvas.addEventListener('touchmove', cancel);
+        canvas.addEventListener('touchcancel', cancel);
+        canvas.addEventListener('touchend', (e) => {
+            cancel();
+            // Lifting the finger that opened the menu must not close it again
+            if (hasOpened) {
+                e.preventDefault();
+                e.stopPropagation();
+                setTimeout(() => {
+                    hasOpened = false;
+                }, 100);
+            }
+        });
+    }
+
+    /** Close the menu with a click or tap elsewhere, or with Escape. */
+    setupHiding() {
+        const hideIfOutside = (target) => {
+            if (this.menu && !this.menu.contains(target)) {
                 this.hide();
             }
-        });
-
-        // Hide menu when touching outside (mobile) - but not immediately after long press
-        document.addEventListener('touchend', (e) => {
-            // Add a small delay to prevent immediate hiding after long press
-            setTimeout(() => {
-                if (this.menu && !this.menu.contains(e.target)) {
-                    this.hide();
-                }
-            }, 150);
-        });
-
-        // Prevent immediate hiding when touching inside the menu
-        document.addEventListener('touchstart', (e) => {
-            citranaDebug('[CONTEXT MENU] Document touchstart, target:', e.target);
-            if (this.menu && this.menu.contains(e.target)) {
-                citranaDebug('[CONTEXT MENU] Touching inside menu, preventing propagation');
-                // Prevent the touchstart from triggering the hide logic
-                e.stopPropagation();
-            }
-        }, {
-            passive: false
-        });
-
-        // Hide menu on escape key
+        };
+        document.addEventListener('click', (e) => hideIfOutside(e.target));
+        // A little later, so that a long press does not close what it has just opened
+        document.addEventListener('touchend', (e) => setTimeout(() => hideIfOutside(e.target), 150));
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' && !this.menu.classList.contains('hidden')) {
+                // Marks the key as used, so Escape does not also exit Presentation View
+                e.preventDefault();
                 this.hide();
             }
         });
@@ -200,17 +161,13 @@ class ContextMenu {
         return this.isCanvasContextMenuEnabled();
     }
 
-    getContextMenuToggleLabel() {
-        return this.getContextMenuToggleActionLabel();
-    }
-
     getContextMenuItemsTitle() {
         return 'Context Menu';
     }
 
     getContextMenuItemsMeta() {
         const enabled = this.isCanvasContextMenuEnabled();
-        const useClick = typeof CitranaDevice !== 'undefined' && CitranaDevice.hasFinePointer();
+        const useClick = CitranaDevice.hasFinePointer();
         const verb = useClick ? 'Click' : 'Tap';
         return enabled ? `On · ${verb} to Disable` : `Off · ${verb} to Enable`;
     }
@@ -274,24 +231,11 @@ class ContextMenu {
                 }
             }
 
-            if (name.startsWith('planet-hit-')) {
-                const planetId = name.slice('planet-hit-'.length);
-                const ctx = this.findPlanetContextById(planetId);
-                if (ctx) {
-                    return { kind: 'planet', ...ctx };
-                }
-            }
-
-            if (name.startsWith('planet-') && !name.startsWith('planet-hit-')) {
-                const match = name.match(/^planet-(.+)-(\d+)-(.+)$/);
-                if (match) {
-                    return {
-                        kind: 'planet',
-                        abbr: match[1],
-                        houseNumber: parseInt(match[2], 10),
-                        planetId: match[3]
-                    };
-                }
+            // The name of a Graha is never taken apart: its ID may contain hyphens and numbers
+            const planetId = node._planetId || (name.startsWith('planet-hit-') && name.slice('planet-hit-'.length));
+            const planet = this.findPlanetContextById(planetId);
+            if (planet) {
+                return { kind: 'planet', ...planet };
             }
 
             node = node.getParent();
@@ -309,13 +253,9 @@ class ContextMenu {
 
         if (target?.kind === 'house') {
             const template = this.getActiveChartTemplate();
-            if (template?.highlightHouse) {
+            if (template) {
                 template.highlightHouse(target.houseNumber);
-            }
-            if (window.app?.chartTemplates?.currentChartType === 'south-indian') {
-                window.selectedBhavaSouth = target.houseNumber;
-            } else if (window.app?.chartTemplates?.currentChartType === 'north-indian') {
-                window.selectedBhavaNorth = target.houseNumber;
+                template.dropTarget = target.houseNumber;
             }
             this.showHouseMenu(clientX, clientY, target.houseNumber);
             return;
@@ -413,13 +353,7 @@ class ContextMenu {
         const chartType = window.app?.chartTemplates?.currentChartType;
         const chartName = chartType === 'south-indian' ? 'South Indian' : 'North Indian';
 
-        let houseLabel = houseNumber;
-        if (chartType === 'south-indian') {
-            const template = window.app?.chartTemplates?.southIndianTemplate;
-            if (template) {
-                houseLabel = template.getBhavaNumberForHouse(parseInt(houseNumber, 10));
-            }
-        }
+        const houseLabel = this.getActiveChartTemplate()?.getBhavaNumberForHouse(parseInt(houseNumber, 10)) ?? houseNumber;
 
         const headerSuffix = `Bhava ${houseLabel}`;
 
@@ -439,7 +373,7 @@ class ContextMenu {
             `<div class="context-menu-separator"></div>` +
             `${this.getPresentationViewMenuHtml()}` +
             `<div class="context-menu-separator"></div>` +
-            `<div class="context-menu-item" data-action="reset-chart"><i data-lucide="refresh-ccw"></i> Reset Chart</div>` +
+            `<div class="context-menu-item" data-action="reset-chart"><i data-lucide="trash-2"></i> Reset Chart</div>` +
             `<div class="context-menu-item last-item" data-action="clear-chart"><i data-lucide="trash-2"></i> Clear Canvas</div>`;
 
         this.menu.innerHTML = menuHtml;
@@ -465,11 +399,18 @@ class ContextMenu {
     }
 
     showPlanetMenu(x, y, houseNumber, planetAbbr, planetId) {
+        const escape = (value) => window.app.itemsMenu.escapeHtml(value);
+        const planetAttrs = `data-house="${houseNumber}" data-abbr="${escape(planetAbbr)}" data-planetid="${escape(planetId)}"`;
+        const isPinned = CitranaAspects.isPinned(planetId);
+        const pinHtml = CitranaAspects.canPin(planetAbbr)
+            ? `<div class="context-menu-item" data-action="toggle-aspect-pin" ${planetAttrs}><i data-lucide="${isPinned ? 'pin-off' : 'pin'}"></i> ${isPinned ? 'Unpin' : 'Pin'} Aspect Lines</div>`
+            : '';
         const menuHtml = `
             <div class="context-menu-header">Graha Options</div>
             <div class="context-menu-separator"></div>
-            <div class="context-menu-item" data-action="rename-planet" data-house="${houseNumber}" data-abbr="${planetAbbr}" data-planetid="${planetId}"><i data-lucide="edit"></i> Edit Graha</div>
-            <div class="context-menu-item danger last-item" data-action="delete-planet" data-house="${houseNumber}" data-abbr="${planetAbbr}" data-planetid="${planetId}"><i data-lucide="trash-2"></i> Delete Graha</div>
+            ${pinHtml}
+            <div class="context-menu-item" data-action="rename-planet" ${planetAttrs}><i data-lucide="edit"></i> Edit Graha</div>
+            <div class="context-menu-item danger last-item" data-action="delete-planet" ${planetAttrs}><i data-lucide="trash-2"></i> Delete Graha</div>
         `;
         this.menu.innerHTML = menuHtml;
         lucide.createIcons();
@@ -558,16 +499,10 @@ class ContextMenu {
     }
 
     getActiveChartTemplate() {
-        const chartType = window.app?.chartTemplates?.currentChartType;
-        if (chartType === 'south-indian') {
-            return window.app.chartTemplates.southIndianTemplate;
-        }
-        if (chartType === 'north-indian') {
-            return window.app.chartTemplates.northIndianTemplate;
-        }
-        return null;
+        return window.app?.chartTemplates?.getActiveTemplate() ?? null;
     }
 
+    /** The text of a Graha on the canvas. */
     findPlanetTextNode(houseNumber, planetId) {
         const template = this.getActiveChartTemplate();
         if (!template || !planetId) return null;
@@ -575,21 +510,7 @@ class ContextMenu {
         const chartGroup = template.getChartGroup();
         if (!chartGroup) return null;
 
-        const byId = chartGroup.findOne((node) => node.getAttr?.('_planetId') === planetId);
-        if (byId) {
-            return byId;
-        }
-
-        const house = parseInt(houseNumber, 10);
-        const suffix = `-${house}-${planetId}`;
-
-        return chartGroup.findOne((node) => {
-            const name = node.name();
-            return name &&
-                name.startsWith('planet-') &&
-                !name.startsWith('planet-hit-') &&
-                name.endsWith(suffix);
-        });
+        return chartGroup.findOne((node) => node._planetId === planetId) ?? null;
     }
 
     openPlanetEditor(houseNumber, planetId) {
@@ -651,20 +572,20 @@ class ContextMenu {
 
             case 'clear-chart':
                 window.app.showConfirmationDialog(
-                    'This will completely clear the entire canvas, removing all charts, Grahas, drawings, and any other content. The canvas will be returned to its initial blank state. This action cannot be undone.',
+                    'This will completely clear the entire canvas, removing all charts, Grahas, drawings, and any other content. The canvas will be returned to its initial blank state. You can bring it back with Undo.',
                     () => window.app.clearChart()
                 );
                 break;
             case 'reset-chart':
                 window.app.showConfirmationDialog(
-                    'This will reset the current chart by removing all Grahas and Annotations (arrows, lines, pen strokes, text, and headings), but will preserve the chart structure and layout. The chart type (South Indian or North Indian) will remain the same. This action cannot be undone.',
+                    'This will reset the current chart by removing all Grahas and Annotations (arrows, lines, pen strokes, text, and headings), but will preserve the chart structure and layout. The chart type (South Indian or North Indian) will remain the same. You can bring it back with Undo.',
                     () => window.app.resetChart()
                 );
                 break;
 
             case 'reset-drawings':
                 window.app.showConfirmationDialog(
-                    'This will remove all Annotations (arrows, lines, pen strokes, text, and headings) from the chart. The chart structure and all placed Grahas will remain unchanged. This action cannot be undone.',
+                    'This will remove all Annotations (arrows, lines, pen strokes, text, and headings) from the chart. The chart structure and all placed Grahas will remain unchanged. You can bring it back with Undo.',
                     () => window.app.resetDrawings()
                 );
                 break;
@@ -683,7 +604,7 @@ class ContextMenu {
 
             case 'set-first-house':
                 if (houseNumber && window.app?.chartTemplates?.currentChartType === 'north-indian') {
-                    const template = window.app.chartTemplates.northIndianTemplate;
+                    const template = this.getActiveChartTemplate();
                     const visualHouse = parseInt(houseNumber, 10);
                     const rashiLagna = template.getRashiNumberForHouse(visualHouse);
                     window.app.chartTemplates.setLagnaHouse(rashiLagna);
@@ -708,6 +629,12 @@ class ContextMenu {
                 }
                 break;
 
+            case 'toggle-aspect-pin':
+                if (context.planetId) {
+                    CitranaAspects.togglePin({ id: context.planetId, abbr: context.abbr });
+                }
+                break;
+
             case 'toggle-presentation-view':
                 window.app?.togglePresentationView();
                 break;
@@ -721,20 +648,21 @@ class ContextMenu {
         this.menu.style.top = y + 'px';
         this.menu.style.zIndex = '2000';
 
+        // Show before measuring — a hidden menu has no size
+        this.menu.classList.remove('hidden');
+
         // Ensure menu doesn't go off-screen
         const rect = this.menu.getBoundingClientRect();
         const viewportWidth = window.innerWidth;
         const viewportHeight = window.innerHeight;
 
         if (rect.right > viewportWidth) {
-            this.menu.style.left = (x - rect.width) + 'px';
+            this.menu.style.left = Math.max(0, x - rect.width) + 'px';
         }
 
         if (rect.bottom > viewportHeight) {
-            this.menu.style.top = (y - rect.height) + 'px';
+            this.menu.style.top = Math.max(0, y - rect.height) + 'px';
         }
-
-        this.menu.classList.remove('hidden');
     }
 
     hide() {

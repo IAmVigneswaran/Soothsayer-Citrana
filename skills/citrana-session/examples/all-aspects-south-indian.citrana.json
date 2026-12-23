@@ -1,0 +1,119 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:21:19.027Z",
+  "chartData": {
+    "chartType": "south-indian",
+    "lagnaHouse": 8,
+    "planetsByHouse": {
+      "1": [
+        {
+          "abbr": "Ma",
+          "label": "Ma",
+          "id": "55481298-e96f-4ebb-a165-43cc6f2d1072",
+          "color": "#da3b26",
+          "retrograde": false
+        }
+      ],
+      "3": [
+        {
+          "abbr": "Ra",
+          "label": "Ra",
+          "id": "679d1c74-dff4-46f1-8014-4c74d9c1e2cc",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "4": [
+        {
+          "abbr": "Ju",
+          "label": "Ju",
+          "id": "51660427-2f05-4c45-9a09-3b07dfb247de",
+          "color": "#ffa200",
+          "retrograde": false
+        }
+      ],
+      "6": [
+        {
+          "abbr": "Mo",
+          "label": "Mo",
+          "id": "f25e3338-3935-498a-8ce7-db711d6445f3",
+          "color": "#868484",
+          "retrograde": false
+        }
+      ],
+      "8": [
+        {
+          "abbr": "Sa",
+          "label": "Sa",
+          "id": "842b7461-743f-4935-8ef6-b38edf1d677c",
+          "color": "#3274b5",
+          "retrograde": false
+        }
+      ],
+      "9": [
+        {
+          "abbr": "Ke",
+          "label": "Ke",
+          "id": "e64cbd9e-affe-4490-b8d2-721cc0d3a4a7",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "10": [
+        {
+          "abbr": "Su",
+          "label": "Su",
+          "id": "0ad6adc5-6540-402b-885b-172cd9029fd2",
+          "color": "#e2792e",
+          "retrograde": false
+        }
+      ],
+      "11": [
+        {
+          "abbr": "Me",
+          "label": "Me",
+          "id": "3a15f905-42fa-4ed2-903c-a59f088788f7",
+          "color": "#08b130",
+          "retrograde": false
+        }
+      ],
+      "12": [
+        {
+          "abbr": "Ve",
+          "label": "Ve",
+          "id": "b9903270-3679-4751-b8bb-d9afeba80aa3",
+          "color": "#eb539f",
+          "retrograde": false
+        }
+      ]
+    },
+    "centerLabel": "All Aspects"
+  },
+  "drawingData": [],
+  "pinnedAspects": [
+    "55481298-e96f-4ebb-a165-43cc6f2d1072",
+    "679d1c74-dff4-46f1-8014-4c74d9c1e2cc",
+    "51660427-2f05-4c45-9a09-3b07dfb247de",
+    "f25e3338-3935-498a-8ce7-db711d6445f3",
+    "842b7461-743f-4935-8ef6-b38edf1d677c",
+    "e64cbd9e-affe-4490-b8d2-721cc0d3a4a7",
+    "0ad6adc5-6540-402b-885b-172cd9029fd2",
+    "3a15f905-42fa-4ed2-903c-a59f088788f7",
+    "b9903270-3679-4751-b8bb-d9afeba80aa3"
+  ],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": true,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}
