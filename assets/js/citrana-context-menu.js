@@ -373,7 +373,7 @@ class ContextMenu {
             `<div class="context-menu-separator"></div>` +
             `${this.getPresentationViewMenuHtml()}` +
             `<div class="context-menu-separator"></div>` +
-            `<div class="context-menu-item" data-action="reset-chart"><i data-lucide="refresh-ccw"></i> Reset Chart</div>` +
+            `<div class="context-menu-item" data-action="reset-chart"><i data-lucide="trash-2"></i> Reset Chart</div>` +
             `<div class="context-menu-item last-item" data-action="clear-chart"><i data-lucide="trash-2"></i> Clear Canvas</div>`;
 
         this.menu.innerHTML = menuHtml;
