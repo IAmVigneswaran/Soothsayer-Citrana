@@ -170,7 +170,7 @@ Open **Options** from the gear icon in the toolbar (after Save).
 
 - **Zoom Step** — **Fine (1%)** is the default; **Small (~10%)**, **Medium (~20%)**, and **Large (~25%)** are also available. Applies to zoom buttons, keyboard **+**/**−**, and the scroll wheel when zoom is unlocked
 - **Show Aspect Lines** — select a Graha to see the Bhavas it aspects. Off by default
-- **Animate Aspect Lines** — the dots flow towards the aspected Bhavas, and lines glide to their new places when a Graha moves. On by default; always still in exported PNGs, and when your device is set to reduce motion
+- **Animate Aspect Lines** — the dots flow towards the aspected Bhavas, and lines glide to their new places when a Graha moves. On by default; always still in exported PNGs
 - **Which Grahas** — only the **Navagrahas** and **Maandi** have aspect lines, in English, Tamil, or Hindi. All other Grahas in the **Graha Library** do not
 - **Several Grahas at once** — pin a Graha to keep its lines up: **Shift-click** it, choose **Pin Aspect Lines** from its menu, or use the pin buttons under **Canvas Items**, which can also pin or unpin all of them. A Bhava aspected by several Grahas is divided into equal bands of their colours. Pins are saved in **Save Session**
 - **Rahu and Ketu Aspects** — choose any of the 3rd, 5th, 7th, 9th, 11th, and 12th. The 3rd and 11th are the default

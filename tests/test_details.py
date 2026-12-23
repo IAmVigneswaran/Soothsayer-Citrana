@@ -267,5 +267,6 @@ def test_zoom_never_breaks_dropping(app, kind):
         for zoom in zooms:
             app.js(f"app.{zoom}()")
         for bhava in (7, 10, 1):
+            app.settle()  # what can be clicked follows on the next frame
             app.drag(app.graha_point("Su"), app.bhava_point(bhava))
             assert app.grahas()["Su"]["bhava"] == bhava

@@ -54,7 +54,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [Citrana Rashis](#citrana-rashis-citrana-rashisjs---49-lines)
    - [Citrana Selection](#citrana-selection-citrana-selectionjs---99-lines)
    - [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---535-lines)
-   - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---646-lines)
+   - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---639-lines)
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---273-lines)
    - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1462-lines)
@@ -267,7 +267,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-app-screen.js` | ~287 | Presentation View, toolbar scrolling, mobile browser fixes |
 | `assets/js/citrana-arrow.js` | ~224 | Arrow tool and unified filled-arrow geometry |
 | `assets/js/citrana-aspect-paths.js` | ~535 | Plans where the Aspect Lines run |
-| `assets/js/citrana-aspects.js` | ~646 | Graha aspect rules and Aspect Lines |
+| `assets/js/citrana-aspects.js` | ~639 | Graha aspect rules and Aspect Lines |
 | `assets/js/citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding hint overlay |
 | `assets/js/citrana-chart-coordinator.js` | ~322 | Chart type management |
 | `assets/js/citrana-chart-templates-north.js` | ~1023 | North Indian chart logic |
@@ -798,7 +798,7 @@ Key Methods:
 
 Wired from South/North `selectPlanet()` / `clearSelectedPlanet()`, annotation `selectShape()` (all drawings), and on Graha `dragmove`.
 
-### Citrana Aspects (citrana-aspects.js - ~646 lines)
+### Citrana Aspects (citrana-aspects.js - ~639 lines)
 Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the selected Graha when **Show Aspect Lines** is on.
 
 - `RULES`: Sun, Moon, Mercury, Venus 7 · Mars 4, 7, 8 · Jupiter 5, 7, 9 · Saturn 3, 7, 10. Counted from the Graha's own Bhava as 1; both charts number Bhavas along the Rashis, so one formula fits both (`countFrom()`)
@@ -810,7 +810,7 @@ Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the select
 - **Pins** (`togglePin()`, `pinAll()`, `setPins()`, `getPins()`): Graha IDs whose lines stay up next to the selected Graha's. IDs survive moves, undo, and Lagna changes, so nothing else needs updating. Set by Shift-click (`toggleWithSelection()`, which also keeps the Graha selected before it), the Graha menu, or Canvas Items; pinning turns **Show Aspect Lines** on. Saved as `pinnedAspects` in sessions; not in undo or `localStorage`
 - Lines are planned by [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---535-lines); the result is kept in `lastLayout` until the chart changes, so selecting and pinning cost almost nothing
 - `createTints()` / `sliceEqually()`: an aspected Bhava is tinted in the Graha's colour. Several Grahas share it in vertical bands of equal area, ordered like their arrowheads, so colours never mix. The outline itself is cut, so squares, diamonds, and triangles all work
-- **Movement** (`animate()`, one loop that stops by itself), while **Animate Aspect Lines** (`options.animateAspectLines`, `localStorage.citrana_animate_aspect_lines` `'0'` when off) is on and the device does not ask for reduced motion:
+- **Movement** (`animate()`, one loop that stops by itself), while **Animate Aspect Lines** (`options.animateAspectLines`, `localStorage.citrana_animate_aspect_lines` `'0'` when off) is on. Nothing else turns it off: by choice, `prefers-reduced-motion` (such as Windows **Animation effects**) is not followed here:
   - **Flowing dots**: moves `dashOffset` about 30 times a second
   - **Glide** (`startMoving()`, `drawGlide()`): lines whose place has changed move there from where they are on the screen, in `GLIDE_TIME`. Matched by Graha and aspect, only within the same chart
   - Draws with `layer.drawScene()`, which skips the hit areas and costs about 1 ms. `restForExport()` puts everything in its place before a PNG
@@ -1020,7 +1020,7 @@ See [ARCHITECTURE.md — Undo / redo](ARCHITECTURE.md#undo--redo) for data flow 
 - **Hide North Indian Chart Indicators**: Hides bhava numbers in black corner boxes (`tinyBoxGroupNorth`)
 - **Hide South Indian Chart Indicators**: Hides lagna diagonal line, yellow bhava boxes, and black rashi boxes
 - **Save Chart Only**: Same `#export-btn` exports only the chart area — saves/restores zoom/pan, calls `zoomToFit()`, crops via `getExportCropRect()`, includes Grahas and on-chart Annotations, leaves out anything outside the chart boundary, transparent background, no padding or watermark; locks `#toggle-transparency-btn` on; turning the option off restores white-background export. Falls back to full viewport export when no chart is loaded
-- **Show Aspect Lines** / **Rahu and Ketu Aspects** / **Maandi Aspects**: see [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---646-lines); `app.setShowAspectLines()` / `setAspectChoice(option, aspects)`; `localStorage.citrana_show_aspect_lines` (`'1'` when on) and `citrana_rahu_ketu_aspects`, `citrana_maandi_aspects` (e.g. `'3,11'`)
+- **Show Aspect Lines** / **Rahu and Ketu Aspects** / **Maandi Aspects**: see [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---639-lines); `app.setShowAspectLines()` / `setAspectChoice(option, aspects)`; `localStorage.citrana_show_aspect_lines` (`'1'` when on) and `citrana_rahu_ketu_aspects`, `citrana_maandi_aspects` (e.g. `'3,11'`)
 - **Persistence**: `localStorage.citrana_north_hide_indicators`, `citrana_south_hide_indicators`, `citrana_save_chart_only`, and `citrana_zoom_step` (`'1'` when indicators hidden or Save Chart Only on; zoom step key removed when `fine`); defaults are indicators visible, full viewport export, and **Fine** zoom step
 - **Application**: `app.setNorthHideIndicators()` / `setSouthHideIndicators()` / `setSaveChartOnly()` / `setZoomStep()`; indicator prefs reapply on chart create and Lagna changes via `apply*IndicatorsPreference()`
 - **Undo**: Options preferences are not tracked in the undo timeline; included in `.citrana.json` session files

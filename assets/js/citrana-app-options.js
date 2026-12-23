@@ -142,7 +142,7 @@ const CitranaAppOptions = {
 
     /**
      * Let the dots flow towards the aspected Bhavas (on by default, saved in localStorage).
-     * They stay still when the device asks for reduced motion.
+     * The device's own animation setting makes no difference.
      * @param {boolean} animate
      */
     setAnimateAspectLines(animate) {

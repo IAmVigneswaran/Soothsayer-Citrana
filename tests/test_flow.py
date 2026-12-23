@@ -119,13 +119,18 @@ def test_starts_again(lines):
     assert_moving(lines)
 
 
-def test_reduced_motion(lines):
+def test_only_the_option_stops_it(lines):
+    """Not the device's own setting, such as Animation effects in Windows."""
     lines.page.emulate_media(reduced_motion="reduce")
-    assert_still(lines)
-    assert lines.js(f"{LINE}.dashOffset()") == 0
-    lines.page.emulate_media(reduced_motion="no-preference")
-    lines.settle()
+    assert lines.js("matchMedia('(prefers-reduced-motion: reduce)').matches")
     assert_moving(lines)
+    lines.reload()
+    lines.create_chart("north")
+    lines.place("Ju", 4)
+    lines.js("CitranaAspects.pinAll()")
+    assert_moving(lines)
+    lines.js("app.setAnimateAspectLines(false)")
+    assert_still(lines)
 
 
 def test_option(app):
@@ -209,12 +214,8 @@ def test_lines_glide_to_their_new_place(app, kind):
     assert left[0] > 50 and all(b <= a + 0.01 for a, b in zip(left, left[1:]))  # always closer
 
 
-@pytest.mark.parametrize("off", ["option", "device"])
-def test_no_glide_when_still(lines, off):
-    if off == "option":
-        lines.js("app.setAnimateAspectLines(false)")
-    else:
-        lines.page.emulate_media(reduced_motion="reduce")
+def test_no_glide_when_still(lines):
+    lines.js("app.setAnimateAspectLines(false)")
     lines.settle()
     before, at_once = lines.js(f"""() => {{
         const tips = {TIPS};

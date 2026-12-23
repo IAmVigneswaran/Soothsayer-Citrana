@@ -237,14 +237,6 @@ const CitranaAspects = (() => {
 
     // --- Movement ---
 
-    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    // Kept here because Chrome may skip the change event if `matches` is read just before it
-    let isMotionReduced = motionQuery?.matches === true;
-    motionQuery?.addEventListener?.('change', (e) => {
-        isMotionReduced = e.matches;
-        sync();
-    });
-
     let frame = null;
     let lastFlow = 0;
     /** Curves on the screen now, by Graha and aspect, and the template they belong to. */
@@ -252,8 +244,9 @@ const CitranaAspects = (() => {
     /** Lines on their way to a new place: { startedAt, moves: [{ arrow, from }] } */
     let glide = null;
 
+    /** Only the choice in Options counts, whatever the device's own animation setting is. */
     function isAnimated() {
-        return window.app?.options?.animateAspectLines === true && !isMotionReduced;
+        return window.app?.options?.animateAspectLines === true;
     }
 
     /** From the clock, not a counter, so redrawn lines carry on where the old ones were. */

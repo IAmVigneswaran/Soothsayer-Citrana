@@ -16,7 +16,7 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 - **Clear arrows** — each arrow starts right beside its Graha and points deep into the aspected Bhava, stopping before any names and keeping clear of the numbers
 - **Smart paths** — all the lines are planned together: they go around names and numbers and cross each other as little as possible. The same chart always gives the same lines, on every device
 - **Gliding lines** — move a Graha and its lines glide to their new places
-- **Flowing dots** — the dots move gently from the Graha towards the Bhavas it aspects. Turn off **Animate Aspect Lines** in **Options** for lines that neither flow nor glide; they are also still when your device is set to reduce motion
+- **Flowing dots** — the dots move gently from the Graha towards the Bhavas it aspects. Turn off **Animate Aspect Lines** in **Options** for lines that neither flow nor glide
 - **Shared Bhavas** — when several Grahas aspect the same Bhava, it is divided into equal bands of their colours, each under its own arrow
 - **Live while you drag** — the lines follow the Graha from Bhava to Bhava, and stay up after you drop it
 - **Navagrahas and Maandi** — only these have aspect lines, in English, Tamil, or Hindi, in both North and South Indian charts. All other Grahas in the **Graha Library** do not
