@@ -14,7 +14,7 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 
 - **Show Aspect Lines** — turn it on in **Options**, then select a Graha to see dotted arrows to every Bhava it aspects. Off by default
 - **Keyboard shortcut** — press **D** (for Drishti) to show or hide the lines
-- **Clear arrows** — all arrows of a Graha start at one point right next to its name, and each points deep into the aspected Bhava, stopping before any names and keeping clear of the numbers
+- **Clear arrows** — all arrows of a Graha start at one dot in its colour, right next to its name, and each points deep into the aspected Bhava, stopping before any names and keeping clear of the numbers
 - **Smart paths** — all the lines are planned together: they go around names and numbers and cross each other as little as possible. The same chart always gives the same lines, on every device
 - **Gliding lines** — move a Graha and its lines glide to their new places
 - **Flowing dots** — the dots move gently from the Graha towards the Bhavas it aspects. Turn off **Animate Aspect Lines** in **Options** for lines that neither flow nor glide
@@ -29,6 +29,10 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 ### Rahu and Ketu
 
 - **Linked** — place or move one, and the other goes to the 7th from it, live while you drag. On by default; turn off **Link Rahu and Ketu** in **Options** to place them freely. Works in English, Tamil, and Hindi
+
+### Graha Library
+
+- **Create a chart first** — drag a Graha onto an empty canvas, and a message now tells you how to create a chart
 
 ### Annotations
 
@@ -51,6 +55,8 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 - Session files are checked more strictly before opening, with a clear message when a file is damaged
 - Browser shortcuts such as **Ctrl+P** / **Cmd+P** no longer switch tools
 - Menus and windows fit on small screens
+- Opened from the iPhone Home Screen, Citrana reaches the bottom of the screen. If you already have the icon, use **Save Session** first, then remove it and add it again
+- Colours can still be changed when the colour picker fails to load
 
 ### Under the hood
 

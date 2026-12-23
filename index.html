@@ -33,7 +33,8 @@
       <meta name="apple-mobile-web-app-title" content="Citrana">
       <meta name="mobile-web-app-capable" content="yes">
       <meta name="theme-color" content="#ffffff">
-      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+      <!-- Not black-translucent: iOS then leaves an unusable strip at the bottom (bugs.webkit.org/313800). Read only when the icon is added -->
+      <meta name="apple-mobile-web-app-status-bar-style" content="default">
       <!-- stylesheets -->
       <link rel="stylesheet" href="assets/css/styles.css">
       <link rel="stylesheet" href="assets/vendor/colorpicker.min.css">
@@ -257,12 +258,14 @@
                <label class="options-toggle-row" for="animate-aspect-lines-toggle">
                   <span class="options-toggle-text">
                      <span class="options-toggle-label">Animate Aspect Lines</span>
+                     <span class="options-toggle-hint">The dots flow towards the aspected Bhavas</span>
                   </span>
                   <input type="checkbox" id="animate-aspect-lines-toggle" class="options-toggle-input">
                </label>
                <fieldset class="options-choices-row" id="rahu-ketu-aspects" data-aspect-choice="rahuKetuAspects">
                   <legend class="options-toggle-text">
                      <span class="options-toggle-label">Rahu and Ketu Aspects</span>
+                     <span class="options-toggle-hint">Select your preferred tradition</span>
                   </legend>
                   <div class="options-choices">
                      <label class="options-choice"><input type="checkbox" value="3">3rd</label>
@@ -276,6 +279,7 @@
                <fieldset class="options-choices-row" id="maandi-aspects" data-aspect-choice="maandiAspects">
                   <legend class="options-toggle-text">
                      <span class="options-toggle-label">Maandi Aspects</span>
+                     <span class="options-toggle-hint">Select your preferred tradition</span>
                   </legend>
                   <div class="options-choices">
                      <label class="options-choice"><input type="checkbox" value="2">2nd</label>

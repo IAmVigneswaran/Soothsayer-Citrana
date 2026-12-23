@@ -89,9 +89,7 @@ class EditUI {
 
         this.setupEditUIScroll();
 
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        lucide.createIcons();
     }
 
     /**
@@ -211,20 +209,7 @@ class EditUI {
      * @returns {boolean}
      */
     isAnnotationBold(element) {
-        if (typeof CitranaAnnotationFonts !== 'undefined') {
-            return CitranaAnnotationFonts.isBold(element);
-        }
-
-        if (!element) {
-            return false;
-        }
-
-        const weight = element.fontWeight?.() ?? 'normal';
-        const family = element.fontFamily?.() ?? '';
-        const weightBold = weight === 'bold' || weight === 700 || weight === '700';
-        const familyBold = /Arial Black/i.test(family);
-
-        return weightBold || familyBold;
+        return CitranaAnnotationFonts.isBold(element);
     }
 
     /**
@@ -233,22 +218,7 @@ class EditUI {
      * @param {boolean} bold
      */
     setAnnotationBold(element, bold) {
-        if (typeof CitranaAnnotationFonts !== 'undefined') {
-            CitranaAnnotationFonts.setBold(element, bold);
-            return;
-        }
-
-        if (!element) {
-            return;
-        }
-
-        if (bold) {
-            element.fontFamily('Arial Black, Arial, sans-serif');
-            element.fontWeight('bold');
-        } else {
-            element.fontFamily('Arial, sans-serif');
-            element.fontWeight('normal');
-        }
+        CitranaAnnotationFonts.setBold(element, bold);
     }
 
     /**
@@ -257,16 +227,7 @@ class EditUI {
      * @returns {boolean}
      */
     isAnnotationItalic(element) {
-        if (typeof CitranaAnnotationFonts !== 'undefined') {
-            return CitranaAnnotationFonts.isItalic(element);
-        }
-
-        if (!element) {
-            return false;
-        }
-
-        const style = element.fontStyle?.() ?? 'normal';
-        return style === 'italic' || style === 'oblique';
+        return CitranaAnnotationFonts.isItalic(element);
     }
 
     /**
@@ -275,16 +236,7 @@ class EditUI {
      * @param {boolean} italic
      */
     setAnnotationItalic(element, italic) {
-        if (typeof CitranaAnnotationFonts !== 'undefined') {
-            CitranaAnnotationFonts.setItalic(element, italic);
-            return;
-        }
-
-        if (!element) {
-            return;
-        }
-
-        element.fontStyle(italic ? 'italic' : 'normal');
+        CitranaAnnotationFonts.setItalic(element, italic);
     }
 
     /**
@@ -357,11 +309,6 @@ class EditUI {
 
             // Don't hide if touching the inline text/heading editor
             if (e.target.closest('.konva-textarea')) {
-                return;
-            }
-
-            // Don't hide if touching on context menu items
-            if (e.target.closest('.context-menu-item')) {
                 return;
             }
 

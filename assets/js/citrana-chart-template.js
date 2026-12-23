@@ -39,10 +39,6 @@ class ChartTemplate {
         this.dropTarget = null; // Bhava that receives the next Graha from the library
     }
 
-    getStage() {
-        return this.stage;
-    }
-
     getLayer() {
         return this.layer;
     }

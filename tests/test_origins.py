@@ -155,3 +155,28 @@ def test_lines_of_one_graha_fan_apart(lines, kind):
                     lines.some((other, k) => k !== i && other.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 8)))).length));
             }""")
             assert together <= 3, (abbr, bhava, together)
+
+
+@KINDS
+def test_a_dot_marks_the_origin(app, kind):
+    """One for each Graha, in its colour, exactly where its lines start, also while they glide."""
+    app.create_chart(kind)
+    app.js("app.setShowAspectLines(true)")
+    app.js(FILL, [["Sa", 1], ["Ma", 5], ["Ve", 9]])
+    app.settle()
+    dots = """() => app.layer.find((n) => (n.name() || '').startsWith('aspects-of-')).map((group) => {
+        const dots = group.find('Circle');
+        const line = group.findOne((n) => (n.name() || '').startsWith('aspect-line-'));
+        const [x, y] = line.points();
+        return { count: dots.length, away: Math.hypot(dots[0].x() - x, dots[0].y() - y), same: dots[0].fill() === line.stroke(), listening: dots[0].listening() };
+    })"""
+    expected = {"count": 1, "away": pytest.approx(0, abs=0.01), "same": True, "listening": False}
+    assert app.js(dots) == [expected] * 3
+    app.js("CitranaAspects.previewDrag(app.contextMenu.getActiveChartTemplate().getHouseData()[5].planets[0], 8)")
+    for _ in range(6):
+        app.page.wait_for_timeout(60)
+        assert app.js(dots) == [expected] * 3
+    app.js("CitranaAspects.setPins([])")
+    app.js("CitranaAspects.finishDrag(app.contextMenu.getActiveChartTemplate(), { id: 'none' }, 1)")
+    app.settle()
+    assert app.js("app.layer.find((n) => n.name() === 'aspect-origin').length") == 0

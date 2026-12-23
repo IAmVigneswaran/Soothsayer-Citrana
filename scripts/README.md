@@ -64,6 +64,7 @@ The tests use [Playwright](https://playwright.dev/python/) and live in `tests/`.
 | `test_flow.py` | Flowing dots and gliding lines: direction, speed, and staying still when asked |
 | `test_loading.py` | Loading bar on the first visit: real progress, missing files, closing early |
 | `test_inline_editor.py` | Text looks the same, pixel by pixel, while it is edited as on the canvas |
+| `test_rare.py` | Rare situations: failures, and clicks and keys at unusual moments |
 | `test_details.py` | Everyday editing with a mouse: saving, cancelling, handles, colours |
 | `test_touch.py` | Gestures on the canvas, library, menus, and toolbars |
 | `test_windows.py` | Dialogs, file names, unreadable files, and recovering from errors |

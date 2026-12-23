@@ -18,27 +18,11 @@ const CitranaPen = (() => {
     const PEN_EDIT_ACTIVATION_MS = 450;
 
     function getPenHitMinWidth() {
-        return typeof CitranaDevice !== 'undefined' && CitranaDevice.isMobileUA() ? 28 : 18;
+        return CitranaDevice.isMobileUA() ? 28 : 18;
     }
 
     function isTaperedPen(shape) {
         return shape?.getAttr?.('penTaper') === true;
-    }
-
-    function getPenStrokeWidth(shape) {
-        if (isTaperedPen(shape)) {
-            return shape.getAttr('penBaseWidth') || PEN_DEFAULT_STROKE_WIDTH;
-        }
-
-        return shape?.strokeWidth?.() || PEN_DEFAULT_STROKE_WIDTH;
-    }
-
-    function getPenStrokeColor(shape) {
-        if (isTaperedPen(shape)) {
-            return shape.getAttr('penStrokeColor') || '#FF0000';
-        }
-
-        return shape?.stroke?.() || '#FF0000';
     }
 
     function smoothPenWidths(widths) {
@@ -470,21 +454,6 @@ const CitranaPen = (() => {
 
             this._penEditActivation = { id: shapeId, time: now };
             return false;
-        },
-
-        /**
-         * True while waiting for a second click/tap to open pen edit (suppresses drag start).
-         * @param {number|string} shapeId
-         * @param {number} [windowMs]
-         * @returns {boolean}
-         */
-        isPenEditActivationPending(shapeId, windowMs = PEN_EDIT_ACTIVATION_MS) {
-            const activation = this._penEditActivation;
-            if (!activation || activation.id !== shapeId) {
-                return false;
-            }
-
-            return Date.now() - activation.time < windowMs;
         },
 
         /**

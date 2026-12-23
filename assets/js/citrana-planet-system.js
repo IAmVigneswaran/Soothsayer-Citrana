@@ -90,7 +90,7 @@ class PlanetSystem {
 
     getGrahaLibraryItemsMeta() {
         const enabled = this.isGrahaLibraryEnabled();
-        const useClick = typeof CitranaDevice !== 'undefined' && CitranaDevice.hasFinePointer();
+        const useClick = CitranaDevice.hasFinePointer();
         const verb = useClick ? 'Click' : 'Tap';
         return enabled ? `On · ${verb} to Disable` : `Off · ${verb} to Enable`;
     }
@@ -463,7 +463,25 @@ class PlanetSystem {
         this.chartTemplates?.clearDropTarget();
     }
 
+    /** Dropped on a canvas without a chart: say what to do first. Returns true when it did. */
+    askForChart() {
+        if (this.chartTemplates?.getActiveTemplate()) {
+            return false;
+        }
+        const step = window.app.contextMenu.isCanvasContextMenuEnabled() && CitranaDevice.hasFinePointer()
+            ? 'Right-click the canvas'
+            : 'Open Canvas Items (the layers icon in the zoom bar)';
+        window.app.showAlertDialog(`${step} and choose a South or North Indian chart. Then drag your Graha into a Bhava.`, {
+            title: 'Create a Chart First'
+        });
+        return true;
+    }
+
     handleMobileDrop(x, y) {
+        // Letting go over the library or a button is not a drop on the canvas
+        const isOnCanvas = document.elementFromPoint(x, y)?.closest('#canvas-container');
+        if (isOnCanvas && this.askForChart()) return;
+
         // Check for selected bhava first
         let targetHouse = this.chartTemplates?.getDropTarget();
 
@@ -486,15 +504,14 @@ class PlanetSystem {
     handleDrop(e) {
         e.preventDefault();
         if (!this.draggedPlanet) return;
+        if (this.askForChart()) {
+            this.draggedPlanet = null;
+            return;
+        }
         // Check for selected bhava (South or North Indian)
         let targetHouse = this.chartTemplates?.getDropTarget();
         if (!targetHouse) {
-            const stage = this.chartTemplates?.getStage();
-            if (!stage) {
-                console.error('Stage not available for drop');
-                return;
-            }
-            const pointer = stage.getPointerPosition();
+            const pointer = this.stage.getPointerPosition();
             if (pointer) {
                 targetHouse = this.chartTemplates.findHouseAtPointer(pointer);
             }
@@ -566,9 +583,7 @@ class PlanetSystem {
         dotsContainer.append(prevChevron, dotsTrack, nextChevron);
         library.appendChild(dotsContainer);
 
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        lucide.createIcons();
     }
 
     setupSwipeEvents() {

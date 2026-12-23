@@ -65,6 +65,8 @@ const CitranaAspects = (() => {
         'Md': 'maandi', 'மா': 'maandi', 'मांदी': 'maandi'
     };
 
+    /** The dot where all lines of a Graha start. */
+    const ORIGIN_RADIUS = 3.5;
     const TINT_OPACITY = 0.16;
     /** White hairline between bands, so that two Grahas of the same colour still count as two. */
     const BAND_GAP = 2;
@@ -288,6 +290,7 @@ const CitranaAspects = (() => {
             const { points, head } = getShape(curve);
             arrow.line.points(points);
             arrow.head.setAttrs(head);
+            arrow.origin.position(curve[0]);
         });
         if (share >= 1) {
             glide = null;
@@ -560,10 +563,18 @@ const CitranaAspects = (() => {
                     opacity: own[0].opacity,
                     listening: false
                 });
+                const origin = new Konva.Circle({
+                    name: 'aspect-origin',
+                    ...own[0].curve[0],
+                    radius: ORIGIN_RADIUS,
+                    fill: graha.color,
+                    listening: false
+                });
                 own.forEach((arrow) => {
-                    Object.assign(arrow, createArrow(arrow));
+                    Object.assign(arrow, createArrow(arrow), { origin });
                     layer.add(arrow.line, arrow.head);
                 });
+                layer.add(origin);
                 group.add(layer);
             });
             placeUnderText(chartGroup, group);

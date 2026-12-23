@@ -22,7 +22,7 @@ class ContextMenu {
 
     /** Touch-primary devices default off; desktop mouse/trackpad defaults on. */
     static resolveDefaultCanvasContextMenuEnabled() {
-        if (typeof CitranaDevice !== 'undefined' && !CitranaDevice.hasFinePointer()) {
+        if (!CitranaDevice.hasFinePointer()) {
             return false;
         }
         return true;
@@ -111,11 +111,6 @@ class ContextMenu {
         document.addEventListener('click', (e) => hideIfOutside(e.target));
         // A little later, so that a long press does not close what it has just opened
         document.addEventListener('touchend', (e) => setTimeout(() => hideIfOutside(e.target), 150));
-        document.addEventListener('touchstart', (e) => {
-            if (this.menu?.contains(e.target)) {
-                e.stopPropagation();
-            }
-        }, { passive: false });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !this.menu.classList.contains('hidden')) {
                 // Marks the key as used, so Escape does not also exit Presentation View
@@ -166,17 +161,13 @@ class ContextMenu {
         return this.isCanvasContextMenuEnabled();
     }
 
-    getContextMenuToggleLabel() {
-        return this.getContextMenuToggleActionLabel();
-    }
-
     getContextMenuItemsTitle() {
         return 'Context Menu';
     }
 
     getContextMenuItemsMeta() {
         const enabled = this.isCanvasContextMenuEnabled();
-        const useClick = typeof CitranaDevice !== 'undefined' && CitranaDevice.hasFinePointer();
+        const useClick = CitranaDevice.hasFinePointer();
         const verb = useClick ? 'Click' : 'Tap';
         return enabled ? `On · ${verb} to Disable` : `Off · ${verb} to Enable`;
     }

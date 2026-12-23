@@ -55,9 +55,7 @@ class CitranaItemsMenu {
         if (this._sectionNav.length > 0) {
             this.setActiveSectionChip(this._sectionNav[0].id);
         }
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        lucide.createIcons();
     }
 
     close() {
@@ -371,10 +369,6 @@ class CitranaItemsMenu {
         return window.app?.presentationView ? 'Exit Presentation View' : 'Presentation View';
     }
 
-    getPresentationIcon() {
-        return 'presentation';
-    }
-
     isRowSelected(kind, data = {}) {
         const selection = window.app?.getCanvasSelection?.();
         if (!selection || selection.type !== kind) {
@@ -403,9 +397,7 @@ class CitranaItemsMenu {
         }
 
         this.render();
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        lucide.createIcons();
     }
 
     renderUtilitySection() {
@@ -817,8 +809,6 @@ class CitranaItemsMenu {
         window.app?.drawingTools?.selectShape(shape);
         window.app?.drawingTools?.deleteSelectedShape();
         this.render();
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+        lucide.createIcons();
     }
 }

@@ -25,9 +25,7 @@ const CitranaLaser = (() => {
     let lastTime = 0;
 
     function isAvailable() {
-        return typeof CitranaDevice !== 'undefined'
-            ? CitranaDevice.isLaserViewport()
-            : window.matchMedia('(min-width: 769px)').matches;
+        return CitranaDevice.isLaserViewport();
     }
 
     function hasVisibleStrokes() {
@@ -239,23 +237,19 @@ const CitranaLaser = (() => {
     const toolMethods = {
         /** Laser pointer — ephemeral overlay; available on desktop and mobile. */
         isLaserToolAvailable() {
-            return typeof CitranaLaser !== 'undefined' && CitranaLaser.isAvailable();
+            return CitranaLaser.isAvailable();
         },
 
         startLaser(pos) {
-            if (typeof CitranaLaser === 'undefined') return;
             CitranaLaser.startStroke(pos);
         },
 
         updateLaser(pos) {
-            if (typeof CitranaLaser === 'undefined') return;
             CitranaLaser.extendStroke(pos);
         },
 
         clearLaser() {
-            if (typeof CitranaLaser !== 'undefined') {
-                CitranaLaser.clear();
-            }
+            CitranaLaser.clear();
         }
     };
 

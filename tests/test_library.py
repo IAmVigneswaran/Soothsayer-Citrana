@@ -128,3 +128,49 @@ def test_move_library_and_reset(app):
 
     app.items("reset-graha-library-position")
     assert library.bounding_box() == before
+
+
+def drag_sun_to(app, x, y):
+    """With the mouse, or a finger on touch screens."""
+    item = '.planet-item[data-planet="Su"]'
+    if app.js("CitranaDevice.isTouchDevice()"):
+        app.touch_drag(middle_of(app, item), (x, y), selector=item)
+    else:
+        app.page.drag_and_drop(item, "#canvas-container", target_position={"x": x, "y": y})
+        app.settle()
+
+
+def test_graha_on_an_empty_canvas_asks_for_a_chart(app):
+    notice = app.page.locator("#confirmation-modal")
+    x, y = app.canvas_spot()[0]
+    drag_sun_to(app, x, y)
+    text = notice.inner_text()
+    assert "Create a Chart First" in text
+    assert ("Canvas Items" if app.js("!CitranaDevice.hasFinePointer()") else "Right-click") in text
+    assert app.page.locator(".planet-drag-preview").count() == 0
+    app.page.locator("#confirmation-yes").click()
+    assert not notice.is_visible()
+    # With a chart, the same drag places it, or does nothing beside the chart, without a word
+    app.create_chart("south")
+    drag_sun_to(app, *app.bhava_point(1))
+    assert app.grahas()["Su"]["bhava"] == 1
+    assert not notice.is_visible()
+    # And it asks again once the chart is gone
+    app.js("app.clearChart()")
+    drag_sun_to(app, x, y)
+    assert "Create a Chart First" in notice.inner_text()
+
+
+@pytest.mark.desktop
+def test_empty_canvas_message_without_the_right_click_menu(app):
+    app.js("app.contextMenu.toggleCanvasContextMenu()")
+    drag_sun_to(app, *app.canvas_spot()[0])
+    assert "Canvas Items" in app.page.locator("#confirmation-modal").inner_text()
+
+
+@pytest.mark.touch
+def test_letting_go_over_the_library_says_nothing(app):
+    item = '.planet-item[data-planet="Su"]'
+    x, y = middle_of(app, item)
+    app.touch_drag((x, y), (x + 30, y + 10), selector=item)
+    assert not app.page.locator("#confirmation-modal").is_visible()

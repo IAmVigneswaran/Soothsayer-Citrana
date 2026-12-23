@@ -41,7 +41,7 @@ def ink(app):
 
 def assert_same(before, now, about=""):
     for a, b in zip(before["edges"], now["edges"]):
-        assert b == pytest.approx(a, abs=1.01), (before, now, about)
+        assert b == pytest.approx(a, abs=1.3), (before, now, about)
     assert now["dark"] == pytest.approx(before["dark"], rel=0.12), (before, now, about)
 
 

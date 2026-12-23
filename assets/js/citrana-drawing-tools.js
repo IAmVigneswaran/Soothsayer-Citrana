@@ -31,9 +31,7 @@ class DrawingTools {
         // Animation frame for bulletproof control point sync
         this.controlPointAnimationFrame = null;
 
-        if (typeof CitranaLaser !== 'undefined') {
-            CitranaLaser.init(stage);
-        }
+        CitranaLaser.init(stage);
 
         // Initialize Edit UI
         this.editUI = new EditUI();
@@ -158,7 +156,7 @@ class DrawingTools {
         this.currentTool = null;
         this.lastPoint = null;
 
-        if (completedTool === 'laser' && typeof CitranaLaser !== 'undefined') {
+        if (completedTool === 'laser') {
             CitranaLaser.endStroke();
         }
 
@@ -746,30 +744,8 @@ class DrawingTools {
     }
 
     restoreCanvasCursor() {
-        const tool = window.app?.currentTool;
-        if (window.app?.setCanvasCursor) {
-            if (tool === 'hand') {
-                window.app.setCanvasCursor('grab');
-            } else if (tool === 'select') {
-                window.app.setCanvasCursor('default');
-            } else {
-                window.app.setCanvasCursor('crosshair');
-            }
-            return;
-        }
-
-        const container = document.getElementById('canvas-container');
-        if (!container) {
-            return;
-        }
-
-        if (tool === 'hand') {
-            container.style.cursor = 'grab';
-        } else if (tool === 'select') {
-            container.style.cursor = 'default';
-        } else {
-            container.style.cursor = 'crosshair';
-        }
+        const cursors = { hand: 'grab', select: 'default' };
+        window.app.setCanvasCursor(cursors[window.app.currentTool] ?? 'crosshair');
     }
 
     /**
@@ -870,15 +846,7 @@ class DrawingTools {
             return;
         }
 
-        const resolved = this.resolveDrawingHitTarget(e);
-        if (resolved) {
-            clickedShape = resolved;
-        } else if ((e.target?.name?.() || '').startsWith('bounding-box-')) {
-            const fromBox = this.normalizeDrawingShape(e.target);
-            if (fromBox) {
-                clickedShape = fromBox;
-            }
-        }
+        clickedShape = this.resolveDrawingHitTarget(e) || clickedShape;
 
         // Check if clicked on a drawing object or its bounding box
         if (clickedShape && clickedShape.name() && clickedShape.name().startsWith('drawing-')) {
@@ -908,15 +876,7 @@ class DrawingTools {
             return;
         }
 
-        const resolved = this.resolveDrawingHitTarget(e);
-        if (resolved) {
-            clickedShape = resolved;
-        } else if ((e.target?.name?.() || '').startsWith('bounding-box-')) {
-            const fromBox = this.normalizeDrawingShape(e.target);
-            if (fromBox) {
-                clickedShape = fromBox;
-            }
-        }
+        clickedShape = this.resolveDrawingHitTarget(e) || clickedShape;
 
         if (clickedShape && clickedShape.name() && clickedShape.name().startsWith('drawing-')) {
             this.selectShape(clickedShape);
@@ -1198,14 +1158,6 @@ class DrawingTools {
         // Add tap event listener with higher priority
         shape.on('tap', handleTap);
         shape._tapHandler = handleTap; // Store handler for cleanup
-
-        // Also add click handler for desktop compatibility
-        shape.on('click', (e) => {
-            // Only handle click if not on mobile
-            if (!this.isTouchDevice) {
-                this.showEditUIForShape(shape);
-            }
-        });
     }
 
     /**

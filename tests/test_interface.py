@@ -118,6 +118,12 @@ def test_mobile_sizes(app):
     assert sizes == ["28px", "20px"]
 
 
+def test_iphone_home_screen_uses_the_whole_screen(app):
+    """With black-translucent, iOS leaves a strip at the bottom where nothing can be drawn."""
+    style = app.page.locator("meta[name=apple-mobile-web-app-status-bar-style]").get_attribute("content")
+    assert style == "default"
+
+
 def test_help_opens_and_closes(app):
     app.page.locator("#help-btn").click()
     assert app.page.locator("#help-modal").is_visible()
