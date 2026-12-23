@@ -19,6 +19,26 @@ from citrana import Citrana
 ROOT = Path(os.environ.get("CITRANA_ROOT", Path(__file__).resolve().parent.parent))
 
 
+def pytest_addoption(parser):
+    parser.addoption("--part", help="run one part of the tests, such as 1/3; GitHub runs all parts at the same time")
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(config, items):
+    """Deal the tests out like cards, so that slow files are shared between the parts."""
+    if not config.getoption("part"):
+        return
+    try:
+        part, count = map(int, config.getoption("part").split("/"))
+    except ValueError:
+        part, count = 0, 0
+    if not 1 <= part <= count:
+        raise pytest.UsageError("--part needs a part and a total, such as 1/3")
+    mine = items[part - 1::count]
+    config.hook.pytest_deselected(items=[item for i, item in enumerate(items) if i % count != part - 1])
+    items[:] = mine
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass

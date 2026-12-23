@@ -60,9 +60,9 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---731-lines)
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---267-lines)
-   - [Drawing Commons](#drawing-commons-citrana-drawing-commonsjs---352-lines)
+   - [Drawing Commons](#drawing-commons-citrana-drawing-commonsjs---355-lines)
    - [Context Menu](#context-menu-citrana-context-menujs---671-lines)
-   - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---814-lines)
+   - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---835-lines)
    - [Citrana Session](#citrana-session-citrana-sessionjs---348-lines)
    - [Edit UI](#edit-ui-citrana-edit-uijs---783-lines)
 7. [Core Features](#core-features)
@@ -254,7 +254,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 
 | Path | Lines | Description |
 |------|-------|-------------|
-| `index.html` | ~690 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, loading bar that counts real files); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
+| `index.html` | ~702 | Main entry; viewport-fit=cover; PWA meta; self-hosted Shantell Sans via `styles.css`; modal a11y; `#welcome-modal-backdrop` + Welcome modal (6-step quick start, loading bar that counts real files); Help **Guide** (`.help-intro`, `.help-subsection-title`); `#confirmation-modal` (confirm / alert / open / save-as; `#confirmation-filename-input`); Canvas Items modal; Options modal (Zoom Step); script tags at bottom in **dependency order** (see below) |
 | `robots.txt` | — | Search engine rules |
 | `sitemap.xml` | — | Sitemap |
 | `assets/css/styles.css` | ~3429 | Complete styling; `@font-face` Shantell Sans (`assets/fonts/`); primary mobile block + post-base overrides; JSColorPicker `--cp-*` theme; `.items-*` panel; `#graha-library.graha-library-hidden`; `.graha-library-dragging`; `.page-dots-chevron`; `.confirmation-modal--*` / `.confirmation-filename-*`; `#items-modal` pinned layout; `.help-intro` / `.help-subsection-title`; `.citrana-laser-canvas`; `.citrana-canvas-hints` / `.citrana-canvas-hint--*`; `.welcome-modal-backdrop`; `body.welcome-modal-open`; `body.presentation-view`; `.toolbar-scroll-*` |
@@ -282,20 +282,21 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-chart-templates-south.js` | ~284 | South Indian chart logic |
 | `assets/js/citrana-colorpicker.js` | ~391 | JSColorPicker theme and helpers |
 | `assets/js/citrana-context-menu.js` | ~671 | Context menu system |
-| `assets/js/citrana-control-points.js` | ~342 | Draggable start/end handles for arrows and lines |
+| `assets/js/citrana-control-points.js` | ~344 | Draggable start/end handles for arrows and lines |
 | `assets/js/citrana-debug.js` | ~13 | Contributor debug logging (on by default) |
 | `assets/js/citrana-device.js` | ~39 | Touch, mobile UA, and viewport helpers |
-| `assets/js/citrana-drawing-commons.js` | ~352 | What all drawing tools share: starting, drawing, and finishing (`startDrawing()` / `draw()` / `stopDrawing()`), `setTool()`, `raiseDrawingsAboveChart()`; mixes in the four files below and every tool |
+| `assets/js/citrana-drawing-commons.js` | ~355 | What all drawing tools share: starting, drawing, and finishing (`startDrawing()` / `draw()` / `stopDrawing()`), `setTool()`, `raiseDrawingsAboveChart()`; mixes in the five files below and every tool |
 | `assets/js/citrana-drawing-select.js` | ~476 | Selecting drawings: clicks, taps, the outline, the Edit UI, deleting |
 | `assets/js/citrana-drawing-move.js` | ~368 | Moving drawings: `bounding-box-*` pick rects and dragging |
 | `assets/js/citrana-drawing-find.js` | ~114 | Finding the drawing under the mouse or finger |
 | `assets/js/citrana-drawing-restore.js` | ~131 | Bringing drawings back after undo or from a session |
+| `assets/js/citrana-drawing-snap.js` | ~69 | Hold Shift to snap arrows and lines to 15° |
 | `assets/js/citrana-edit-ui.js` | ~783 | Edit interface controls |
 | `assets/js/citrana-graha-data.js` | ~95 | Names and colours of the Grahas in the library |
 | `assets/js/citrana-graha-editor.js` | ~254 | Graha edit bar (label, colour, retrograde, delete) |
 | `assets/js/citrana-heading.js` | ~158 | Heading tool and its inline editor |
 | `assets/js/citrana-history.js` | ~94 | Unified undo/redo timeline |
-| `assets/js/citrana-items-menu.js` | ~814 | Canvas Items panel — chart/Bhava/Graha/Annotation actions; Section Anchors; Context Menu and Graha Library toggles; **Reset Graha Library Position**; list-only scroll; mobile anchor fades |
+| `assets/js/citrana-items-menu.js` | ~835 | Canvas Items panel — chart/Bhava/Graha/Annotation actions; Section Anchors; Context Menu and Graha Library toggles; **Reset Graha Library Position**; list-only scroll; mobile anchor fades |
 | `assets/js/citrana-laser.js` | ~267 | Laser tool — ephemeral Canvas overlay |
 | `assets/js/citrana-loading.js` | ~132 | Welcome loading bar on the first visit |
 | `assets/js/citrana-line.js` | ~56 | Line tool |
@@ -363,7 +364,7 @@ Citrana uses classic `<script defer>` tags (no bundler): they load side by side 
 24. `citrana-heading.js` — `CitranaHeading`
 25. `citrana-control-points.js` — `CitranaControlPoints`
 26. `citrana-graha-editor.js` — `CitranaGrahaEditor`
-27. `citrana-drawing-select.js`, `-move`, `-find`, `-restore` — parts of the drawing tools, in any order
+27. `citrana-drawing-select.js`, `-move`, `-find`, `-restore`, `-snap` — parts of the drawing tools, in any order
 28. `citrana-drawing-commons.js` — **after the parts and every tool above**; mixes them into `DrawingTools`
 29. `citrana-edit-ui.js`
 30. `citrana-context-menu.js` — before Canvas Items menu
@@ -687,7 +688,7 @@ Key Methods:
 - `findHouseAtPosition()`: Delegates to `ChartCoordinator.findHouseAtClientPoint()` (viewport coords for touch / drop fallback)
 - `getPlanetInfo()`: Retrieve Graha data from paged structure
 
-### Drawing Commons (citrana-drawing-commons.js - ~352 lines)
+### Drawing Commons (citrana-drawing-commons.js - ~355 lines)
 Shared core of the drawing system. Each tool lives in its own module, which exports a `toolMethods` object; `Object.assign(DrawingTools.prototype, …)` at the bottom of this file mixes them in, so every method below is still called on `app.drawingTools`.
 
 | Module | Methods it contributes |
@@ -696,6 +697,7 @@ Shared core of the drawing system. Each tool lives in its own module, which expo
 | `citrana-drawing-move.js` | `createBoundingBox()`, `bindPickRectDrag()`, `beginManualDrag()`, `syncBoundingBoxListening()`, … |
 | `citrana-drawing-find.js` | `resolveDrawingHitTarget()`, `findDrawingAtLayerPoint()`, `normalizeDrawingShape()`, … |
 | `citrana-drawing-restore.js` | `restorePersistedDrawings()`, `bindRestoredDrawingInteractions()` |
+| `citrana-drawing-snap.js` | `snapPlace()`, `snapDrawingEnd()`, `bindHandleSnapping()`, `applySnapping()` when Shift changes while the mouse is still |
 | `citrana-arrow.js` | `startArrow()`, `updateArrow()` |
 | `citrana-line.js` | `startLine()`, `updateLine()` |
 | `citrana-pen.js` | `startPen()`, `updatePen()`, `shouldSkipPenSample()`, `finishPenStroke()`, `syncPenTaperWidth()`, `syncPenSelectionPill()`, `editPenAnnotation()`, `bindPenPickRectClick()`, `repairPenPickRects()`, … |
@@ -921,7 +923,7 @@ Key Methods:
 - `getContextMenuItemsTitle()` / `getContextMenuItemsMeta()` / `getContextMenuToggleActionLabel()` — Canvas Items panel **Context Menu** row copy
 - `openPlanetEditor()`, `removePlanetFromHouse()`, `clearHousePlanets()`, `getActiveChartTemplate()`, `findPlanetTextNode()`
 
-### Citrana Items Menu (citrana-items-menu.js - ~814 lines)
+### Citrana Items Menu (citrana-items-menu.js - ~835 lines)
 Floating **Canvas Items** panel for chart, Bhava, Graha, and annotation actions — primary workflow on touch; also available on desktop.
 
 Key Responsibilities:
@@ -933,6 +935,7 @@ Key Responsibilities:
 - Selected rows use `.items-row-selected`; `refreshSelectionHighlight()` syncs with `app.getCanvasSelection()`
 - South Indian Bhava rows show fixed Rashi names with Lucide zodiac icons (`CitranaRashis.iconHtml`)
 - Reuses `citrana-context-menu.js` `handleAction()` for chart/Bhava/Graha actions where possible
+- **Stays open unless the next step is on the canvas** (create a chart, select, edit, style, Presentation View) or in a confirmation. `refresh()` draws the list again and keeps the scroll place and keyboard focus
 - Text/Heading rows: **Edit text** (`startInlineContentEdit`) and **Style** (`showEditUI`); other Annotations: single **Edit** → `showEditUI`
 - **Presentation View** and chart management actions mirror context menu icons
 
@@ -1248,13 +1251,13 @@ Add a line to a page in `assets/js/citrana-graha-data.js`. The abbreviation is w
 - **Trigger:** push to `main` only (`if: github.ref == 'refs/heads/main'`), plus `workflow_dispatch`
 - **paths-ignore:** `**/*.md`, `LICENSE`, `.gitignore`, `scripts/**`, `tests/**` — doc, script, and test commits to `main` do not redeploy
 - **Steps:** checkout → Node 22 → `clean-css-cli` + `terser` → `styles.min.css` and `*.min.js` for all local JS → `sed` rewrites `index.html` script/link refs → configure-pages → upload artifact → deploy-pages
-- **Minified local JS:** all 47 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
+- **Minified local JS:** all 48 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
 - **Not minified in CI:** `assets/vendor/*` (Konva, Lucide, JSColorPicker — already minified)
 
 ### Tests
 
 - **Source of truth:** `.github/workflows/tests.yml` — runs on pushes to `dev` and pull requests into `main`
-- **Jobs:** Chrome, Firefox, Safari engine (WebKit), iPhone size, and Minified build (built with the minify steps read from `static.yml`; step names must match `STEPS` in `tests/build_minified.py`)
+- **Jobs:** Chrome, Firefox, Safari engine (WebKit), iPhone size, and Minified build (built with the minify steps read from `static.yml`; step names must match `STEPS` in `tests/build_minified.py`). Each runs on three machines at the same time, which share its tests with `--part 1/3` (see `tests/conftest.py`)
 - **Required check:** **All tests passed** is the one to require in the branch rule for `main`
 - **Release:** push to `dev` → pull request into `main` → tests pass → merge → `static.yml` deploys
 

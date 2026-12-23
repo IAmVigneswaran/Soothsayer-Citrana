@@ -396,8 +396,7 @@ class CitranaItemsMenu {
             return;
         }
 
-        this.render();
-        lucide.createIcons();
+        this.refresh();
     }
 
     renderUtilitySection() {
@@ -651,37 +650,60 @@ class CitranaItemsMenu {
     runChartAction(action, house) {
         // These ask first, in a window that must not open below this panel
         const closesFirst = ['clear-chart', 'reset-chart', 'reset-drawings'];
-        const closesAfter = [
-            'create-south-indian', 'create-north-indian', 'set-lagna', 'set-first-house', 'clear-house', 'toggle-presentation-view'
-        ];
+        // The next step is on the canvas
+        const closesAfter = ['create-south-indian', 'create-north-indian', 'toggle-presentation-view'];
+        const staysOpen = ['set-lagna', 'set-first-house', 'clear-house'];
         if (closesFirst.includes(action)) {
             this.close();
             this.getContextMenu()?.handleAction(action, house);
         } else if (closesAfter.includes(action)) {
             this.getContextMenu()?.handleAction(action, house);
             this.close();
+        } else if (staysOpen.includes(action)) {
+            this.getContextMenu()?.handleAction(action, house);
+            this.refresh();
+        }
+    }
+
+    /** Draw the list again after a change, at the same place and with the keyboard on the same button. */
+    refresh() {
+        const { action } = document.activeElement?.dataset ?? {};
+        const getButtons = () => [...this.bodyEl.querySelectorAll(`[data-action="${action}"]`)];
+        const getChips = () => this.navEl?.querySelector('.items-section-nav');
+        const focused = getButtons().indexOf(document.activeElement);
+        const top = this.scrollContainer?.scrollTop ?? 0;
+        const left = getChips()?.scrollLeft ?? 0;
+
+        this.render();
+        lucide.createIcons();
+
+        if (this.scrollContainer) {
+            this.scrollContainer.scrollTop = top;
+        }
+        if (getChips()) {
+            getChips().scrollLeft = left;
+        }
+        if (focused >= 0) {
+            // Counted among buttons that do the same: after a row was deleted, this is the one in the next row
+            const buttons = getButtons();
+            buttons[Math.min(focused, buttons.length - 1)]?.focus({ preventScroll: true });
         }
     }
 
     runPanelAction(action, { house, planetId, shapeIndex, abbr }) {
-        const andClose = (run) => {
-            run();
-            this.close();
-        };
         const andRefresh = (run) => {
             run();
-            this.render();
-            lucide.createIcons();
+            this.refresh();
         };
         const actions = {
-            'clear-selection': () => andClose(() => window.app?.clearCanvasSelection?.()),
+            'clear-selection': () => andRefresh(() => window.app?.clearCanvasSelection?.()),
             'toggle-context-menu': () => andRefresh(() => this.getContextMenu()?.toggleCanvasContextMenu()),
             'toggle-graha-library': () => andRefresh(() => this.getPlanetSystem()?.toggleGrahaLibrary()),
-            'reset-graha-library-position': () => andClose(() => this.getPlanetSystem()?.resetGrahaLibraryPosition()),
+            'reset-graha-library-position': () => andRefresh(() => this.getPlanetSystem()?.resetGrahaLibraryPosition()),
             'select-bhava': () => this.selectBhava(house),
             'select-graha': () => this.selectGraha(house, planetId),
             'edit-graha': () => this.editGraha(house, planetId),
-            'delete-graha': () => andClose(() => this.getContextMenu()?.handleAction('delete-planet', house, { planetId })),
+            'delete-graha': () => andRefresh(() => this.getContextMenu()?.handleAction('delete-planet', house, { planetId })),
             // Pinning keeps the panel open, so several Grahas can be pinned in a row
             'toggle-aspect-pin': () => CitranaAspects.togglePin({ id: planetId, abbr }),
             'pin-all-aspects': () => CitranaAspects.pinAll(),
@@ -808,7 +830,6 @@ class CitranaItemsMenu {
         window.app?.setTool('select');
         window.app?.drawingTools?.selectShape(shape);
         window.app?.drawingTools?.deleteSelectedShape();
-        this.render();
-        lucide.createIcons();
+        this.refresh();
     }
 }

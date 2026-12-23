@@ -196,8 +196,10 @@ const CitranaControlPoints = (() => {
          * @param {KonvaShape} shape
          */
         bindControlPointDrag(circle, end, shape) {
+            this.bindHandleSnapping(circle, end);
             circle.on('dragstart', () => {
                 this.isDraggingControlPoint = true;
+                this.freePlace = null;
                 this.draggedControlPoint = end;
                 shape._cpDragStartPoints = CitranaArrow.isArrow(shape)
                     ? CitranaArrow.getAnchors(shape).slice()

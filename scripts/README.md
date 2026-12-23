@@ -63,6 +63,7 @@ The tests use [Playwright](https://playwright.dev/python/) and live in `tests/`.
 | `test_flow.py` | Flowing dots and gliding lines: direction, speed, and staying still when asked |
 | `test_loading.py` | Loading bar on the first visit: real progress, missing files, closing early |
 | `test_inline_editor.py` | Text looks the same, pixel by pixel, while it is edited as on the canvas |
+| `test_snap.py` | Holding Shift to snap arrows and lines to 15° |
 | `test_rare.py` | Rare situations: failures, and clicks and keys at unusual moments |
 | `test_details.py` | Everyday editing with a mouse: saving, cancelling, handles, colours |
 | `test_touch.py` | Gestures on the canvas, library, menus, and toolbars |
@@ -82,4 +83,4 @@ When you fix a bug, add a test that fails without the fix. When a release change
 
 Not covered: how things look, the eyedropper, two-finger zoom, and real phones. Check those by hand before a release.
 
-GitHub runs the same tests on every push to `dev` and every pull request into `main`, and also against the minified build. See `.github/workflows/tests.yml`. When a test fails there, download the recording from the run's **Artifacts** and open it at <https://trace.playwright.dev>.
+GitHub runs the same tests on every push to `dev` and every pull request into `main`, and also against the minified build. Each browser's tests are shared between three machines, which makes it faster. See `.github/workflows/tests.yml`. When a test fails there, download the recording from the run's **Artifacts** and open it at <https://trace.playwright.dev>.

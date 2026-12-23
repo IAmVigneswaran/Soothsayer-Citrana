@@ -33,6 +33,7 @@ class DrawingTools {
         this.controlPointAnimationFrame = null;
 
         CitranaLaser.init(stage);
+        this.setupSnapping();
 
         // Initialize Edit UI
         this.editUI = new EditUI();
@@ -83,6 +84,7 @@ class DrawingTools {
         this.isDrawing = true;
         this.currentTool = tool;
         this.lastPoint = pos;
+        this.freePlace = null;
 
         switch (tool) {
             case 'arrow':
@@ -129,10 +131,10 @@ class DrawingTools {
 
         switch (tool) {
             case 'arrow':
-                this.updateArrow(pos);
+                this.updateArrow(this.snapDrawingEnd(pos));
                 break;
             case 'line':
-                this.updateLine(pos);
+                this.updateLine(this.snapDrawingEnd(pos));
                 break;
             case 'pen':
                 this.updatePen(pos);
@@ -341,6 +343,7 @@ Object.assign(
     CitranaDrawingMove,
     CitranaDrawingFind,
     CitranaDrawingRestore,
+    CitranaDrawingSnap,
     CitranaArrow.toolMethods,
     CitranaLine.toolMethods,
     CitranaPen.toolMethods,

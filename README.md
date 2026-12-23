@@ -203,6 +203,7 @@ Under **Canvas Items**, in the **Canvas** section, you can show or hide the libr
 Use the toolbar to add arrows, lines, pen strokes, text, and headings on the canvas. After you create an arrow, line, text box, or heading, the Select tool activates automatically; the Pen tool and Laser Pointer stay active for continuous use.
 
 - **Select** — click or tap an Annotation to select it (Selection Pill). Drag any Annotation to move it; arrows and lines also have handles at each end to adjust them. Double-click text or headings to edit wording; use the Edit UI for colour, stroke, font size, bold, italic, alignment, and **Normal** or **Hand-written** style. Text and headings support multiple lines (**Shift+Enter** for a new line, **Enter** to finish)
+- **Snap to 15°** — hold **Shift** while drawing an arrow or line, or while dragging one of its end handles.
 - **Hand** — pan around the chart
 - **Laser Pointer** (**K**) — temporary highlight that fades away; not saved, exported, or undoable
 

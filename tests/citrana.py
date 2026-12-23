@@ -87,6 +87,9 @@ class Citrana:
         """Use a button in the Canvas Items panel (works on desktop and touch)."""
         self.page.locator("#items-menu-btn").click()
         self.page.locator(f'#items-modal-body [data-action="{action}"]{extra}').first.click()
+        # The panel stays open after these, for more of the same
+        if action in ("set-lagna", "set-first-house", "clear-house", "clear-selection", "delete-graha", "reset-graha-library-position"):
+            self.page.locator("#items-modal-close").click()
         self.settle()
 
     def create_chart(self, kind):

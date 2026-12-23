@@ -34,9 +34,14 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 
 - **Create a chart first** — drag a Graha onto an empty canvas, and a message now tells you how to create a chart
 
+### Canvas Items
+
+- **Stays open** — delete several Grahas, clear Bhavas, or set the Lagna without opening it again each time. It closes when the next step is on the canvas
+
 ### Annotations
 
 - **Move arrows and lines** — drag them by their body with the Select tool, like pen strokes, text, and headings; the end handles still adjust each end
+- **Straight arrows and lines** — hold **Shift** while drawing one, or while dragging an end handle, to snap it to every 15°
 - **Same selection outline for every tool** — a selected arrow or line now has the dashed outline that Grahas, pen strokes, text, and headings have
 
 ### Presentation View

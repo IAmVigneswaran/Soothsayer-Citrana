@@ -134,3 +134,80 @@ def test_long_press(app):
     app.touch("touchstart", *point)
     app.page.wait_for_timeout(650)
     assert "Set as Lagna" in app.page.locator(MENU).inner_text()
+
+
+def panel(app, action, extra=""):
+    return app.page.locator(f'#items-modal-body [data-action="{action}"]{extra}')
+
+
+def is_open(app):
+    return app.page.locator("#items-modal").is_visible()
+
+
+@pytest.mark.parametrize("kind", ["south", "north"])
+def test_canvas_items_stays_open_for_more_of_the_same(app, kind):
+    app.create_chart(kind)
+    for abbr, bhava in (("Su", 2), ("Mo", 5), ("Ma", 5), ("Ju", 9)):
+        app.place(abbr, bhava)
+    app.page.locator("#items-menu-btn").click()
+    for left in (3, 2):
+        panel(app, "delete-graha").first.click()
+        assert is_open(app)
+        assert len(app.grahas()) == left
+        assert panel(app, "delete-graha").count() == left  # the list keeps up
+    panel(app, "set-lagna" if kind == "south" else "set-first-house").nth(3).click()
+    assert is_open(app)
+    while panel(app, "delete-graha").count():
+        panel(app, "delete-graha").first.click()
+    assert is_open(app)
+    assert app.grahas() == {}
+    app.page.locator("#items-modal-close").click()
+    app.undo()
+    assert len(app.grahas()) == 1  # each one is its own step
+
+
+def test_canvas_items_clears_bhavas_one_after_another(app):
+    app.create_chart("south")
+    app.place("Su", 2)
+    app.place("Mo", 5)
+    app.page.locator("#items-menu-btn").click()
+    for bhava in (2, 5):
+        panel(app, "clear-house", f'[data-house="{bhava}"]').click()
+        assert is_open(app)
+    assert app.grahas() == {}
+    panel(app, "clear-selection").click()
+    panel(app, "reset-graha-library-position").click()
+    assert is_open(app)
+
+
+def test_canvas_items_keeps_your_place(app):
+    app.create_chart("south")
+    for i, abbr in enumerate(("Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa")):
+        app.place(abbr, i + 1)
+    app.page.locator("#items-menu-btn").click()
+    third = panel(app, "delete-graha").nth(2)
+    third.scroll_into_view_if_needed()
+    third.focus()
+    before = app.js("document.getElementById('items-modal-body').scrollTop")
+    names = [button.get_attribute("aria-label") or "" for button in panel(app, "delete-graha").all()]
+    assert before > 0 and len(names) == 7
+    app.page.keyboard.press("Enter")
+    app.settle()
+    assert app.js("document.getElementById('items-modal-body').scrollTop") == pytest.approx(before, abs=1)
+    assert len(app.grahas()) == 6
+    index = app.js("[...document.querySelectorAll('#items-modal-body [data-action=delete-graha]')].indexOf(document.activeElement)")
+    assert index == 2
+
+
+def test_canvas_items_closes_when_the_canvas_is_next(app):
+    app.page.locator("#items-menu-btn").click()
+    panel(app, "create-south-indian").click()
+    assert not is_open(app)
+    app.place("Su", 2)
+    for action in ("select-bhava", "select-graha", "edit-graha", "toggle-presentation-view"):
+        app.page.locator("#items-menu-btn").click()
+        panel(app, action).first.click()
+        assert not is_open(app), action
+        app.settle()
+        if action == "edit-graha":
+            app.page.locator("#text-edit-cancel").click()

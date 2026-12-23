@@ -83,6 +83,7 @@ jobs:
           terser assets/js/citrana-drawing-move.js -o assets/js/citrana-drawing-move.min.js --compress --mangle
           terser assets/js/citrana-drawing-find.js -o assets/js/citrana-drawing-find.min.js --compress --mangle
           terser assets/js/citrana-drawing-restore.js -o assets/js/citrana-drawing-restore.min.js --compress --mangle
+          terser assets/js/citrana-drawing-snap.js -o assets/js/citrana-drawing-snap.min.js --compress --mangle
           terser assets/js/citrana-drawing-commons.js -o assets/js/citrana-drawing-commons.min.js --compress --mangle
           terser assets/js/citrana-edit-ui.js -o assets/js/citrana-edit-ui.min.js --compress --mangle
           terser assets/js/citrana-graha-data.js -o assets/js/citrana-graha-data.min.js --compress --mangle
@@ -137,6 +138,7 @@ jobs:
           sed -i 's|src="assets/js/citrana-drawing-move.js"|src="assets/js/citrana-drawing-move.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-drawing-find.js"|src="assets/js/citrana-drawing-find.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-drawing-restore.js"|src="assets/js/citrana-drawing-restore.min.js"|g' index.html
+          sed -i 's|src="assets/js/citrana-drawing-snap.js"|src="assets/js/citrana-drawing-snap.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-drawing-commons.js"|src="assets/js/citrana-drawing-commons.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-edit-ui.js"|src="assets/js/citrana-edit-ui.min.js"|g' index.html
           sed -i 's|src="assets/js/citrana-graha-data.js"|src="assets/js/citrana-graha-data.min.js"|g' index.html
