@@ -12,61 +12,59 @@ Citrana 2.1.0 is built on a completely refactored codebase. It is now organised 
 
 ### Aspect Lines
 
-- **Show Aspect Lines** — turn it on in **Options**, then select a Graha to see dotted arrows to every Bhava it aspects. Off by default
-- **Keyboard shortcut** — press **D** (for Drishti) to show or hide the lines
-- **Clear arrows** — all arrows of a Graha start at one dot in its colour, right next to its name, and each points deep into the aspected Bhava, stopping before any names and keeping clear of the numbers
-- **Smart paths** — all the lines are planned together: they go around names and numbers and cross each other as little as possible. The same chart always gives the same lines, on every device
-- **Gliding lines** — move a Graha and its lines glide to their new places
-- **Flowing dots** — the dots move gently from the Graha towards the Bhavas it aspects. Turn off **Animate Aspect Lines** in **Options** for lines that neither flow nor glide
-- **Shared Bhavas** — when several Grahas aspect the same Bhava, it is divided into equal bands of their colours, each under its own arrow
-- **Live while you drag** — the lines follow the Graha from Bhava to Bhava, and stay up after you drop it
-- **Navagrahas and Maandi** — only these have aspect lines, in English, Tamil, or Hindi, in both North and South Indian charts. All other Grahas in the **Graha Library** do not
+- **Show Aspect Lines** — press **D**, or turn it on in **Options**, then select a Graha. Dotted arrows lead to every Bhava it aspects. Off by default
+- **Clear arrows** — all arrows of a Graha start at one dot in its colour, right beside it. Each points deep into the aspected Bhava, clear of other Grahas and numbers
+- **Smart paths** — lines curve around Grahas and Bhava numbers, and cross each other as little as possible. The same chart looks the same on every device
+- **Always moving with you** — drag a Graha and its lines follow, gliding to their new places. The dots flow towards the aspected Bhavas. For still lines, turn off **Animate Aspect Lines** in **Options**
+- **Several Grahas at once** — **Shift-click** a Graha to pin its lines, or choose **Pin Aspect Lines** from its menu. **Canvas Items** can pin or unpin all of them
+- **Shared Bhavas** — a Bhava aspected by several Grahas is divided into equal bands of their colours
 - **Pournami Yoga** — while the Sun is in the 7th from the Moon, the Moon aspects the 6th, 7th, and 8th
 - **Your tradition** — choose the aspects you follow for **Rahu and Ketu** (3rd, 5th, 7th, 9th, 11th, 12th) and for **Maandi** (2nd, 7th, 12th)
-- **Several Grahas at once** — pin a Graha to keep its lines up: **Shift-click** it, or choose **Pin Aspect Lines** from its menu or **Canvas Items**, where you can also pin or unpin all of them
-- **Saved and exported** — your choices and pins are kept in **Save Session**, and visible lines appear in an exported PNG
+- **Navagrahas and Maandi only** — in English, Tamil, and Hindi. Other Grahas in the **Graha Library** have no aspect lines
+- **Saved and exported** — **Save Session** keeps your choices and pins, and an exported PNG shows the lines you see
 
 ### Rahu and Ketu
 
-- **Linked** — place or move one, and the other goes to the 7th from it, live while you drag. On by default; turn off **Link Rahu and Ketu** in **Options** to place them freely. Works in English, Tamil, and Hindi
-
-### Graha Library
-
-- **Create a chart first** — drag a Graha onto an empty canvas, and a message now tells you how to create a chart
-
-### Canvas Items
-
-- **Stays open** — delete several Grahas, clear Bhavas, or set the Lagna without opening it again each time. It closes when the next step is on the canvas
+- **Always opposite** — place or move one, and the other goes to the 7th from it. On by default; turn off **Link Rahu and Ketu** in **Options** to place them freely
 
 ### Annotations
 
-- **Move arrows and lines** — drag them by their body with the Select tool, like pen strokes, text, and headings; the end handles still adjust each end
-- **Straight arrows and lines** — hold **Shift** while drawing one, or while dragging an end handle, to snap it to every 15°
-- **Same selection outline for every tool** — a selected arrow or line now has the dashed outline that Grahas, pen strokes, text, and headings have
+- **Move arrows and lines** — drag them anywhere along their length, like every other Annotation. The end handles still adjust each end
+- **Snap to 15°** — hold **Shift** while drawing an arrow or line, or while dragging an end handle
+- **One selection outline** — selected arrows and lines now have the same dashed outline as everything else
 
-### Presentation View
+### Easier to use
 
-- **Exit on touch devices** — tap the screen to show an exit button in the top-right corner
-- **Exit on desktop** — press **Escape**
+- **Canvas Items stays open** — delete several Grahas, clear Bhavas, or set the Lagna in one go. It closes when the next step is on the canvas
+- **Create a chart first** — drag a Graha onto an empty canvas, and a message shows you how to create a chart
+- **Leave Presentation View** — press **Escape**, or on touch devices, tap the screen and then the **X** in the top-right corner
 
 ### Bug fixes
 
+**Charts and Annotations**
+
 - Graha colours and positions are kept after undo, redo, and opening a session
-- **Bold**, **Italic**, and **Normal** font buttons work again for text and headings
 - Text, headings, and the South Indian centre label keep their size, place, and style while you edit them, at any zoom
-- Pen strokes can be selected, deleted, and edited straight after drawing
-- Selection outlines and end handles no longer appear in exported PNGs
-- File names keep dates such as **12/05/1990** (saved as 12-05-1990)
-- Session files are checked more strictly before opening, with a clear message when a file is damaged
-- Browser shortcuts such as **Ctrl+P** / **Cmd+P** no longer switch tools
-- Menus and windows fit on small screens, and windows have the same space on the left and right
-- Opened from the iPhone Home Screen, Citrana reaches the bottom of the screen. If you already have the icon, use **Save Session** first, then remove it and add it again
+- **Bold**, **Italic**, and **Normal** work again for text and headings
+- Pen strokes can be selected, edited, and deleted straight after drawing
 - Colours can still be changed when the colour picker fails to load
+
+**Files**
+
+- Exported PNGs no longer show selection outlines and end handles
+- File names keep dates such as **12/05/1990** (saved as 12-05-1990)
+- Damaged session files are refused with a clear message, and your chart stays as it was
+
+**Screen and keyboard**
+
+- Menus and windows fit on small screens, with equal space on both sides
+- Browser shortcuts such as **Ctrl+P** / **Cmd+P** no longer switch tools
+- Opened from the iPhone Home Screen, Citrana now reaches the bottom of the screen. If you already have the icon, use **Save Session** first, then remove it and add it again
 
 ### Under the hood
 
-- **Modular codebase** — the main app and each drawing tool are split into smaller files, and both charts share one foundation, which makes them easier to maintain and contribute to
-- **Automated tests** — every update is checked in Chrome, Firefox, and Safari's engine, and at iPhone size
+- **Modular codebase** — the app, the charts, and the drawing tools are split into smaller files, and both charts share one foundation
+- **Automated tests** — more than 600 tests run on every update, in Chrome, Firefox, and Safari's engine, and at iPhone size
 
 ---
 
