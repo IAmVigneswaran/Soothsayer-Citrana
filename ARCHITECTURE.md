@@ -109,7 +109,7 @@ Soothsayer-Citrana/
 ├── tests/
 │   ├── test_*.py
 │   ├── citrana.py                   Shared steps
-│   ├── conftest.py                  Set-up, and --part
+│   ├── conftest.py                  Set-up
 │   ├── build_minified.py            The minified site, for GitHub
 │   └── files/                       Sessions saved by released versions
 ├── skills/
@@ -507,7 +507,7 @@ Both ask for a name, show progress, use twice the resolution, leave out outlines
 
 ```mermaid
 flowchart LR
-    Dev["Push to dev"] --> Tests["tests.yml<br/>5 set-ups × 3 machines"]
+    Dev["Push to dev"] --> Tests["tests.yml<br/>5 set-ups"]
     Dev --> Test["Test site"]
     Tests --> PR["Pull request<br/>dev → main"]
     PR --> Check{"All tests<br/>passed?"}

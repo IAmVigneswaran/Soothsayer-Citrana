@@ -84,4 +84,4 @@ When you fix a bug, add a test that fails without the fix. When a release change
 
 Not covered: how things look, the eyedropper, two-finger zoom, and real phones. Check those by hand before a release.
 
-GitHub runs the same tests on every push to `dev` and every pull request into `main`, and also against the minified build. Each browser's tests are shared between three machines, which makes it faster. See `.github/workflows/tests.yml`. When a test fails there, download the recording from the run's **Artifacts** and open it at <https://trace.playwright.dev>.
+GitHub runs the same tests on every push to `dev` and every pull request into `main`, and also against the minified build. See `.github/workflows/tests.yml`. When a test fails there, download the recording from the run's **Artifacts** and open it at <https://trace.playwright.dev>.

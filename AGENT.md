@@ -633,7 +633,7 @@ Small windows (confirmation, export) use 24 px, and 20 px on phones.
 
 | Workflow | Runs on | Does |
 |----------|---------|------|
-| `tests.yml` | Pushes to `dev`, pull requests into `main` | Chrome, Firefox, Safari's engine, iPhone size, and the minified build, each shared between three machines (`--part 1/3`). **All tests passed** is the check that `main` requires |
+| `tests.yml` | Pushes to `dev`, pull requests into `main` | Chrome, Firefox, Safari's engine, iPhone size, and the minified build, one job each. **All tests passed** is the check that `main` requires |
 | `static.yml` | Pushes to `main`, unless only docs, scripts, tests, or skills changed | Minifies the CSS and every `citrana-*.js`, points `index.html` at the results, and deploys to GitHub Pages |
 | `codeql.yml` | Pushes to `main`, pull requests into it, and every Saturday | Security analysis |
 

@@ -21,16 +21,13 @@ concurrency:
 
 jobs:
   browser:
-    name: ${{ matrix.setup.name }} (${{ matrix.part }} of 3)
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
-      # Each setup shares its tests between three machines that work at the same time.
-      # For another number of parts, change it in all three places that say 3.
       matrix:
-        part: [1, 2, 3]
-        setup:
+        include:
           - name: Chrome
             browser: chromium
           - name: Firefox
@@ -58,7 +55,7 @@ jobs:
       - name: Install test tools
         timeout-minutes: 20
         env:
-          BROWSER: ${{ matrix.setup.browser }}
+          BROWSER: ${{ matrix.browser }}
         run: |
           retry() {
             for attempt in 1 2 3; do
@@ -78,13 +75,13 @@ jobs:
           retry timeout --kill-after=10s 3m playwright install "$BROWSER"
 
       - name: Setup Node.js
-        if: matrix.setup.minified
+        if: matrix.minified
         uses: actions/setup-node@v6
         with:
           node-version: '22'
 
       - name: Build the minified site
-        if: matrix.setup.minified
+        if: matrix.minified
         run: |
           npm install -g clean-css-cli terser
           python tests/build_minified.py "$RUNNER_TEMP/site"
@@ -92,10 +89,10 @@ jobs:
 
       - name: Run tests
         env:
-          DEVICE: ${{ matrix.setup.device }}
+          DEVICE: ${{ matrix.device }}
         run: >
-          pytest tests -n auto --part ${{ matrix.part }}/3
-          --browser ${{ matrix.setup.browser }}
+          pytest tests -n auto
+          --browser ${{ matrix.browser }}
           ${DEVICE:+--device "$DEVICE"}
           --tracing retain-on-failure
           --output "$RUNNER_TEMP/results"
@@ -105,7 +102,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: failed-tests-${{ matrix.setup.name }}-${{ matrix.part }}
+          name: failed-tests-${{ matrix.name }}
           path: ${{ runner.temp }}/results
           if-no-files-found: ignore
           retention-days: 7
