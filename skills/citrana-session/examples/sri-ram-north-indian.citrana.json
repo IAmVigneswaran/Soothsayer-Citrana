@@ -1,0 +1,131 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:17:15.485Z",
+  "chartData": {
+    "chartType": "north-indian",
+    "lagnaHouse": 4,
+    "planetsByHouse": {
+      "1": [
+        {
+          "abbr": "Ju",
+          "label": "Ju",
+          "id": "270d4ca5-abf1-464e-80bf-c40e8bbb388d",
+          "color": "#ffa200",
+          "retrograde": false,
+          "rashiNumber": 4
+        },
+        {
+          "abbr": "Mo",
+          "label": "Mo",
+          "id": "2af9ac0b-c9d0-42cd-a306-a0699bd9830d",
+          "color": "#868484",
+          "retrograde": false,
+          "rashiNumber": 4
+        }
+      ],
+      "4": [
+        {
+          "abbr": "Sa",
+          "label": "Sa",
+          "id": "52e17ec1-3e44-4dc5-8b72-f9eeba3edbb4",
+          "color": "#3274b5",
+          "retrograde": false,
+          "rashiNumber": 7
+        }
+      ],
+      "6": [
+        {
+          "abbr": "Ra",
+          "label": "Ra",
+          "id": "4e5345c3-ec40-40f4-8317-aac06500bed1",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 9
+        }
+      ],
+      "7": [
+        {
+          "abbr": "Ma",
+          "label": "Ma",
+          "id": "2671daa7-2323-4f96-8c04-84a2a71a7ead",
+          "color": "#da3b26",
+          "retrograde": false,
+          "rashiNumber": 10
+        }
+      ],
+      "9": [
+        {
+          "abbr": "Su",
+          "label": "Su",
+          "id": "c0539b97-020b-4fda-bb19-b728588f22d4",
+          "color": "#e2792e",
+          "retrograde": false,
+          "rashiNumber": 12
+        },
+        {
+          "abbr": "Ve",
+          "label": "Ve",
+          "id": "891a8f80-afa2-4070-b6aa-84d957396271",
+          "color": "#eb539f",
+          "retrograde": false,
+          "rashiNumber": 12
+        }
+      ],
+      "10": [
+        {
+          "abbr": "Me",
+          "label": "Me",
+          "id": "d2b06d0b-cdae-4353-bb50-ea78238252fb",
+          "color": "#08b130",
+          "retrograde": false,
+          "rashiNumber": 1
+        }
+      ],
+      "12": [
+        {
+          "abbr": "Ke",
+          "label": "Ke",
+          "id": "9b03bc69-6b84-474c-96d8-6ea03fd6ce62",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 3
+        }
+      ]
+    }
+  },
+  "drawingData": [
+    {
+      "attrs": {
+        "x": 196.78962124999998,
+        "y": -50.80952,
+        "text": "Sri Ram\nD1",
+        "fontSize": 18,
+        "fontFamily": "Arial Black, Arial, sans-serif",
+        "fontWeight": "bold",
+        "fill": "#000000",
+        "draggable": true,
+        "name": "drawing-heading",
+        "align": "center",
+        "verticalAlign": "middle",
+        "padding": 4
+      },
+      "className": "Text"
+    }
+  ],
+  "pinnedAspects": [],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": false,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

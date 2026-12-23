@@ -1,0 +1,105 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:17:15.485Z",
+  "chartData": {
+    "chartType": "south-indian",
+    "lagnaHouse": 4,
+    "planetsByHouse": {
+      "1": [
+        {
+          "abbr": "பு",
+          "label": "பு",
+          "id": "3c6b9451-6be7-4a52-9086-4fbdd8272d79",
+          "color": "#08b130",
+          "retrograde": false
+        }
+      ],
+      "3": [
+        {
+          "abbr": "கே",
+          "label": "கே",
+          "id": "c3c3019b-0825-4ce8-bd5f-a16961248de3",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "4": [
+        {
+          "abbr": "குரு",
+          "label": "குரு",
+          "id": "dbcb65b3-c94a-4b13-af89-dc531fa6bf06",
+          "color": "#ffa200",
+          "retrograde": false
+        },
+        {
+          "abbr": "சந்",
+          "label": "சந்",
+          "id": "5dca4797-5e1d-487e-a132-3b2894fa2f7c",
+          "color": "#868484",
+          "retrograde": false
+        }
+      ],
+      "7": [
+        {
+          "abbr": "சனி",
+          "label": "சனி",
+          "id": "ccf73281-cc05-4abe-af83-657588bf3a13",
+          "color": "#3274b5",
+          "retrograde": false
+        }
+      ],
+      "9": [
+        {
+          "abbr": "ரா",
+          "label": "ரா",
+          "id": "70a9fdae-5019-4ddc-a98d-14b9c1d5b292",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "10": [
+        {
+          "abbr": "செவ்",
+          "label": "செவ்",
+          "id": "755f7516-6dbe-4c19-a7f0-27d9cc7b22fc",
+          "color": "#da3b26",
+          "retrograde": false
+        }
+      ],
+      "12": [
+        {
+          "abbr": "சூ",
+          "label": "சூ",
+          "id": "0a1406ab-2af0-4c85-bc0b-2a9f31150f3c",
+          "color": "#e2792e",
+          "retrograde": false
+        },
+        {
+          "abbr": "சுக்",
+          "label": "சுக்",
+          "id": "70423e18-6bcd-4686-8566-3a19e7853298",
+          "color": "#eb539f",
+          "retrograde": false
+        }
+      ]
+    },
+    "centerLabel": "Sri Ram\nD1"
+  },
+  "drawingData": [],
+  "pinnedAspects": [],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": false,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

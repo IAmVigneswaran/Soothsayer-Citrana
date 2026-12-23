@@ -1,0 +1,105 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:17:15.485Z",
+  "chartData": {
+    "chartType": "south-indian",
+    "lagnaHouse": 4,
+    "planetsByHouse": {
+      "1": [
+        {
+          "abbr": "Me",
+          "label": "Me",
+          "id": "cbe4e513-7ea7-4619-a7d7-4b758f842fd9",
+          "color": "#08b130",
+          "retrograde": false
+        }
+      ],
+      "3": [
+        {
+          "abbr": "Ke",
+          "label": "Ke",
+          "id": "a247771f-d35f-4fbe-b1ad-8704559a65ba",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "4": [
+        {
+          "abbr": "Ju",
+          "label": "Ju",
+          "id": "55190c28-bf74-4a63-bce8-d7965cd7b78a",
+          "color": "#ffa200",
+          "retrograde": false
+        },
+        {
+          "abbr": "Mo",
+          "label": "Mo",
+          "id": "77b1e9b3-bf34-4d60-9ac7-93b3f14701b5",
+          "color": "#868484",
+          "retrograde": false
+        }
+      ],
+      "7": [
+        {
+          "abbr": "Sa",
+          "label": "Sa",
+          "id": "1a27261d-3339-48e0-8d11-d6c0909a0da3",
+          "color": "#3274b5",
+          "retrograde": false
+        }
+      ],
+      "9": [
+        {
+          "abbr": "Ra",
+          "label": "Ra",
+          "id": "8f766892-2db9-49d4-b48a-49c6c7de5185",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "10": [
+        {
+          "abbr": "Ma",
+          "label": "Ma",
+          "id": "721b68f7-557e-4a09-833a-27f60002f2ea",
+          "color": "#da3b26",
+          "retrograde": false
+        }
+      ],
+      "12": [
+        {
+          "abbr": "Su",
+          "label": "Su",
+          "id": "cea10595-9614-43e9-8d41-4c504ed3e504",
+          "color": "#e2792e",
+          "retrograde": false
+        },
+        {
+          "abbr": "Ve",
+          "label": "Ve",
+          "id": "c7453ba0-c8c3-4b01-b0c7-c72e453f0b4a",
+          "color": "#eb539f",
+          "retrograde": false
+        }
+      ]
+    },
+    "centerLabel": "Sri Ram\nD1"
+  },
+  "drawingData": [],
+  "pinnedAspects": [],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": false,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

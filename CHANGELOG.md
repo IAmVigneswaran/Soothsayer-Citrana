@@ -39,6 +39,10 @@ Citrana 2.1.0 is built on a completely refactored codebase. It is now organised 
 - **Create a chart first** — drag a Graha onto an empty canvas, and a message shows you how to create a chart
 - **Leave Presentation View** — press **Escape**, or on touch devices, tap the screen and then the **X** in the top-right corner
 
+### AI skill
+
+- **Let an AI make your charts** — the new `skills` folder teaches your AI assistant to write session files. Give it the Graha positions, and open the result with **Open Session**. North and South Indian, in English, Tamil, or Hindi
+
 ### Bug fixes
 
 **Charts and Annotations**
@@ -47,6 +51,7 @@ Citrana 2.1.0 is built on a completely refactored codebase. It is now organised 
 - Text, headings, and the South Indian centre label keep their size, place, and style while you edit them, at any zoom
 - **Bold**, **Italic**, and **Normal** work again for text and headings
 - Pen strokes can be selected, edited, and deleted straight after drawing
+- Annotations on South Indian charts stay in place when you open a session on another screen, or resize the window and undo. For files saved before 2.1.0, open them in the same window size and save them again
 - Colours can still be changed when the colour picker fails to load
 
 **Files**

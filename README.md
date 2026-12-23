@@ -37,6 +37,7 @@ This codebase is developed using AI agents.
 - **Undo and Redo:** Up to 50 steps via toolbar buttons or **Ctrl+Z** / **Cmd+Z** and **Ctrl+Y** / **Cmd+Shift+Z**; tracks chart, Graha, and Annotation changes (not zoom, pan, laser strokes, or Presentation View)
 - **Save and Open Session:** Download or restore `.citrana.json` files — chart, Grahas, Annotations, and Options; Save As dialog before download; **Open Session** dialog before the file picker; save to any cloud storage and **Open Session** on another device to resume where you left off
 - **Export PNG:** High-resolution images with optional transparency; Save As dialog before download
+- **AI skill:** Teach your AI assistant to make charts for Citrana from the Graha positions you give it — see [skills/README.md](skills/README.md)
 - **Privacy:** Chart data stays in your browser — nothing is uploaded to our servers; refreshing starts a fresh session unless you save or export
 - **Keyboard shortcuts:** Tools (**K** laser, **I** Canvas Items, **D** Aspect Lines), Graha Library pages **1**–**5**, undo/redo, zoom when unlocked, and **Delete** (selected Graha first, then selected Annotation) — press `?` or `/` in the app for the full list
 
@@ -251,6 +252,7 @@ Use the toolbar buttons or **Ctrl+Z** / **Cmd+Z** (undo) and **Ctrl+Y** / **Cmd+
 Take your work with you: build a chart on mobile, save the file, and store it in any cloud service you already use — iCloud Drive, Google Drive, Dropbox, and so on. When you **Open Session** on another device or browser, your chart, Grahas, Annotations, and Options are restored.
 
 - **Included:** chart layout, Grahas, Annotations, and Options
+- **Made by an AI:** with the [skill](skills/README.md) in this repository, an AI assistant can write session files for you. [Ready-made examples](skills/citrana-session/examples) are there too
 - **Not included:** undo/redo history, active tool, laser pointer strokes, Presentation View, and zoom/pan
 
 **Export PNG** — a Save As dialog lets you edit the file name before export (default `citrana-chart-….png`). A progress dialog then prepares the image. Use the transparency toggle before export for a white or transparent background. By default, export follows the current viewport; with **Save Chart Only** enabled in Options, Save exports only the chart area.

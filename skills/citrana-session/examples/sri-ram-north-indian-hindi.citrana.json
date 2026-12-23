@@ -1,0 +1,131 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:17:15.485Z",
+  "chartData": {
+    "chartType": "north-indian",
+    "lagnaHouse": 4,
+    "planetsByHouse": {
+      "1": [
+        {
+          "abbr": "गुरु",
+          "label": "गुरु",
+          "id": "995e310a-aa47-4fdc-83b2-ea7361faf945",
+          "color": "#ffa200",
+          "retrograde": false,
+          "rashiNumber": 4
+        },
+        {
+          "abbr": "चंद्र",
+          "label": "चंद्र",
+          "id": "8986725e-dc06-4d38-96b7-3f92e9bc7b39",
+          "color": "#868484",
+          "retrograde": false,
+          "rashiNumber": 4
+        }
+      ],
+      "4": [
+        {
+          "abbr": "शनि",
+          "label": "शनि",
+          "id": "4815f1c8-79b7-44af-a9a2-658bf0f2802f",
+          "color": "#3274b5",
+          "retrograde": false,
+          "rashiNumber": 7
+        }
+      ],
+      "6": [
+        {
+          "abbr": "राहु",
+          "label": "राहु",
+          "id": "52268165-e911-4964-b48d-9c33aee769ae",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 9
+        }
+      ],
+      "7": [
+        {
+          "abbr": "मंगल",
+          "label": "मंगल",
+          "id": "e67ea905-3116-4145-89cc-7dcb27853dd0",
+          "color": "#da3b26",
+          "retrograde": false,
+          "rashiNumber": 10
+        }
+      ],
+      "9": [
+        {
+          "abbr": "सूर्य",
+          "label": "सूर्य",
+          "id": "7b2ad17f-75de-46c9-9a94-c4bb2048da85",
+          "color": "#e2792e",
+          "retrograde": false,
+          "rashiNumber": 12
+        },
+        {
+          "abbr": "शुक्र",
+          "label": "शुक्र",
+          "id": "e251aec5-bb41-4c8a-a63c-305029643ca4",
+          "color": "#eb539f",
+          "retrograde": false,
+          "rashiNumber": 12
+        }
+      ],
+      "10": [
+        {
+          "abbr": "बुद्ध",
+          "label": "बुद्ध",
+          "id": "94276b16-e4f2-491c-8838-640b5a5a5b0e",
+          "color": "#08b130",
+          "retrograde": false,
+          "rashiNumber": 1
+        }
+      ],
+      "12": [
+        {
+          "abbr": "केतु",
+          "label": "केतु",
+          "id": "315b1dd2-405f-4c7f-9dc8-2f888153e2ce",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 3
+        }
+      ]
+    }
+  },
+  "drawingData": [
+    {
+      "attrs": {
+        "x": 196.78962124999998,
+        "y": -50.80952,
+        "text": "Sri Ram\nD1",
+        "fontSize": 18,
+        "fontFamily": "Arial Black, Arial, sans-serif",
+        "fontWeight": "bold",
+        "fill": "#000000",
+        "draggable": true,
+        "name": "drawing-heading",
+        "align": "center",
+        "verticalAlign": "middle",
+        "padding": 4
+      },
+      "className": "Text"
+    }
+  ],
+  "pinnedAspects": [],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": false,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

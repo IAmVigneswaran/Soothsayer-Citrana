@@ -82,6 +82,11 @@ const CitranaSession = (() => {
             throw new Error('Session file contains an invalid centre label.');
         }
 
+        const isPlace = (value) => isPlainObject(value) && Number.isFinite(value.x) && Number.isFinite(value.y);
+        if (!isOptional(chartData.origin, isPlace)) {
+            throw new Error('Session file contains an invalid chart position.');
+        }
+
         return true;
     }
 

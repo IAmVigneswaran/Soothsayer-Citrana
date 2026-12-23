@@ -22,6 +22,7 @@ def test_open_saved_file(app, path):
     open_file(app, path)
 
     data = app.js("app.captureHistoryState()")
+    data["chartData"].pop("origin", None)  # not in files from before 2.1.0
     assert data["chartData"] == saved["chartData"]
     assert app.drawings() == ["arrow", "heading", "line", "pen", "text"]
     assert app.js("app.getDrawingShapes().find((s) => s.name() === 'drawing-text').text()") == "Old note"

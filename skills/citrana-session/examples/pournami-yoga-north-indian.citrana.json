@@ -1,0 +1,135 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:21:21.083Z",
+  "chartData": {
+    "chartType": "north-indian",
+    "lagnaHouse": 4,
+    "planetsByHouse": {
+      "2": [
+        {
+          "abbr": "Ju",
+          "label": "Ju",
+          "id": "6966e12b-f9bb-4213-9d2c-9a284431155a",
+          "color": "#ffa200",
+          "retrograde": false,
+          "rashiNumber": 5
+        }
+      ],
+      "4": [
+        {
+          "abbr": "Me",
+          "label": "Me",
+          "id": "025c1306-3f56-4212-8306-933bd437e5ed",
+          "color": "#08b130",
+          "retrograde": false,
+          "rashiNumber": 7
+        }
+      ],
+      "5": [
+        {
+          "abbr": "Su",
+          "label": "Su",
+          "id": "ee7da690-2e3d-44ea-ad1f-6d996c4a96b9",
+          "color": "#e2792e",
+          "retrograde": false,
+          "rashiNumber": 8
+        }
+      ],
+      "6": [
+        {
+          "abbr": "Ve",
+          "label": "Ve",
+          "id": "8de0aa19-0cc2-4de9-a63a-5404134ebf1b",
+          "color": "#eb539f",
+          "retrograde": false,
+          "rashiNumber": 9
+        },
+        {
+          "abbr": "Ke",
+          "label": "Ke",
+          "id": "c4b63b12-8b36-4cf0-b1cf-d54d0bdbc09d",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 9
+        }
+      ],
+      "8": [
+        {
+          "abbr": "Ma",
+          "label": "Ma",
+          "id": "0b1b7e46-07d0-4f60-9099-b1ff026ddc7d",
+          "color": "#da3b26",
+          "retrograde": false,
+          "rashiNumber": 11
+        }
+      ],
+      "9": [
+        {
+          "abbr": "Sa",
+          "label": "Sa",
+          "id": "5c4b818e-fd18-4fe9-85d3-04d1a1007c4d",
+          "color": "#3274b5",
+          "retrograde": false,
+          "rashiNumber": 12
+        }
+      ],
+      "11": [
+        {
+          "abbr": "Mo",
+          "label": "Mo",
+          "id": "d74a6fff-5574-4529-801e-113df79b4df5",
+          "color": "#868484",
+          "retrograde": false,
+          "rashiNumber": 2
+        }
+      ],
+      "12": [
+        {
+          "abbr": "Ra",
+          "label": "Ra",
+          "id": "0ff2e69e-d2c8-4f9e-b1b6-0ebd37fe837a",
+          "color": "#4c4b4b",
+          "retrograde": false,
+          "rashiNumber": 3
+        }
+      ]
+    }
+  },
+  "drawingData": [
+    {
+      "attrs": {
+        "x": 161.32135953124998,
+        "y": -32.80952,
+        "text": "Pournami Yoga",
+        "fontSize": 18,
+        "fontFamily": "Arial Black, Arial, sans-serif",
+        "fontWeight": "bold",
+        "fill": "#000000",
+        "draggable": true,
+        "name": "drawing-heading",
+        "align": "center",
+        "verticalAlign": "middle",
+        "padding": 4
+      },
+      "className": "Text"
+    }
+  ],
+  "pinnedAspects": [
+    "d74a6fff-5574-4529-801e-113df79b4df5"
+  ],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": true,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

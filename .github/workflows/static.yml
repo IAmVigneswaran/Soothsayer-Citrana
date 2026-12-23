@@ -11,6 +11,7 @@ on:
       - '**/.gitignore'     # .gitignore files anywhere in the repo
       - 'scripts/**'        # local development scripts
       - 'tests/**'          # browser tests
+      - 'skills/**'         # instructions for AI assistants
 
   # Manual redeploy from Actions tab (main branch only; see job `if`)
   workflow_dispatch:

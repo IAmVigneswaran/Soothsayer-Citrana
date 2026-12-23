@@ -112,6 +112,12 @@ Soothsayer-Citrana/
 │   ├── conftest.py                  Set-up, and --part
 │   ├── build_minified.py            The minified site, for GitHub
 │   └── files/                       Sessions saved by released versions
+├── skills/
+│   ├── README.md                    How to use them
+│   └── citrana-session/             Teaches an AI to make session files
+│       ├── SKILL.md
+│       ├── session.py               Makes and checks files
+│       └── examples/
 ├── .github/workflows/
 │   ├── tests.yml   static.yml   codeql.yml
 ├── AGENT.md   ARCHITECTURE.md   README.md   CHANGELOG.md
@@ -264,11 +270,14 @@ Labels from very old charts may end in `ᵣ`. It is removed when they are read, 
     chartType: 'south-indian',      // or 'north-indian', or null
     lagnaHouse: 1,                  // South: a Bhava. North: a Rashi
     planetsByHouse: { 1: [ /* Grahas */ ] },
-    centerLabel: 'Rashi Chart 1\nD1' // South only
+    centerLabel: 'Rashi Chart 1\nD1', // South only
+    origin: { x: 340, y: 100 }       // South only: where the chart stood
   },
   drawingData: [ /* Konva nodes: { className, attrs } */ ]
 }
 ```
+
+Annotations are saved by their place on the canvas, so the chart has to come back to the same place. The North Indian chart always has one. The South Indian chart is drawn in the middle of the window, so it saves its `origin`. Files from before 2.1.0 have none, and it is placed for the present window.
 
 Arrows also keep `arrowAnchors` and the size of their head; pen strokes keep `penTaperPoints`, `penTaperWidths`, `penStrokeColor`, and `penBaseWidth`.
 
@@ -297,6 +306,7 @@ Arrows also keep `arrowAnchors` and the size of their head; pen strokes keep `pe
 - `validate()` refuses a file that is damaged or that Citrana does not know, before anything on the canvas changes. Add a check for every new field.
 - IDs may only hold letters, digits, `_`, and `-`. Everything else in a file is untrusted text: escape it before it goes into `innerHTML`.
 - Save a file from each chart type in `tests/files/`.
+- Update `skills/citrana-session/`, which writes these files too. `test_skill.py` compares it with the app.
 
 ## State
 

@@ -94,6 +94,7 @@ Work on `dev`. Before you finish a change:
 | `assets/images/`, `assets/svgs/`, `assets/favicon/` | Logos, hints (`hint-*.png`), tutorial GIFs, icons, and `manifest.json` |
 | `scripts/` | `local-server.sh`, `local-tests.sh`, and `lib/common.sh`, which both use |
 | `tests/` | Browser tests, their helpers, and `files/`: sessions saved by released versions |
+| `skills/` | Instructions for AI assistants that make charts for users: [skills/README.md](skills/README.md). `citrana-session/` holds `SKILL.md`, `session.py`, and examples |
 | `.github/workflows/` | `tests.yml`, `static.yml` (deploy), and `codeql.yml` |
 | `robots.txt`, `sitemap.xml` | For search engines |
 
@@ -581,7 +582,7 @@ Small windows (confirmation, export) use 24 px, and 20 px on phones.
 
 | To… | Change |
 |-----|--------|
-| Add a Graha to the library | A line in `PAGES`, `citrana-graha-data.js` |
+| Add a Graha to the library | A line in `PAGES`, `citrana-graha-data.js`, and the same in `skills/citrana-session/` (`session.py` and `SKILL.md`) |
 | Change how Grahas look or behave on the chart | `citrana-chart-grahas.js` — both charts at once |
 | Change Bhava borders, colours, or numbers | The South or North template |
 | Change an aspect rule | `RULES`, `CHOICES`, `GRAHAS` in `citrana-aspects.js` |
@@ -591,7 +592,7 @@ Small windows (confirmation, export) use 24 px, and 20 px on phones.
 | Add an option | `app.options` in `citrana-app.js`; a setter in `citrana-app-options.js`; a row in `index.html`; `capture()`, `applyOptions()`, and `validateOptions()` in `citrana-session.js`, as **optional** |
 | Add a menu action | `handleAction()` and a menu in `citrana-context-menu.js`; a button in `citrana-items-menu.js`, and decide whether the panel stays open |
 | Make a change undoable | `app.recordHistory('Label')` after it. The data must be in `getChartData()` or a `drawing-*` node |
-| Save something new in a session | See [Session file](ARCHITECTURE.md#session-file) |
+| Save something new in a session | See [Session file](ARCHITECTURE.md#session-file), and update `skills/citrana-session/` |
 | Add a shortcut | `handleCanvasKey()` in `citrana-app-shortcuts.js`; the list in Help; [Keyboard](#keyboard) |
 | Add a window | Markup with `role="dialog"` in `index.html`; `openModal()` and `closeModal()`; `isModalBlockingShortcuts()` |
 | Tell the user something | `app.showAlertDialog()` |
@@ -633,7 +634,7 @@ Small windows (confirmation, export) use 24 px, and 20 px on phones.
 | Workflow | Runs on | Does |
 |----------|---------|------|
 | `tests.yml` | Pushes to `dev`, pull requests into `main` | Chrome, Firefox, Safari's engine, iPhone size, and the minified build, each shared between three machines (`--part 1/3`). **All tests passed** is the check that `main` requires |
-| `static.yml` | Pushes to `main`, unless only docs, scripts, or tests changed | Minifies the CSS and every `citrana-*.js`, points `index.html` at the results, and deploys to GitHub Pages |
+| `static.yml` | Pushes to `main`, unless only docs, scripts, tests, or skills changed | Minifies the CSS and every `citrana-*.js`, points `index.html` at the results, and deploys to GitHub Pages |
 | `codeql.yml` | Pushes to `main`, pull requests into it, and every Saturday | Security analysis |
 
 `tests/build_minified.py` reads its steps from `static.yml` by name. When you rename a step there, change `STEPS`.

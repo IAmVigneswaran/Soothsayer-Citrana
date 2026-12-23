@@ -44,14 +44,23 @@ class SouthIndianChartTemplate extends ChartTemplate {
 
     // --- Drawing ---
 
-    createChart({ initialLagna = 1, skipZoomToFit = false } = {}) {
+    /**
+     * @param {object} [options]
+     * @param {{ x: number, y: number }} [options.origin] - top left corner of a saved chart. Annotations
+     *   are saved by their place on the canvas, so the chart must return to where it was drawn. A new
+     *   one goes in the middle of the window.
+     */
+    createChart({ initialLagna = 1, skipZoomToFit = false, origin = null } = {}) {
         this.clearChart();
         this.lagnaHouse = initialLagna;
         this.chartGroup = new Konva.Group({ name: 'south-indian-chart' });
 
         const { CHART_SIZE, HOUSE_SIZE, GRID, DRAWING_ORDER } = SouthIndianChartTemplate;
-        const startX = (this.stage.width() - CHART_SIZE) / 2;
-        const startY = (this.stage.height() - CHART_SIZE) / 2;
+        this.origin = origin ?? {
+            x: (this.stage.width() - CHART_SIZE) / 2,
+            y: (this.stage.height() - CHART_SIZE) / 2
+        };
+        const { x: startX, y: startY } = this.origin;
         DRAWING_ORDER.forEach((houseNumber) => {
             const [column, row] = GRID[houseNumber];
             this.createHouse(startX + column * HOUSE_SIZE, startY + row * HOUSE_SIZE, houseNumber);
@@ -272,7 +281,7 @@ class SouthIndianChartTemplate extends ChartTemplate {
     // --- Saving and restoring ---
 
     getChartData() {
-        return { ...super.getChartData(), centerLabel: this.getLabel()?.text() ?? null };
+        return { ...super.getChartData(), centerLabel: this.getLabel()?.text() ?? null, origin: { ...this.origin } };
     }
 
     restoreExtras(data) {

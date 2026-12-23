@@ -48,7 +48,7 @@ const CitranaChartSaving = {
             // Sessions of the first version kept everything about each Bhava
             const planetsByHouse = data.planetsByHouse || this.extractSerializablePlanets(data.houseData || {});
 
-            this.createChart({ initialLagna: lagnaHouse, skipZoomToFit: true });
+            this.createChart({ initialLagna: lagnaHouse, skipZoomToFit: true, origin: data.origin });
             this.restoreSavedPlanets(planetsByHouse);
             this.setLagnaHouse(lagnaHouse, { skipSnapshot: true });
             this.restoreExtras(data);

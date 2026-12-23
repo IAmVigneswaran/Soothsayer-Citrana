@@ -1,0 +1,105 @@
+{
+  "format": "citrana-session",
+  "version": 1,
+  "exportedAt": "2026-12-23T11:17:15.485Z",
+  "chartData": {
+    "chartType": "south-indian",
+    "lagnaHouse": 4,
+    "planetsByHouse": {
+      "1": [
+        {
+          "abbr": "बुद्ध",
+          "label": "बुद्ध",
+          "id": "6039c1f8-b18c-4a4c-a5d4-dd675c00aac1",
+          "color": "#08b130",
+          "retrograde": false
+        }
+      ],
+      "3": [
+        {
+          "abbr": "केतु",
+          "label": "केतु",
+          "id": "d579da03-bfb4-4840-9497-8c0635c89142",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "4": [
+        {
+          "abbr": "गुरु",
+          "label": "गुरु",
+          "id": "3e7a7ec6-a929-4df0-ad2c-4d8d6c4867a8",
+          "color": "#ffa200",
+          "retrograde": false
+        },
+        {
+          "abbr": "चंद्र",
+          "label": "चंद्र",
+          "id": "b95a42e4-231a-4f81-81c2-77f1fe9f4e3c",
+          "color": "#868484",
+          "retrograde": false
+        }
+      ],
+      "7": [
+        {
+          "abbr": "शनि",
+          "label": "शनि",
+          "id": "0fc02007-622f-4158-8900-daf553362c60",
+          "color": "#3274b5",
+          "retrograde": false
+        }
+      ],
+      "9": [
+        {
+          "abbr": "राहु",
+          "label": "राहु",
+          "id": "d448979c-3f94-4f0b-807d-8dd613cd5cfd",
+          "color": "#4c4b4b",
+          "retrograde": false
+        }
+      ],
+      "10": [
+        {
+          "abbr": "मंगल",
+          "label": "मंगल",
+          "id": "936fda0e-e8da-4fe8-b37e-c39977d00964",
+          "color": "#da3b26",
+          "retrograde": false
+        }
+      ],
+      "12": [
+        {
+          "abbr": "सूर्य",
+          "label": "सूर्य",
+          "id": "284b5868-869c-4bcb-969a-33eaebd60dcf",
+          "color": "#e2792e",
+          "retrograde": false
+        },
+        {
+          "abbr": "शुक्र",
+          "label": "शुक्र",
+          "id": "68473a26-6771-496d-b431-f86208d18b9c",
+          "color": "#eb539f",
+          "retrograde": false
+        }
+      ]
+    },
+    "centerLabel": "Sri Ram\nD1"
+  },
+  "drawingData": [],
+  "pinnedAspects": [],
+  "options": {
+    "northHideIndicators": false,
+    "southHideIndicators": false,
+    "saveChartOnly": false,
+    "showAspectLines": false,
+    "animateAspectLines": true,
+    "linkRahuKetu": true,
+    "rahuKetuAspects": [
+      3,
+      11
+    ],
+    "maandiAspects": [],
+    "zoomStep": "fine"
+  }
+}

@@ -64,6 +64,7 @@ The tests use [Playwright](https://playwright.dev/python/) and live in `tests/`.
 | `test_loading.py` | Loading bar on the first visit: real progress, missing files, closing early |
 | `test_inline_editor.py` | Text looks the same, pixel by pixel, while it is edited as on the canvas |
 | `test_snap.py` | Holding Shift to snap arrows and lines to 15° |
+| `test_skill.py` | The AI skill in `skills/`: its charts open as asked, and it knows every Graha |
 | `test_rare.py` | Rare situations: failures, and clicks and keys at unusual moments |
 | `test_details.py` | Everyday editing with a mouse: saving, cancelling, handles, colours |
 | `test_touch.py` | Gestures on the canvas, library, menus, and toolbars |
