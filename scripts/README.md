@@ -58,6 +58,7 @@ The tests use [Playwright](https://playwright.dev/python/) and live in `tests/`.
 | `test_library.py` | All 60 Grahas, pages, dragging by mouse and touch, hiding and moving the library |
 | `test_drawing.py` | Drawing, moving, styling, and deleting Annotations |
 | `test_paths.py` | How the Aspect Lines are planned: around names, few crossings, always the same |
+| `test_origins.py` | All lines of a Graha start at one point, in every Bhava, language, and situation |
 | `test_arrowheads.py` | Where the arrowheads end: deep in the Bhava, clear of names and numbers |
 | `test_flow.py` | Flowing dots and gliding lines: direction, speed, and staying still when asked |
 | `test_loading.py` | Loading bar on the first visit: real progress, missing files, closing early |

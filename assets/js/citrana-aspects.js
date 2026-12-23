@@ -191,11 +191,11 @@ const CitranaAspects = (() => {
         ));
     }
 
-    /** Where a Graha's text sits: its centre and width. A dragged one counts as in the middle. */
+    /** Where a Graha's text sits: its centre and size. A dragged one counts as in the middle. */
     function getAnchor(graha, chartGroup, outline) {
         const text = chartGroup.findOne((node) => node._planetId === graha.id && node._textCentre);
-        const width = text ? text.width() : 30;
-        return { ...(graha === dragged || !text ? getCentre(outline) : text._textCentre), width };
+        const { width, height } = text ? text.size() : { width: 30, height: 20 };
+        return { ...(graha === dragged || !text ? getCentre(outline) : text._textCentre), width, height };
     }
 
     /** Boxes around every name, for lines to go around. The dragged one is off the chart for now. */

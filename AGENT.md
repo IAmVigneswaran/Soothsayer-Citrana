@@ -53,7 +53,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [Citrana Device](#citrana-device-citrana-devicejs---39-lines)
    - [Citrana Rashis](#citrana-rashis-citrana-rashisjs---49-lines)
    - [Citrana Selection](#citrana-selection-citrana-selectionjs---99-lines)
-   - [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---535-lines)
+   - [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---624-lines)
    - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---639-lines)
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---273-lines)
@@ -266,7 +266,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-app-history.js` | ~266 | Undo, redo, and session files: capturing and restoring the canvas |
 | `assets/js/citrana-app-screen.js` | ~287 | Presentation View, toolbar scrolling, mobile browser fixes |
 | `assets/js/citrana-arrow.js` | ~224 | Arrow tool and unified filled-arrow geometry |
-| `assets/js/citrana-aspect-paths.js` | ~535 | Plans where the Aspect Lines run |
+| `assets/js/citrana-aspect-paths.js` | ~624 | Plans where the Aspect Lines run |
 | `assets/js/citrana-aspects.js` | ~639 | Graha aspect rules and Aspect Lines |
 | `assets/js/citrana-canvas-hints.js` | ~396 | Blank-canvas onboarding hint overlay |
 | `assets/js/citrana-chart-coordinator.js` | ~322 | Chart type management |
@@ -808,7 +808,7 @@ Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the select
 - `sync()` rebuilds the lines from the current chart; nothing is stored. Called from `app.notifyCanvasSelectionChanged()` and `app.recordHistory()`, so new features that use either need no extra work
 - `previewDrag()` / `finishDrag()`: live lines while dragging, using the same `resolveDropHouse()` as the drop itself
 - **Pins** (`togglePin()`, `pinAll()`, `setPins()`, `getPins()`): Graha IDs whose lines stay up next to the selected Graha's. IDs survive moves, undo, and Lagna changes, so nothing else needs updating. Set by Shift-click (`toggleWithSelection()`, which also keeps the Graha selected before it), the Graha menu, or Canvas Items; pinning turns **Show Aspect Lines** on. Saved as `pinnedAspects` in sessions; not in undo or `localStorage`
-- Lines are planned by [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---535-lines); the result is kept in `lastLayout` until the chart changes, so selecting and pinning cost almost nothing
+- Lines are planned by [Citrana Aspect Paths](#citrana-aspect-paths-citrana-aspect-pathsjs---624-lines); the result is kept in `lastLayout` until the chart changes, so selecting and pinning cost almost nothing
 - `createTints()` / `sliceEqually()`: an aspected Bhava is tinted in the Graha's colour. Several Grahas share it in vertical bands of equal area, ordered like their arrowheads, so colours never mix. The outline itself is cut, so squares, diamonds, and triangles all work
 - **Movement** (`animate()`, one loop that stops by itself), while **Animate Aspect Lines** (`options.animateAspectLines`, `localStorage.citrana_animate_aspect_lines` `'0'` when off) is on. Nothing else turns it off: by choice, `prefers-reduced-motion` (such as Windows **Animation effects**) is not followed here:
   - **Flowing dots**: moves `dashOffset` about 30 times a second
@@ -816,14 +816,16 @@ Graha aspects (Drishti), shown as dotted arrows and tinted Bhavas for the select
   - Draws with `layer.drawScene()`, which skips the hit areas and costs about 1 ms. `restForExport()` puts everything in its place before a PNG
 - Drawn in one non-listening `aspect-lines` group inside the chart group, below Grahas; not part of sessions or undo
 
-### Citrana Aspect Paths (citrana-aspect-paths.js - ~535 lines)
+### Citrana Aspect Paths (citrana-aspect-paths.js - ~624 lines)
 Plans where the Aspect Lines run. Knows nothing about Grahas or Konva: it gets the arrows, Bhavas, names, and number boxes, and gives each arrow a `curve`.
 
 - `plan(arrows, scene, isQuick)`: plans the arrows of **every** Graha with aspects, shown or not, so selecting or pinning one never moves another's lines
 - `getOptions()`: for each bundle (arrows from one Bhava to another), tries many layouts (`CANDIDATES`: spacing, lane, bow, and depth) and keeps the best. `COST` lists what is wrong with a line and how much it matters: wrong Bhava, over an edge, on or through a name or number, too near the edge, crossing another line
 - `choose()`: picks one option per bundle so that all are best **together**, going over the chart again until nothing can improve, from several starting orders
 - `EFFORT`: `quick` while dragging, `thorough` at rest. Always counted in work, never in time, so every device draws the same chart the same way. Never add randomness or a time limit here
-- Lines start right beside their own Graha's text, always at the same distance, and end deep inside the aspected Bhava, just before any name
+- `getOrigin()`: **all lines of a Graha start at one point**, right beside, below, or above its text, always at the same distance. Chosen once per Graha, with every Bhava it aspects in mind, so its lines cannot start apart. `getStart()` only decides how each line leaves that point (`clear` swings it out past names)
+- Lines of one Graha fan apart (`sideBySide`), and no line passes another Graha's origin (`throughOrigin`), where it would look like one of its own
+- Lines end deep inside the aspected Bhava, just before any name
 
 ### Citrana Annotation Fonts (citrana-annotation-fonts.js - ~158 lines)
 Normal vs Hand-written typography for Text and Heading Annotations.

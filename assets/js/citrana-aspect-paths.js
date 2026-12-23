@@ -19,6 +19,10 @@ const CitranaAspectPaths = (() => {
     const NAME_GAP = 9;
     /** Space between a line and a name it passes. */
     const PASSING_GAP = 3;
+    /** Space between a line and the point where another Graha's lines start. */
+    const ORIGIN_GAP = 8;
+    /** Lines of one Graha closer than this look like one. */
+    const FAN_GAP = 11;
     /** Lines passing this close to the middle of the chart go around it. */
     const MIDDLE_ZONE = 45;
 
@@ -37,11 +41,18 @@ const CitranaAspectPaths = (() => {
         tipsMeet: 200,
         headOnNumber: 80,
         headOnName: 60,
-        throughName: 40,
+        throughName: 60,
+        throughOwnName: 90,
+        throughOrigin: 30, // where another Graha's lines start, as if they belonged together
         headOnLine: 25,
         throughNumber: 12,
         throughLabel: 12,
-        crossing: 8
+        sideBySide: 10, // for each part where two lines of one Graha look like one
+        crossing: 8,
+        // Only for choosing where the lines of a Graha start
+        originOnName: 300,
+        notBeside: 6,
+        length: 0.05
     };
 
     /**
@@ -135,6 +146,8 @@ const CitranaAspectPaths = (() => {
         return from < to;
     }
 
+    const haveSameOrigin = (a, b) => a.points[0].x === b.points[0].x && a.points[0].y === b.points[0].y;
+
     /**
      * How often two lines cross. This runs many thousands of times for one chart, so it is
      * written out in plain numbers and skips everything that is not near.
@@ -148,6 +161,7 @@ const CitranaAspectPaths = (() => {
         };
         const isNear = (p, q) => !((p.x < near.left && q.x < near.left) || (p.x > near.right && q.x > near.right)
             || (p.y < near.top && q.y < near.top) || (p.y > near.bottom && q.y > near.bottom));
+        const isSameGraha = haveSameOrigin(a, b);
         let count = 0;
         for (let i = 1; i < a.points.length; i += 1) {
             const p = a.points[i - 1];
@@ -162,7 +176,8 @@ const CitranaAspectPaths = (() => {
             for (let j = 1; j < b.points.length; j += 1) {
                 const s = b.points[j];
                 const isNowLeft = dx * (s.y - p.y) - dy * (s.x - p.x) > 0;
-                if (isNowLeft !== isLeft) {
+                // Lines of one Graha meet where they start, which is no crossing
+                if (isNowLeft !== isLeft && !(isSameGraha && i === 1 && j === 1)) {
                     const r = b.points[j - 1];
                     const ex = s.x - r.x;
                     const ey = s.y - r.y;
@@ -198,24 +213,77 @@ const CitranaAspectPaths = (() => {
 
     // --- One line ---
 
+    const getTextBox = ({ x, y, width, height }) => (
+        { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 }
+    );
+
+    /** Places right beside, below, and above a Graha's text, all at the same distance from it. */
+    function getPossibleOrigins({ x, y, width, height }) {
+        const [across, down] = [width / 2 + TEXT_GAP, height / 2 + TEXT_GAP];
+        return [
+            { x: x + across, y, side: 1 },
+            { x: x - across, y, side: -1 },
+            { x, y: y + down, side: 0 },
+            { x, y: y - down, side: 0 }
+        ];
+    }
+
     /**
-     * Where a line leaves its Graha: right beside the text and level with it, on the side facing
-     * the target. The distance is the same for every Graha, however many share the Bhava.
-     * `clear` is how far it then runs sideways, to pass any Grahas above or below it.
-     * @param {{ x: number, y: number, width: number }} anchor
+     * How a line leaves its origin for one Bhava. It may first have to run sideways (`clear`), to
+     * pass Grahas above or below it, or to turn back around its own text.
      * @param {object[]} neighbours - anchors of the Grahas with aspects in the same Bhava
      */
-    function getStart(anchor, neighbours, target, middle) {
-        const across = Math.abs(target.x - anchor.x) > 30 ? target.x - anchor.x : middle.x - anchor.x;
-        const side = across < 0 ? -1 : 1;
+    function getStart(origin, anchor, neighbours, target) {
+        const { x, y, side } = origin;
+        if (side === 0) {
+            // From below to a Bhava higher up, or the other way: swing out past the text first
+            const turnsBack = (target.y - y) * (y - anchor.y) < 0;
+            return { x, y, clear: turnsBack ? Math.sign(target.x - x || 1) * (anchor.width / 2 + TEXT_GAP * 2) : 0 };
+        }
         const isBelow = target.y > anchor.y;
         const passed = neighbours.filter((other) => (isBelow ? other.y > anchor.y : other.y < anchor.y));
         const widest = Math.max(0, ...passed.map((other) => other.width - anchor.width));
-        return {
-            x: anchor.x + side * (anchor.width / 2 + TEXT_GAP),
-            y: anchor.y,
-            clear: side * (passed.length * TEXT_GAP * 1.6 + widest / 2)
-        };
+        const turnsBack = (target.x - anchor.x) * side < 0 && Math.abs(target.x - anchor.x) > Math.abs(target.y - anchor.y);
+        return { x, y, clear: side * (passed.length * TEXT_GAP * 1.6 + widest / 2 + (turnsBack ? TEXT_GAP * 2 : 0)) };
+    }
+
+    /**
+     * The one point where all lines of a Graha start. Each possible place is tried with every
+     * Bhava it aspects, and the one from which they all leave most freely wins.
+     * @param {object[]} own - all arrows of one Graha
+     * @returns {{ x: number, y: number, side: number }}
+     */
+    function getOrigin(own, neighbours, scene) {
+        const { anchor, id, from } = own[0];
+        const home = getOutline(scene.houses[from]);
+        const text = getTextBox(anchor);
+        const others = scene.names.filter((name) => name.id !== id);
+        let best = null;
+        let bestCost = Infinity;
+        getPossibleOrigins(anchor).forEach((origin) => {
+            let cost = origin.side === 0 ? COST.notBeside : 0;
+            cost += isInside(home, origin) ? 0 : COST.outsideChart;
+            cost += others.some((name) => isOnBox(grow(name, PASSING_GAP), origin)) ? COST.originOnName : 0;
+            cost += scene.boxes.some((box) => isOnBox(box, origin)) ? COST.originOnName : 0;
+            own.forEach(({ to }) => {
+                const outline = getOutline(scene.houses[to]);
+                const start = getStart(origin, anchor, neighbours, getCentre(outline));
+                cost += Math.min(...[0.2, 0.34].map((bow) => {
+                    const points = getPoints(getPath(start, outline, scene.middle, 0, bow).at, 1, COARSE_STEPS);
+                    const passes = (box) => points.some((point, i) => i > 0 && segmentHits(box, points[i - 1], point));
+                    const length = points.reduce((sum, point, i) => (
+                        i === 0 ? 0 : sum + Math.hypot(point.x - points[i - 1].x, point.y - points[i - 1].y)), 0);
+                    // Names in the aspected Bhava do not count: the line stops before them
+                    return (passes(text) ? COST.throughOwnName : 0) + length * COST.length
+                        + others.filter((name) => name.house !== to && passes(name)).length * COST.throughName;
+                }));
+            });
+            if (cost < bestCost) {
+                best = origin;
+                bestCost = cost;
+            }
+        });
+        return best;
     }
 
     /**
@@ -306,7 +374,7 @@ const CitranaAspectPaths = (() => {
     }).sort((a, b) => a.cost - b.cost);
 
     /** Faults of one line by itself, whatever else is on the chart. */
-    function getOwnFaults(line, { outline, reach, chart, boxes, names, label }, id) {
+    function getOwnFaults(line, { outline, reach, chart, boxes, names, label, origins }, arrow) {
         const { points, bounds, tip } = line;
         if (!isInside(outline, tip)) {
             return COST.wrongBhava;
@@ -324,12 +392,14 @@ const CitranaAspectPaths = (() => {
             cost += corners.some((corner) => isOnBox(box, corner)) ? COST.headOnNumber : 0;
             cost += passes(box) ? COST.throughNumber : 0;
         });
-        names.forEach((name) => {
-            if (name.id === id) {
-                return;
-            }
+        cost += passes(getTextBox(arrow.anchor)) ? COST.throughOwnName : 0;
+        names.filter((name) => name.id !== arrow.id).forEach((name) => {
             cost += corners.some((corner) => isOnBox(name, corner)) ? COST.headOnName : 0;
             cost += passes(grow(name, PASSING_GAP)) ? COST.throughName : 0;
+        });
+        origins.forEach(({ x, y }, id) => {
+            const box = grow({ left: x, right: x, top: y, bottom: y }, ORIGIN_GAP);
+            cost += id !== arrow.id && passes(box) ? COST.throughOrigin : 0;
         });
         return cost + (label && passes(label) ? COST.throughLabel : 0);
     }
@@ -337,6 +407,13 @@ const CitranaAspectPaths = (() => {
     const isTipOnLine = (a, b) => isOnBox(grow(b.bounds, HEAD_LENGTH), a.tip)
         && b.points.some((point, i) => i > 0
             && getSquaredDistance(a.tip, b.points[i - 1].x, b.points[i - 1].y, point.x, point.y) < HEAD_LENGTH ** 2);
+
+    /** In how many places two lines of one Graha still run together, once they have left it. */
+    function countSideBySide(a, b) {
+        const isClose = (point, line) => line.points.some((next, i) => i > 0
+            && getSquaredDistance(point, line.points[i - 1].x, line.points[i - 1].y, next.x, next.y) < FAN_GAP ** 2);
+        return [5, 8, 11, 14, 17].filter((i) => isClose(a.points[i], b) || isClose(b.points[i], a)).length;
+    }
 
     /** Faults between two lines. The same whichever comes first. */
     function getSharedFaults(a, b) {
@@ -349,6 +426,7 @@ const CitranaAspectPaths = (() => {
         } else if (isTipOnLine(a, b) || isTipOnLine(b, a)) {
             cost += COST.headOnLine;
         }
+        cost += haveSameOrigin(a, b) ? countSideBySide(a, b) * COST.sideBySide : 0;
         return cost + countCrossings(a, b) * COST.crossing;
     }
 
@@ -387,7 +465,7 @@ const CitranaAspectPaths = (() => {
                 if (total >= COST.headOverEdge) {
                     return;
                 }
-                total += getOwnFaults(line, { ...scene, outline, reach }, bundle[n].id);
+                total += getOwnFaults(line, { ...scene, outline, reach }, bundle[n]);
                 lines.slice(0, n).forEach((other) => {
                     total += getSharedFaults(line, other);
                 });
@@ -494,6 +572,18 @@ const CitranaAspectPaths = (() => {
         const chart = { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
         const whole = { ...scene, middle, chart };
 
+        const getNeighbours = (from) => (
+            [...new Set(arrows.filter((arrow) => arrow.from === from).map((arrow) => arrow.anchor))]
+        );
+        const origins = new Map();
+        arrows.forEach(({ id, from }) => {
+            if (!origins.has(id)) {
+                origins.set(id, getOrigin(arrows.filter((arrow) => arrow.id === id), getNeighbours(from), whole));
+            }
+        });
+
+        whole.origins = origins;
+
         const bundles = new Map();
         arrows.forEach((arrow) => {
             const key = `${arrow.from}-${arrow.to}`;
@@ -505,9 +595,8 @@ const CitranaAspectPaths = (() => {
             const { from, to } = bundle[0];
             const target = getCentre(getOutline(scene.houses[to]));
             const centre = getCentre(getOutline(scene.houses[from]));
-            const neighbours = [...new Set(arrows.filter((arrow) => arrow.from === from).map((arrow) => arrow.anchor))];
             bundle.forEach((arrow) => {
-                arrow.start = getStart(arrow.anchor, neighbours, target, middle);
+                arrow.start = getStart(origins.get(arrow.id), arrow.anchor, getNeighbours(from), target);
             });
             // Side by side in the order they start, so they do not cross
             const order = ({ start }) => -(target.y - centre.y) * start.x + (target.x - centre.x) * start.y;

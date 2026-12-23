@@ -181,7 +181,7 @@ flowchart TB
 | `citrana-arrow.js` | ~224 | Unified filled-arrow geometry (`Konva.Line` polygon); `arrowAnchors`; legacy `Konva.Arrow` migration |
 | `citrana-colorpicker.js` | ~388 | JSColorPicker v1.1.0 theme, swatches, chip toggles, alpha; `applyToKonvaArrow()` / `fromKonvaShape()`; `isPickerPopupTarget()` for touch-outside dismiss |
 | `citrana-device.js` | ~39 | Shared `isTouchDevice()`, `isMobileUA()`, `isCompactViewport()`, `isLaserViewport()` (all viewports), `hasFinePointer()` |
-| `citrana-aspect-paths.js` | ~535 | Plans every Aspect Line together: around names and numbers, with few crossings, the same on every device; `plan()` |
+| `citrana-aspect-paths.js` | ~624 | Plans every Aspect Line together: around names and numbers, with few crossings, the same on every device; `plan()` |
 | `citrana-aspects.js` | ~639 | Graha aspect rules (`RULES`, `GRAHAS`) and Aspect Lines; `sync()` redraws from the current selection, `previewDrag()` / `finishDrag()` follow a drag; pins keep several Grahas' lines up (`pinnedAspects` in sessions) |
 | `citrana-rashis.js` | ~49 | Shared `RASHIS` (`icon`: Lucide `zodiac-*`), `NAMES`, `NUMBERS`, `getName()`, `getNumberForHouseIndex()`, `iconHtml()` |
 | `citrana-selection.js` | ~99 | Selection Pill — dashed transparent `Konva.Rect` (`selection-pill`) behind selected Graha labels and every kind of annotation; `attach()` / `sync()` / `detach()`; pen uses bounds from `getTaperedPenBoundsInLayer()`; extra padding on mobile |

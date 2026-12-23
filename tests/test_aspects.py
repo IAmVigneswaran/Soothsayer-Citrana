@@ -610,7 +610,7 @@ DRAW = """(charts) => charts.map(({ places, pins, selected }) => {
         const text = app.contextMenu.findPlanetTextNode(places[i][1], `g${i}`);
         const all = (part) => (group ? group.find((n) => (n.name() || '').startsWith(`aspect-${part}-`)) : []);
         return [i, {
-            text: [text._textCentre.x, text._textCentre.y, text.width()],
+            text: [text._textCentre.x, text._textCentre.y, text.width(), text.height()],
             tips: all('head').map((n) => [round(n.x()), round(n.y())]),
             names: all('head').map((n) => Number(n.name().split('-')[2])),
             lands: all('head').map((n) => template.findHouseAtChartPoint(n.x(), n.y())),
@@ -650,12 +650,13 @@ def test_random_charts(lines, kind):
             expected = sorted(walk(bhava, a) for a in rule(abbr, bhava, chart["places"])) if i in visible else []
             assert sorted(arrows["names"]) == expected, (abbr, chart)
             assert arrows["lands"] == arrows["names"], (abbr, chart)  # each really ends in its Bhava
-            # Every line starts beside its own Graha, level with the text
-            x, y, width = arrows["text"]
+            # All its lines start at one point, right next to its text on one of the four sides
+            x, y, width, height = arrows["text"]
+            assert len({tuple(start) for start in arrows["starts"]}) == (1 if expected else 0), (abbr, chart)
             for start_x, start_y in arrows["starts"]:
-                assert start_y == pytest.approx(y, abs=0.5), (abbr, chart)
-                # … and right next to it, however many Grahas share the Bhava
-                assert abs(start_x - x) == pytest.approx(width / 2 + 7, abs=0.5), (abbr, chart)
+                away = (abs(start_x - x), abs(start_y - y))
+                sides = [(width / 2 + 7, 0), (0, height / 2 + 7)]
+                assert any(away == pytest.approx(side, abs=0.5) for side in sides), (abbr, chart)
 
 
 @KINDS
