@@ -5,7 +5,7 @@
  * Line tool — straight two-point annotation
  */
 const CitranaLine = (() => {
-    /** Part of DrawingTools: these functions are added to it in citrana-drawing-tools.js. `this` is the DrawingTools. */
+    /** Part of DrawingTools: these functions are added to it in citrana-drawing-commons.js. `this` is the DrawingTools. */
     const toolMethods = {
         startLine(pos) {
             const line = new Konva.Line({

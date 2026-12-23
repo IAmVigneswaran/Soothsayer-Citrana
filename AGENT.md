@@ -45,7 +45,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [History Engine (citrana-history.js)](#history-engine-citrana-historyjs---94-lines)
    - [Chart Coordinator](#chart-coordinator-citrana-chart-coordinatorjs---290-lines)
    - [Citrana Zoom](#citrana-zoom-citrana-zoomjs---58-lines)
-   - [Chart Template](#chart-template-citrana-chart-templatejs---650-lines)
+   - [Chart Commons](#chart-commons-citrana-chart-commonsjs---286-lines)
    - [South Indian Chart Template](#south-indian-chart-template-citrana-chart-templates-southjs---284-lines)
    - [North Indian Chart Template](#north-indian-chart-template-citrana-chart-templates-northjs---222-lines)
    - [Graha Data](#graha-data-citrana-graha-datajs---95-lines)
@@ -60,7 +60,7 @@ For system architecture, data flows, and extension points, see [ARCHITECTURE.md]
    - [Citrana Aspects](#citrana-aspects-citrana-aspectsjs---731-lines)
    - [Citrana Annotation Fonts](#citrana-annotation-fonts-citrana-annotation-fontsjs---158-lines)
    - [Citrana Laser](#citrana-laser-citrana-laserjs---267-lines)
-   - [Drawing Tools](#drawing-tools-citrana-drawing-toolsjs---1400-lines)
+   - [Drawing Commons](#drawing-commons-citrana-drawing-commonsjs---352-lines)
    - [Context Menu](#context-menu-citrana-context-menujs---671-lines)
    - [Citrana Items Menu](#citrana-items-menu-citrana-items-menujs---814-lines)
    - [Citrana Session](#citrana-session-citrana-sessionjs---348-lines)
@@ -274,7 +274,10 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-aspects.js` | ~731 | Graha aspect rules and Aspect Lines |
 | `assets/js/citrana-canvas-hints.js` | ~380 | Blank-canvas onboarding hint overlay |
 | `assets/js/citrana-chart-coordinator.js` | ~290 | Chart type management |
-| `assets/js/citrana-chart-template.js` | ~650 | Everything both charts have in common |
+| `assets/js/citrana-chart-commons.js` | ~286 | `ChartTemplate`, the base class of both charts: Bhavas, zoom, clearing; mixes in the three files below |
+| `assets/js/citrana-chart-grahas.js` | ~227 | Grahas on the chart: drawing, selecting, editing, dragging |
+| `assets/js/citrana-chart-links.js` | ~83 | Linked Grahas: Rahu and Ketu |
+| `assets/js/citrana-chart-saving.js` | ~81 | What a chart saves, and bringing it back |
 | `assets/js/citrana-chart-templates-north.js` | ~222 | North Indian chart logic |
 | `assets/js/citrana-chart-templates-south.js` | ~284 | South Indian chart logic |
 | `assets/js/citrana-colorpicker.js` | ~391 | JSColorPicker theme and helpers |
@@ -282,7 +285,11 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/js/citrana-control-points.js` | ~342 | Draggable start/end handles for arrows and lines |
 | `assets/js/citrana-debug.js` | ~13 | Contributor debug logging (on by default) |
 | `assets/js/citrana-device.js` | ~39 | Touch, mobile UA, and viewport helpers |
-| `assets/js/citrana-drawing-tools.js` | ~1400 | Shared drawing core — tool dispatch, selection, pick rects, body drag, restore |
+| `assets/js/citrana-drawing-commons.js` | ~352 | What all drawing tools share: starting, drawing, and finishing (`startDrawing()` / `draw()` / `stopDrawing()`), `setTool()`, `raiseDrawingsAboveChart()`; mixes in the four files below and every tool |
+| `assets/js/citrana-drawing-select.js` | ~476 | Selecting drawings: clicks, taps, the outline, the Edit UI, deleting |
+| `assets/js/citrana-drawing-move.js` | ~368 | Moving drawings: `bounding-box-*` pick rects and dragging |
+| `assets/js/citrana-drawing-find.js` | ~114 | Finding the drawing under the mouse or finger |
+| `assets/js/citrana-drawing-restore.js` | ~131 | Bringing drawings back after undo or from a session |
 | `assets/js/citrana-edit-ui.js` | ~783 | Edit interface controls |
 | `assets/js/citrana-graha-data.js` | ~95 | Names and colours of the Grahas in the library |
 | `assets/js/citrana-graha-editor.js` | ~254 | Graha edit bar (label, colour, retrograde, delete) |
@@ -339,30 +346,32 @@ Citrana uses classic `<script defer>` tags (no bundler): they load side by side 
 7. `citrana-inline-editor.js` — `CitranaInlineEditor` (used by the South template and the text tools)
 8. `citrana-aspect-paths.js` — `CitranaAspectPaths` (used by `CitranaAspects`)
 9. `citrana-aspects.js` — `CitranaAspects` (called by the templates, session, and app)
-10. `citrana-chart-template.js` — `ChartTemplate`, **before both charts**, which extend it
-11. `citrana-chart-templates-south.js` — uses `CitranaRashis`, `CitranaDevice`
-12. `citrana-chart-templates-north.js` — same
-13. `citrana-zoom.js` — `CitranaZoom` (before coordinator and session)
-14. `citrana-chart-coordinator.js` — templates + `CitranaZoom`
-15. `citrana-graha-data.js` — `CitranaGrahaData`
-16. `citrana-planet-system.js` — coordinator
-17. `citrana-arrow.js` — before color picker
-18. `citrana-colorpicker.js`
-19. `citrana-line.js` — `CitranaLine`
-20. `citrana-pen.js` — `CitranaPen`
-21. `citrana-laser.js` — `CitranaLaser`
-22. `citrana-text.js` — `CitranaText`
-23. `citrana-heading.js` — `CitranaHeading`
-24. `citrana-control-points.js` — `CitranaControlPoints`
-25. `citrana-graha-editor.js` — `CitranaGrahaEditor`
-26. `citrana-drawing-tools.js` — **after every tool module above**; mixes them into `DrawingTools`
-27. `citrana-edit-ui.js`
-28. `citrana-context-menu.js` — before Canvas Items menu
-29. `citrana-items-menu.js`
-30. `citrana-history.js`
-31. `citrana-session.js` — uses `CitranaZoom`
-32. `citrana-app-dialogs.js`, `-export`, `-options`, `-shortcuts`, `-pointer`, `-history`, `-screen` — parts of the app, in any order
-33. `citrana-app.js` — **always last**; mixes in the parts above and creates `window.app`
+10. `citrana-chart-grahas.js`, `-links`, `-saving` — parts of both charts, in any order
+11. `citrana-chart-commons.js` — `ChartTemplate`, **before both charts**, which extend it
+12. `citrana-chart-templates-south.js` — uses `CitranaRashis`, `CitranaDevice`
+13. `citrana-chart-templates-north.js` — same
+14. `citrana-zoom.js` — `CitranaZoom` (before coordinator and session)
+15. `citrana-chart-coordinator.js` — templates + `CitranaZoom`
+16. `citrana-graha-data.js` — `CitranaGrahaData`
+17. `citrana-planet-system.js` — coordinator
+18. `citrana-arrow.js` — before color picker
+19. `citrana-colorpicker.js`
+20. `citrana-line.js` — `CitranaLine`
+21. `citrana-pen.js` — `CitranaPen`
+22. `citrana-laser.js` — `CitranaLaser`
+23. `citrana-text.js` — `CitranaText`
+24. `citrana-heading.js` — `CitranaHeading`
+25. `citrana-control-points.js` — `CitranaControlPoints`
+26. `citrana-graha-editor.js` — `CitranaGrahaEditor`
+27. `citrana-drawing-select.js`, `-move`, `-find`, `-restore` — parts of the drawing tools, in any order
+28. `citrana-drawing-commons.js` — **after the parts and every tool above**; mixes them into `DrawingTools`
+29. `citrana-edit-ui.js`
+30. `citrana-context-menu.js` — before Canvas Items menu
+31. `citrana-items-menu.js`
+32. `citrana-history.js`
+33. `citrana-session.js` — uses `CitranaZoom`
+34. `citrana-app-dialogs.js`, `-export`, `-options`, `-shortcuts`, `-pointer`, `-history`, `-screen` — parts of the app, in any order
+35. `citrana-app.js` — **always last**; mixes in the parts above and creates `window.app`
 
 **When adding a module:** insert it after everything it depends on and before anything that depends on it; update `index.html`, `.github/workflows/static.yml` (minify + `sed` rewrite), and this list. CI minifies files in alphabetical order for convenience — that order is **not** the browser load order.
 
@@ -524,8 +533,8 @@ Key Methods:
 
 Wired from `citrana-app.js` (`handleWheel`, `setZoomStep`), `citrana-chart-coordinator.js` (`zoomIn`/`zoomOut`), and `citrana-session.js` (`options.zoomStep` on save/open).
 
-### Chart Template (citrana-chart-template.js - ~650 lines)
-`ChartTemplate`, the base class of both charts. Grahas, selection, dragging, saving, and zoom are the same for both and live here, so **fix anything about them once, here**.
+### Chart Commons (citrana-chart-commons.js - ~286 lines)
+`ChartTemplate`, the base class of both charts. Grahas, selection, dragging, saving, and zoom are the same for both and live here and in `citrana-chart-grahas.js`, `-links.js`, and `-saving.js`, so **fix anything about them once, there**.
 
 A chart only says what it looks like and how its Bhavas are numbered:
 - `settings`: type, name, hide option, sizes of Graha names, and zoom
@@ -678,11 +687,15 @@ Key Methods:
 - `findHouseAtPosition()`: Delegates to `ChartCoordinator.findHouseAtClientPoint()` (viewport coords for touch / drop fallback)
 - `getPlanetInfo()`: Retrieve Graha data from paged structure
 
-### Drawing Tools (citrana-drawing-tools.js - ~1400 lines)
+### Drawing Commons (citrana-drawing-commons.js - ~352 lines)
 Shared core of the drawing system. Each tool lives in its own module, which exports a `toolMethods` object; `Object.assign(DrawingTools.prototype, …)` at the bottom of this file mixes them in, so every method below is still called on `app.drawingTools`.
 
 | Module | Methods it contributes |
 |--------|------------------------|
+| `citrana-drawing-select.js` | `selectShape()`, `clearSelection()`, `showEditUIForShape()`, `deleteSelectedShape()`, `startInlineContentEdit()`, … |
+| `citrana-drawing-move.js` | `createBoundingBox()`, `bindPickRectDrag()`, `beginManualDrag()`, `syncBoundingBoxListening()`, … |
+| `citrana-drawing-find.js` | `resolveDrawingHitTarget()`, `findDrawingAtLayerPoint()`, `normalizeDrawingShape()`, … |
+| `citrana-drawing-restore.js` | `restorePersistedDrawings()`, `bindRestoredDrawingInteractions()` |
 | `citrana-arrow.js` | `startArrow()`, `updateArrow()` |
 | `citrana-line.js` | `startLine()`, `updateLine()` |
 | `citrana-pen.js` | `startPen()`, `updatePen()`, `shouldSkipPenSample()`, `finishPenStroke()`, `syncPenTaperWidth()`, `syncPenSelectionPill()`, `editPenAnnotation()`, `bindPenPickRectClick()`, `repairPenPickRects()`, … |
@@ -692,7 +705,7 @@ Shared core of the drawing system. Each tool lives in its own module, which expo
 | `citrana-control-points.js` | `createControlPoints()`, `updateControlPointsPosition()`, `commitControlPointAdjust()`, … |
 | `citrana-graha-editor.js` | `makePlanetTextEditable()`, `editPlanetText()`, `dismissPlanetEditing()`, `cancelPlanetEditing()`; `GrahaEditSession` is one edit, from opening the bar until it closes |
 
-**Adding a tool:** create `citrana-{tool}.js` with `toolMethods`, load it before `citrana-drawing-tools.js`, add it to the `Object.assign` list and the `startDrawing()` / `draw()` switches, then follow [Script load order](#script-load-order-indexhtml).
+**Adding a tool:** create `citrana-{tool}.js` with `toolMethods`, load it before `citrana-drawing-commons.js`, add it to the `Object.assign` list and the `startDrawing()` / `draw()` switches, then follow [Script load order](#script-load-order-indexhtml).
 
 Key Responsibilities:
 - Implements all drawing tools (select, arrow, line, pen, laser, text, heading)
@@ -753,7 +766,7 @@ Shared touch, mobile UA, and viewport helpers.
 Key Methods:
 - `isTouchDevice()` (`'ontouchstart'` or `maxTouchPoints > 0`), `isMobileUA()`, `isCompactViewport()` (`innerWidth <= 600`), `isLaserViewport()` (all viewports), `hasFinePointer()`
 
-Used by `citrana-app.js`, chart templates, `citrana-drawing-tools.js`, `citrana-context-menu.js`, and `citrana-laser.js`.
+Used by `citrana-app.js`, chart templates, `citrana-drawing-commons.js`, `citrana-context-menu.js`, and `citrana-laser.js`.
 
 ### Citrana Rashis (citrana-rashis.js - ~49 lines)
 Shared Rashi names, Lucide zodiac icons (`zodiac-aries`, …), and South Indian grid numbers (1–12).
@@ -1235,7 +1248,7 @@ Add a line to a page in `assets/js/citrana-graha-data.js`. The abbreviation is w
 - **Trigger:** push to `main` only (`if: github.ref == 'refs/heads/main'`), plus `workflow_dispatch`
 - **paths-ignore:** `**/*.md`, `LICENSE`, `.gitignore`, `scripts/**`, `tests/**` — doc, script, and test commits to `main` do not redeploy
 - **Steps:** checkout → Node 22 → `clean-css-cli` + `terser` → `styles.min.css` and `*.min.js` for all local JS → `sed` rewrites `index.html` script/link refs → configure-pages → upload artifact → deploy-pages
-- **Minified local JS:** all 40 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
+- **Minified local JS:** all 47 `citrana-*.js` modules (alphabetically in `static.yml` terser step only — **not** browser load order)
 - **Not minified in CI:** `assets/vendor/*` (Konva, Lucide, JSColorPicker — already minified)
 
 ### Tests

@@ -9,7 +9,7 @@ const CitranaLaser = (() => {
     const STROKE_WIDTH = 4;
     /** Sample spacing along the stroke in chart coordinates (px) */
     const SAMPLE_STEP = 1;
-    /** Min mouse movement before extending (drawing-tools uses this too) */
+    /** Min mouse movement before extending (citrana-drawing-commons.js uses this too) */
     const MIN_POINT_DISTANCE = 1;
     const FADE_DURATION_MS = 3000;
 
@@ -233,7 +233,7 @@ const CitranaLaser = (() => {
         }
     }
 
-    /** Part of DrawingTools: these functions are added to it in citrana-drawing-tools.js. `this` is the DrawingTools. */
+    /** Part of DrawingTools: these functions are added to it in citrana-drawing-commons.js. `this` is the DrawingTools. */
     const toolMethods = {
         /** Laser pointer — ephemeral overlay; available on desktop and mobile. */
         isLaserToolAvailable() {

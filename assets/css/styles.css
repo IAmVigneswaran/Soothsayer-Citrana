@@ -3409,7 +3409,7 @@ body.presentation-view .citrana-canvas-hints {
   }
 }
 
-/* Arrow/line control points are Konva circles — hover and drag styles in citrana-drawing-tools.js */
+/* Arrow/line control points are Konva circles — hover and drag styles in citrana-control-points.js */
 
 /* Editing text in place: nothing of its own, only the text (citrana-inline-editor.js sets the rest) */
 .konva-textarea {

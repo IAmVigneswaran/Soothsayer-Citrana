@@ -170,7 +170,7 @@ const CitranaArrow = (() => {
         return getAnchors(shape);
     }
 
-    /** Part of DrawingTools: these functions are added to it in citrana-drawing-tools.js. `this` is the DrawingTools. */
+    /** Part of DrawingTools: these functions are added to it in citrana-drawing-commons.js. `this` is the DrawingTools. */
     const toolMethods = {
         startArrow(pos) {
             const arrow = CitranaArrow.create({
