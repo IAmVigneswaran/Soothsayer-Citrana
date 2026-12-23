@@ -268,3 +268,37 @@ def test_no_part_of_the_app_replaces_another(app):
         return twice;
     }""")
     assert twice == []
+
+
+@pytest.mark.parametrize("name", ["welcome", "about", "help", "options", "items", "confirmation"])
+def test_focus_moves_in_however_slowly_a_window_appears(app, name):
+    """Browsers ignore a request to focus something that is still hidden, as at the start of a fade."""
+    app.js("""(name) => {
+        const modal = document.getElementById(`${name}-modal`);
+        modal.style.transition = 'visibility 0s linear 0.3s';
+        modal.getBoundingClientRect();
+        app.openModal(modal);
+    }""", name)
+    inside = "(name) => document.getElementById(`${name}-modal`).contains(document.activeElement)"
+    app.page.wait_for_function(inside, arg=name, timeout=5000)
+    app.page.wait_for_timeout(500)
+    assert app.js(inside, name)  # and stays: Firefox may drop it again
+    app.page.keyboard.press("Tab")
+    assert app.js(inside, name)
+
+
+def test_focus_is_not_pulled_into_a_closed_window(app):
+    app.js("""() => {
+        const modal = document.getElementById('help-modal');
+        modal.style.transition = 'visibility 0s linear 0.3s';
+        modal.getBoundingClientRect();
+        app.openModal(modal);
+        app.closeModal(modal);
+    }""")
+    app.page.wait_for_timeout(600)
+    assert not app.js("document.getElementById('help-modal').contains(document.activeElement)")
+
+
+def test_focus_moves_into_the_progress_window(app):
+    app.js("app.showProgressModal('Exporting', 'Please wait')")
+    app.page.wait_for_function("document.getElementById('export-progress-modal').contains(document.activeElement)", timeout=5000)

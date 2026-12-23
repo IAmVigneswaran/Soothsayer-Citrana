@@ -107,17 +107,27 @@ const CitranaAppDialogs = {
         }
     },
 
-    focusModalEntry(modal) {
-        const target = this.getModalInitialFocusElement(modal);
-        if (target) {
-            target.focus();
+    /**
+     * Move keyboard focus into a window. While it still counts as hidden, at the start of its fade,
+     * browsers ignore this, or Firefox accepts it and drops it again. So keep at it on every frame
+     * until the window can be seen and has the focus.
+     */
+    focusModalEntry(modal, triesLeft = 60) {
+        const isOpen = modal.getAttribute('aria-hidden') === 'false';
+        const isVisible = getComputedStyle(modal).visibility === 'visible';
+        if (!isOpen || (isVisible && modal.contains(document.activeElement))) {
             return;
         }
 
-        if (!modal.hasAttribute('tabindex')) {
+        const target = this.getModalInitialFocusElement(modal) || modal;
+        if (target === modal && !modal.hasAttribute('tabindex')) {
             modal.setAttribute('tabindex', '-1');
         }
-        modal.focus();
+        target.focus();
+
+        if (triesLeft > 0) {
+            requestAnimationFrame(() => this.focusModalEntry(modal, triesLeft - 1));
+        }
     },
 
     trapModalFocus(e) {

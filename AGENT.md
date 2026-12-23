@@ -259,7 +259,7 @@ All interactive chrome floats over the canvas with absolute or fixed positioning
 | `assets/fonts/` | 5 files | Self-hosted Shantell Sans (Regular, Bold, Italic, BoldItalic) + `OFL.txt` |
 | `assets/js/citrana-annotation-fonts.js` | ~158 | Normal and hand-written annotation fonts (Shantell Sans) |
 | `assets/js/citrana-app.js` | ~523 | Main application coordinator |
-| `assets/js/citrana-app-dialogs.js` | ~609 | Windows: opening, closing, keyboard focus, confirmations, Save As, progress, Welcome |
+| `assets/js/citrana-app-dialogs.js` | ~619 | Windows: opening, closing, keyboard focus, confirmations, Save As, progress, Welcome |
 | `assets/js/citrana-app-export.js` | ~372 | PNG export: picture, watermark, progress, download |
 | `assets/js/citrana-app-options.js` | ~263 | Options: every preference, its saved value, and its checkbox |
 | `assets/js/citrana-app-shortcuts.js` | ~161 | Keyboard shortcuts |
