@@ -28,6 +28,7 @@ class CitranaApp {
             southHideIndicators: localStorage.getItem('citrana_south_hide_indicators') === '1',
             saveChartOnly: localStorage.getItem('citrana_save_chart_only') === '1',
             showAspectLines: localStorage.getItem('citrana_show_aspect_lines') === '1',
+            linkRahuKetu: localStorage.getItem('citrana_link_rahu_ketu') !== '0',
             animateAspectLines: localStorage.getItem('citrana_animate_aspect_lines') !== '0',
             ...CitranaAspects.readChoices(),
             zoomStep: CitranaZoom.resolveZoomStep(localStorage.getItem('citrana_zoom_step'))

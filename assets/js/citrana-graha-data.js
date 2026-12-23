@@ -84,5 +84,12 @@ const CitranaGrahaData = (() => {
         }
     ];
 
-    return { PAGES };
+    /** Rahu and Ketu in each language, which can be linked to stay opposite each other. */
+    const PARTNERS = {
+        'Ra': 'Ke', 'Ke': 'Ra',
+        'ரா': 'கே', 'கே': 'ரா',
+        'राहु': 'केतु', 'केतु': 'राहु'
+    };
+
+    return { PAGES, PARTNERS };
 })();

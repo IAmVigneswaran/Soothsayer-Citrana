@@ -162,12 +162,14 @@ def test_maandi_has_no_lines_until_chosen(lines, kind):
     app.create_chart(kind)
     app.place("Md", 5)
     app.place("Ra", 5)
+    # Ketu comes with it, opposite
+    both = {"Ra": sorted([walk(5, 3), walk(5, 11)]), "Ke": sorted([walk(11, 3), walk(11, 11)])}
     app.js("CitranaAspects.pinAll()")
-    assert shown_by(app) == {"Ra": sorted([walk(5, 3), walk(5, 11)])}
+    assert shown_by(app) == both
     choose(app, 2, 12, row="maandi")
     app.js("CitranaAspects.pinAll()")
     # Rahu and Ketu keep their own choice
-    assert shown_by(app) == {"Ra": sorted([walk(5, 3), walk(5, 11)]), "Md": [4, 6]}
+    assert shown_by(app) == {**both, "Md": [4, 6]}
 
 
 def test_rahu_and_ketu_choice_is_remembered(app, tmp_path):

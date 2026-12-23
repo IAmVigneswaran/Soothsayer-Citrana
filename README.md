@@ -169,6 +169,7 @@ Only one chart per canvas. To start another chart, open a new browser tab or win
 Open **Options** from the gear icon in the toolbar (after Save).
 
 - **Zoom Step** — **Fine (1%)** is the default; **Small (~10%)**, **Medium (~20%)**, and **Large (~25%)** are also available. Applies to zoom buttons, keyboard **+**/**−**, and the scroll wheel when zoom is unlocked
+- **Link Rahu and Ketu** — always opposite each other: place or move one, and the other goes to the 7th from it. On by default; turn it off to place them freely
 - **Show Aspect Lines** — select a Graha to see the Bhavas it aspects. Off by default; press **D** (for Drishti) to turn it on or off
 - **Animate Aspect Lines** — the dots flow towards the aspected Bhavas, and lines glide to their new places when a Graha moves. On by default; always still in exported PNGs
 - **Which Grahas** — only the **Navagrahas** and **Maandi** have aspect lines, in English, Tamil, or Hindi. All other Grahas in the **Graha Library** do not

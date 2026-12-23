@@ -511,13 +511,12 @@ class PlanetSystem {
         }
         this.draggedPlanet = null;
     }
-    placePlanetInHouse(planetAbbr, houseIndex, label = null, id = null) {
+    placePlanetInHouse(planetAbbr, houseNumber) {
         if (!this.chartTemplates) {
             console.error('Chart templates not available');
             return;
         }
-        // Add Graha to the specified Bhava
-        this.chartTemplates.addPlanetToHouse(planetAbbr, houseIndex, label, id);
+        this.chartTemplates.placePlanet(planetAbbr, houseNumber);
         window.app?.notifyCanvasContentCreated?.();
     }
     getPlanetInfo(abbr) {

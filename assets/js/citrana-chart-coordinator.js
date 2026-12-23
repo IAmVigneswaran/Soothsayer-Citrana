@@ -136,6 +136,11 @@ class ChartCoordinator {
         this.createChart('north-indian');
     }
 
+    /** Place a Graha from the library, and the one it is linked to. */
+    placePlanet(planetAbbr, houseNumber) {
+        this.getActiveTemplate()?.placePlanet(planetAbbr, houseNumber);
+    }
+
     addPlanetToHouse(planetAbbr, houseNumber, label = null, id = null) {
         this.getActiveTemplate()?.addPlanetToHouse(planetAbbr, houseNumber, label, id);
     }

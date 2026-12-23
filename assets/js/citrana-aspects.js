@@ -68,7 +68,8 @@ const CitranaAspects = (() => {
     const TINT_OPACITY = 0.16;
     /** White hairline between bands, so that two Grahas of the same colour still count as two. */
     const BAND_GAP = 2;
-    /** Graha being dragged: { id, abbr, color, houseNumber } — takes priority over the selected one. */
+    /** Graha being dragged: { id, abbr, color, houseNumber, partner } — takes priority over the selected
+     *  one. `partner` is the one that moves with it, in the same form, or null. */
     let dragged = null;
 
     /** The latest arrows, and what they were worked out from. */
@@ -193,11 +194,17 @@ const CitranaAspects = (() => {
         ));
     }
 
+    /** A Graha as it is dragged now, by itself or together with the other one; else null. */
+    function findDragged(id) {
+        return [dragged, dragged?.partner].find((graha) => graha?.id === id) ?? null;
+    }
+
     /** Where a Graha's text sits: its centre and size. A dragged one counts as in the middle. */
     function getAnchor(graha, chartGroup, outline) {
         const text = chartGroup.findOne((node) => node._planetId === graha.id && node._textCentre);
         const { width, height } = text ? text.size() : { width: 30, height: 20 };
-        return { ...(graha === dragged || !text ? getCentre(outline) : text._textCentre), width, height };
+        const isDraggedOne = graha === dragged || !text;
+        return { ...(graha.centre ?? (isDraggedOne ? getCentre(outline) : text._textCentre)), width, height };
     }
 
     /**
@@ -205,7 +212,7 @@ const CitranaAspects = (() => {
      * Always in the same order: selecting a Graha brings its name to the front.
      */
     function getNameBoxes(chartGroup) {
-        const texts = chartGroup.find((node) => node._textCentre && node._planetId && node._planetId !== dragged?.id);
+        const texts = chartGroup.find((node) => node._textCentre && node._planetId && !findDragged(node._planetId));
         return texts.map((text) => {
             const { x, y } = text._textCentre;
             const [halfWidth, halfHeight] = [text.width() / 2, text.height() / 2];
@@ -415,7 +422,7 @@ const CitranaAspects = (() => {
      */
     function getGrahasWithAspects(template) {
         // A dragged Graha counts where it is now, for its own lines and for those that depend on it
-        const placed = getPlacedGrahas(template).map((graha) => (graha.id === dragged?.id ? dragged : graha));
+        const placed = getPlacedGrahas(template).map((graha) => findDragged(graha.id) ?? graha);
         const activeId = dragged?.id ?? template.selectedPlanet?.id;
         return placed.map((graha) => Object.assign(graha, {
             aspects: getAspectsInChart(graha, placed),
@@ -656,15 +663,24 @@ const CitranaAspects = (() => {
 
     // --- Dragging ---
 
-    /** Show the aspects a dragged Graha would have from the Bhava it is over. */
-    function previewDrag(planet, houseNumber) {
+    /**
+     * Show the aspects a dragged Graha would have from the Bhava it is over.
+     * @param {object} planet
+     * @param {number} houseNumber
+     * @param {object|null} partner - the Graha that moves with it, with its own `houseNumber` and `centre`
+     */
+    function previewDrag(planet, houseNumber, partner = null) {
         if (!window.app?.options?.showAspectLines) {
             return;
         }
         if (dragged?.houseNumber === houseNumber && dragged.id === planet.id) {
             return;
         }
-        dragged = { id: planet.id, abbr: planet.abbr, color: planet.color, houseNumber };
+        const pick = (graha, house) => ({ id: graha.id, abbr: graha.abbr, color: graha.color, houseNumber: house });
+        dragged = {
+            ...pick(planet, houseNumber),
+            partner: partner && { ...pick(partner, partner.houseNumber), centre: partner.centre }
+        };
         sync();
     }
 

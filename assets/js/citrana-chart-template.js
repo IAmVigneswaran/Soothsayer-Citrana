@@ -319,8 +319,14 @@ class ChartTemplate {
         }) ?? null;
         const isSelected = () => this.selectedPlanet?.planetText === planetText;
 
+        let partner = null;
+        const preview = (target) => {
+            CitranaAspects.previewDrag(planet, target, this.previewPartner(partner, target === houseNumber ? null : target));
+        };
+
         planetText.on('dragstart', () => {
-            CitranaAspects.previewDrag(planet, houseNumber);
+            partner = this.findLinkedPartner(planet);
+            preview(houseNumber);
             planetText.opacity(0.5);
             if (isSelected()) {
                 CitranaSelection?.sync?.(planetText);
@@ -331,7 +337,7 @@ class ChartTemplate {
         });
 
         planetText.on('dragmove', (e) => {
-            CitranaAspects.previewDrag(planet, findTarget(e) ?? houseNumber);
+            preview(findTarget(e) ?? houseNumber);
             if (isSelected()) {
                 CitranaSelection?.sync?.(planetText);
                 hitRect.moveToTop();
@@ -348,19 +354,113 @@ class ChartTemplate {
                 this.movePlanet(planet, houseNumber, target);
             } else {
                 this.updatePlanetsInHouse(houseNumber);
+                if (partner) {
+                    this.updatePlanetsInHouse(partner.houseNumber);
+                }
             }
             CitranaAspects.finishDrag(this, planet, target ?? houseNumber);
             this.layer.batchDraw();
         });
     }
 
-    /** Move a Graha to another Bhava with everything it has. It takes the Rashi of the new one. */
+    /** Move a Graha to another Bhava, and with it the one it is linked to. */
     movePlanet(planet, from, to) {
-        const { abbr, label, id, retrograde, color } = planet;
-        this.removePlanetFromHouseById(from, id, true);
-        this.addPlanetToHouse(abbr, to, label, id, { retrograde, color, skipSnapshot: true });
+        const partner = this.findLinkedPartner(planet);
+        this.relocatePlanet(planet, from, to);
+        if (partner) {
+            this.relocatePlanet(partner.planet, partner.houseNumber, ChartTemplate.getOppositeHouse(to));
+        }
         window.app?.recordHistory?.('Move Graha');
-        citranaDebug(`[DROP] Graha ${abbr} moved from Bhava ${from} to ${to}`);
+        citranaDebug(`[DROP] Graha ${planet.abbr} moved from Bhava ${from} to ${to}`);
+    }
+
+    /** Put a Graha into another Bhava with everything it has. It takes the Rashi of the new one. */
+    relocatePlanet({ abbr, label, id, retrograde, color }, from, to) {
+        if (from !== to) {
+            this.removePlanetFromHouseById(from, id, true);
+            this.addPlanetToHouse(abbr, to, label, id, { retrograde, color, skipSnapshot: true });
+        }
+    }
+
+    // --- Rahu and Ketu ---
+
+    /** The 7th from a Bhava. The same in both charts, as both number them along the Rashis. */
+    static getOppositeHouse(houseNumber) {
+        return (houseNumber + 5) % 12 + 1;
+    }
+
+    /** All Grahas with an abbreviation, and the Bhava of each. */
+    findPlanets(abbr) {
+        return Object.entries(this.houses).flatMap(([houseNumber, house]) => (
+            house.planets.filter((planet) => planet.abbr === abbr).map((planet) => ({ planet, houseNumber: Number(houseNumber) }))
+        ));
+    }
+
+    /** What a Graha is linked to while the option is on: Ketu for Rahu, and the other way round. */
+    getPartnerAbbr(abbr) {
+        const isLinked = window.app?.options?.linkRahuKetu === true && Object.hasOwn(CitranaGrahaData.PARTNERS, abbr);
+        return isLinked ? CitranaGrahaData.PARTNERS[abbr] : null;
+    }
+
+    /**
+     * The Graha that moves together with another. With more than one of either on the chart, nobody
+     * can tell which ones belong together, so then none do.
+     * @returns {{ planet: object, houseNumber: number }|null}
+     */
+    findLinkedPartner({ abbr }) {
+        const partnerAbbr = this.getPartnerAbbr(abbr);
+        const partners = partnerAbbr ? this.findPlanets(partnerAbbr) : [];
+        return partners.length === 1 && this.findPlanets(abbr).length === 1 ? partners[0] : null;
+    }
+
+    /**
+     * Place a Graha from the library. Linked ones come as a pair, opposite each other: the last one
+     * placed decides, and one that is already on the chart moves instead of being added again.
+     */
+    placePlanet(abbr, houseNumber) {
+        const partnerAbbr = this.getPartnerAbbr(abbr);
+        if (!this.houses[houseNumber] || !partnerAbbr || this.findPlanets(abbr).length > 1 || this.findPlanets(partnerAbbr).length > 1) {
+            this.addPlanetToHouse(abbr, houseNumber);
+            return;
+        }
+
+        [[abbr, houseNumber], [partnerAbbr, ChartTemplate.getOppositeHouse(houseNumber)]].forEach(([name, target]) => {
+            const [present] = this.findPlanets(name);
+            if (present) {
+                this.relocatePlanet(present.planet, present.houseNumber, target);
+            } else {
+                this.addPlanetToHouse(name, target, null, null, { skipSnapshot: true });
+            }
+        });
+        window.app?.recordHistory?.('Add Graha');
+    }
+
+    /**
+     * While a Graha is dragged, show its partner where it would go, below any names there.
+     * @param {{ planet: object, houseNumber: number }|null} partner
+     * @param {number|null} target - Bhava the dragged one is over; null when it is not a new one
+     * @returns {object|null} the partner, with the `houseNumber` and `centre` where it is shown
+     */
+    previewPartner(partner, target) {
+        const text = partner && this.chartGroup.findOne((node) => node._planetId === partner.planet.id);
+        if (!text) {
+            return null;
+        }
+
+        const houseNumber = target ? ChartTemplate.getOppositeHouse(target) : partner.houseNumber;
+        const isAway = houseNumber !== partner.houseNumber;
+        const house = this.houses[houseNumber];
+        // The dragged one no longer takes up room there
+        const others = house.planets.filter(({ abbr }) => abbr !== CitranaGrahaData.PARTNERS[partner.planet.abbr]).length;
+        const below = others === 0 ? 0 : (others + 1) * (text.height() + 4) / 2;
+        const middle = this.getCentre(house);
+        const centre = isAway ? { x: middle.x, y: middle.y + below } : text._textCentre;
+        text.position({ x: centre.x - text.width() / 2, y: centre.y - text.height() / 2 });
+        text.opacity(isAway ? 0.5 : 1);
+        text.moveToTop();
+        CitranaSelection.sync(text);
+        this.layer.batchDraw();
+        return { ...partner.planet, houseNumber, centre };
     }
 
     clearAllPlanets() {

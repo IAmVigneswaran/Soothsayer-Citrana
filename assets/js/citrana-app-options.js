@@ -24,6 +24,9 @@ const CitranaAppOptions = {
                 this.setShowAspectLines(e.target.checked);
             });
         }
+        document.getElementById('link-rahu-ketu-toggle')?.addEventListener('change', (e) => {
+            this.setLinkRahuKetu(e.target.checked);
+        });
         document.getElementById('animate-aspect-lines-toggle')?.addEventListener('change', (e) => {
             this.setAnimateAspectLines(e.target.checked);
         });
@@ -141,6 +144,21 @@ const CitranaAppOptions = {
     },
 
     /**
+     * Keep Rahu and Ketu opposite each other (on by default, saved in localStorage). Changing this
+     * moves nothing: it counts from the next time one of them is placed or moved.
+     * @param {boolean} isLinked
+     */
+    setLinkRahuKetu(isLinked) {
+        this.options.linkRahuKetu = isLinked;
+        if (isLinked) {
+            localStorage.removeItem('citrana_link_rahu_ketu');
+        } else {
+            localStorage.setItem('citrana_link_rahu_ketu', '0');
+        }
+        this.syncAspectOptionsUI();
+    },
+
+    /**
      * Let the dots flow towards the aspected Bhavas (on by default, saved in localStorage).
      * The device's own animation setting makes no difference.
      * @param {boolean} animate
@@ -172,6 +190,10 @@ const CitranaAppOptions = {
         const toggle = document.getElementById('show-aspect-lines-toggle');
         if (toggle) {
             toggle.checked = this.options.showAspectLines;
+        }
+        const linkToggle = document.getElementById('link-rahu-ketu-toggle');
+        if (linkToggle) {
+            linkToggle.checked = this.options.linkRahuKetu;
         }
         const animateToggle = document.getElementById('animate-aspect-lines-toggle');
         if (animateToggle) {

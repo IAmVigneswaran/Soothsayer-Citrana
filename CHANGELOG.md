@@ -26,6 +26,10 @@ Citrana 2.1.0 brings **Aspect Lines**: select a Graha and see which Bhavas it as
 - **Several Grahas at once** — pin a Graha to keep its lines up: **Shift-click** it, or choose **Pin Aspect Lines** from its menu or **Canvas Items**, where you can also pin or unpin all of them
 - **Saved and exported** — your choices and pins are kept in **Save Session**, and visible lines appear in an exported PNG
 
+### Rahu and Ketu
+
+- **Linked** — place or move one, and the other goes to the 7th from it, live while you drag. On by default; turn off **Link Rahu and Ketu** in **Options** to place them freely. Works in English, Tamil, and Hindi
+
 ### Annotations
 
 - **Move arrows and lines** — drag them by their body with the Select tool, like pen strokes, text, and headings; the end handles still adjust each end
